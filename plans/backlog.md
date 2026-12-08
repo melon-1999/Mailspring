@@ -1,0 +1,55 @@
+# Backlog
+
+Changes we want for this fork but have not scheduled yet. Each entry says what is wrong, where
+it lives, and what a fix involves.
+
+## Translate the Views starters
+
+The nine starters under Views > Templates are English in every language:
+
+| id | Name | Placement |
+|---|---|---|
+| `daily-briefing` | Daily Briefing | page |
+| `family-plans` | Family Plans | page |
+| `kanban` | Board | page |
+| `newsletters` | Newsletters | page |
+| `packages` | Packages | page |
+| `people` | People | page |
+| `rides` | Rides & Receipts | page |
+| `sender-context` | Sender Context | thread-sidebar |
+| `week-ahead` | Week Ahead | page |
+
+Each lives in `app/internal_packages/views/starters/<id>/` (`manifest.json`, `View.jsx`,
+`mock-data.json`, `poster.png`). The text sits in two places:
+
+1. **Cards on the Views page.** `name` and `description` come from `manifest.json` and render
+   unlocalized in `app/internal_packages/views/lib/home/views-home.tsx` (`starter.description`).
+   `scripts/format-localizations.js` only collects literal `localized('…')` calls, so
+   `localized(starter.name)` alone would have its keys pruned. Options: per-locale fields in the
+   manifest, or literal `localized()` calls in a starter catalog. Small change.
+2. **Inside each View.** `View.jsx` has its own headings and labels ("To do", "Waiting",
+   "Done", …). Views run apart from the app and have no `localized()`. Needs a way to pass
+   strings or the interface language into the View API. Larger change.
+
+## Other open findings
+
+- **Calendar search placeholder clipped.** `localized('Search events')` is translated
+  ("Termine durchsuchen"), but the field in
+  `app/internal_packages/main-calendar/lib/core/event-search-bar.tsx` is too narrow and German
+  shows "Termine durchsucher". CSS width.
+- **24-hour clock off by default in German.** Preferences > General shows "Use 24-hour clock"
+  off under a German interface; the default could follow the locale.
+- **Mailspring ID pages are English.** "Disable Cloud Features?" and the sign-up form are served
+  by `id.getmailspring.com` and cannot be translated here. Since onboarding skips them they only
+  appear when signing in from Preferences > Subscription.
+- **Mailspring ID page script error.** That same page throws
+  `Cannot set properties of null (setting 'innerHTML')` from its `onStartLoadingSpinner` when a
+  form without `.loader-container` is submitted. Server code; only a client-side override of the
+  page's function could hide it.
+- **Onboarding specs depend on the system language.** With macOS set to German, 6 specs in
+  `app/internal_packages/onboarding/specs` (certificate dialog) fail because they expect English
+  text. The spec runner should force English.
+- **Gmail sign-in uses Mailspring's Google app.** `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` belong
+  to upstream Mailspring. A fully independent fork needs its own Google OAuth client.
+- **"Launch on system startup" is on in the dev build.** Check whether `npm start` registers the
+  dev Electron binary as a login item.
