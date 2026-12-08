@@ -22,6 +22,13 @@ export function starterText(id: string): { name: string; description: string } |
           "Your month of kids' events and family visits, with the weather. Prints on one page for the fridge."
         ),
       };
+    case 'hubspot':
+      return {
+        name: localized('HubSpot'),
+        description: localized(
+          "Your HubSpot CRM beside the conversation: the contact's deals, tasks, tickets and activity. Log emails, notes and follow-up tasks without leaving your inbox."
+        ),
+      };
     case 'kanban':
       return {
         name: localized('Board'),
