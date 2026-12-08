@@ -217,3 +217,40 @@
     color: @gm-text-meta;
   }
 }
+
+// Unsubscribe in the message header: Gmail's light blue pill rather than an underlined link. It
+// stays below the recipients, where Mailspring places it, instead of beside the sender.
+.unsubscribe-header {
+  margin-top: 6px;
+
+  .unsubscribe-action {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    margin-left: 0;
+    padding: 0 16px;
+    border-radius: 16px;
+    background: fade(@gm-blue, 8%);
+    color: @gm-blue;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      color: @gm-blue;
+      background: fade(@gm-blue, 14%);
+    }
+    &:active {
+      background: fade(@gm-blue, 20%);
+    }
+    &.unsubscribe-loading,
+    &.unsubscribe-success {
+      background: fade(@gm-text, 6%);
+      color: @gm-text-subtle;
+    }
+    &.unsubscribe-error {
+      background: transparent;
+      padding: 0;
+    }
+  }
+}

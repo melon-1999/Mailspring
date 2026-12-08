@@ -97,3 +97,10 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   `localized('Mark as %@', localized('Unread'))`, which gives "Als Ungelesen markieren" in
   German. The toolbar, hover actions and popout window use the full keys `Mark as Read` and
   `Mark as Unread`.
+- **Sender logos (BIMI).** Gmail shows brand logos beside senders such as HBO Max from BIMI: a
+  DNS TXT record `default._bimi.<domain>` (for HBO on `hbomax.com`) names an SVG logo and a
+  Verified Mark Certificate, and Gmail shows it only when the message passes DMARC with an
+  enforcing policy. Mailspring shows letter avatars (`message-list/lib/sender-avatar.tsx`). Showing
+  BIMI logos needs a DNS lookup, an SVG Tiny PS fetch and cache, and the DMARC result from the
+  message's `Authentication-Results` header, which Mailspring-Sync does not store; without that
+  check a spoofed sender would get the real brand's logo.
