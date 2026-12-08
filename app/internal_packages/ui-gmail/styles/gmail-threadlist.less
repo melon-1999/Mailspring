@@ -120,11 +120,10 @@
   }
 }
 
-// Checkbox, star and important marker as Gmail draws them: 20px outline glyphs in icon grey,
-// centered in the row, at 32% until the row is hovered. Mailspring's own star and marker
-// images are pale slate at low alpha and stay faint at any opacity, so the outlines are the
-// Material Symbols from gmail-icons.less, used as masks. A set star and an active marker keep
-// their colored images.
+// Checkbox and star as Gmail draws them: 20px outline glyphs in icon grey, centered in the row,
+// at 32% until the row is hovered. Mailspring's own star image is pale slate at low alpha and
+// stays faint at any opacity, so the outline is the Material Symbol from gmail-icons.less, used
+// as a mask. A set star keeps its colored image.
 @gm-idle-icon-opacity: 0.32;
 
 .gm-outline-glyph(@glyph) {
@@ -169,20 +168,15 @@
     height: 20px;
     opacity: @gm-idle-icon-opacity;
   }
-  .mail-important-icon:not(.active),
-  .mail-important-icon.enabled:not(.active):hover {
-    .gm-outline-glyph(@gm-sym-label-important);
-    width: 24px;
-    height: 20px;
-    padding: 0;
-    opacity: @gm-idle-icon-opacity;
+  // Gmail shows no importance marker in rows unless the user turns markers on.
+  .mail-important-icon {
+    display: none;
   }
 
   &:hover {
     .checkmark .inner,
     .thread-icon.thread-icon-unread,
-    .thread-icon.thread-icon-none,
-    .mail-important-icon {
+    .thread-icon.thread-icon-none {
       opacity: 1;
     }
   }
@@ -221,21 +215,45 @@
   }
 }
 
-// Drag grip left of the checkbox on hover, as Gmail shows it: rows can already be dragged onto
-// folders and labels, this only makes that visible. List mode only, where the checkbox column
-// leaves room at the row's left edge.
-.thread-list.handler-list .list-item:hover::before {
-  content: '';
-  position: absolute;
-  left: 1px;
-  top: 50%;
-  width: 8px;
-  height: 12px;
-  transform: translateY(-50%);
-  background-image: radial-gradient(circle, @gm-icon 1px, transparent 1.4px);
-  background-size: 4px 4px;
-  opacity: 0.6;
-  pointer-events: none;
+// Drag grip left of the checkbox on hover, Gmail's drag_indicator: rows can already be dragged
+// onto folders and labels, this only makes that visible. List mode only, where the checkbox
+// column sits at the row's left edge; checkbox and column move right to make room, as in Gmail.
+@gm-grip-room: 6px;
+
+.thread-list.handler-list .list-item {
+  .list-column-Check {
+    padding-left: calc(@padding-base-horizontal + @gm-grip-room);
+  }
+  .checkmark {
+    left: @gm-grip-room;
+  }
+  &:hover::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    background-color: @gm-icon;
+    -webkit-mask: @gm-sym-drag-indicator center / 20px no-repeat;
+    opacity: @gm-idle-icon-opacity;
+    pointer-events: none;
+  }
+}
+
+// The select-all box above the rows lines up with the row checkboxes and draws like them.
+.thread-list-header-bar {
+  padding-left: calc(14px + @gm-grip-room);
+
+  .select-all-checkbox:not(.select-all-all):not(.select-all-some) .inner {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid @gm-icon;
+    background-color: transparent;
+    opacity: @gm-idle-icon-opacity;
+  }
 }
 
 // Category tabs: 56px, 14px labels; the open tab in Gmail's blue, the rest in icon grey.
