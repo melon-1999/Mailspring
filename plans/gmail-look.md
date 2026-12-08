@@ -1,0 +1,99 @@
+# Gmail look
+
+Goal: make the main window look and feel like Gmail on the web, as a new theme plus the few
+component changes a theme cannot do. Gmail's logo, name and the "Google Sans" font are not used:
+Google Sans is proprietary and cannot ship in the app, so the theme uses Roboto (Apache 2.0) or
+Inter, which are close.
+
+Reference values were measured in Gmail web (light, default density, German UI) in December
+2026 with the inbox in the default one-column list.
+
+## Reference values
+
+| Element | Gmail |
+|---|---|
+| App background | `#F8FAFD` |
+| Message list | white card (`#FFFFFF`) starting 256px from the left edge, no shadow |
+| Row | 40px high, divider `box-shadow: inset 0 -1px 0 rgba(100,121,143,.12)` |
+| Unread row | sender, subject and date weight 700, text `#202124` |
+| Snippet | `#5F6368`, 14px, 400, after the subject with " - " |
+| Date | 12px, right-aligned |
+| Search | pill 720×48px, radius 24px, background `#E9EEF6`, text 16px |
+| Compose button | 146×56px, radius 16px, background `#C2E7FF`, text `#001D35` 14px/500 |
+| Sidebar | 256px wide, items 32px high, 14px |
+| Selected folder | pill `#D3E3FD`, radius `0 16px 16px 0`, text 700 `#001D35` |
+| Section heading ("Labels") | 16px / 500 |
+| Row hover | row lifts with a shadow; drag handle at the left; the date is replaced by Archive, Delete, Mark read/unread, Snooze; an "Unsubscribe" chip when the sender has a list header |
+| List toolbar | select-all checkbox with menu, refresh, more; "1–50 of 4,232" and paging at the right, 12px `#5E5E5E` |
+
+Not yet measured: the open conversation, the composer and dark mode. Measure them in Gmail's Sent
+folder, which holds only read mail, so nothing is marked as read.
+
+## 1. Theme only
+
+A new theme package, `app/internal_packages/ui-gmail/` (like `ui-taiga` or `ui-darkside`):
+`package.json` with `"theme": "ui"`, `styles/ui-variables.less` importing `base/ui-variables`, and
+extra LESS for components. No TypeScript changes.
+
+- **Colors.** Override `@background-primary`, `@background-secondary`, `@text-color`,
+  `@text-color-subtle`, `@accent-primary`, `@list-bg`, `@list-selected-bg`,
+  `@list-focused-bg` from `app/static/style/base/ui-variables.less` with the values above.
+- **Font.** `@font-family-sans-serif: 'Roboto', …`. Roboto must be bundled with the theme (or
+  Inter), since macOS does not ship it.
+- **Row height and dividers.** `thread-list-item-height-wide` (read through
+  `DOMUtils.getWorkspaceCssNumberProperty`, default 36) set to 40; divider as an inset shadow.
+- **Unread and read weights**, snippet color and size, 12px date: styles on `.subject`,
+  `.snippet`, `.timestamp` in the thread list (see
+  `app/internal_packages/thread-list/styles/thread-list.less`).
+- **Search as a pill** (48px, radius 24px, `#E9EEF6`): styles for the search bar from
+  `app/internal_packages/thread-search/lib/thread-search-bar.tsx`.
+- **Compose button** as the large light-blue rounded button: styles for
+  `app/internal_packages/composer/lib/compose-button.tsx`.
+- **Sidebar**: 32px items, the selected folder as a pill rounded on the right, bold counts,
+  "Labels" heading at 16px/500 (`app/internal_packages/account-sidebar/styles/account-sidebar.less`).
+- **Message list as a white card** on the `#F8FAFD` background.
+- **Hover actions** restyled as Gmail's outline icons, and the row lifting with a shadow on hover
+  (`.list-column-HoverActions` rules in `thread-list.less`). New icon images are part of the theme.
+- **Label chips** before the subject: `MailLabelSet` is already rendered there; restyle as Gmail's
+  small grey rounded chips.
+
+## 2. Already there
+
+- **One-column list without a reading pane**: the default layout (Preferences > Appearance, "Reading Pane Off").
+- **Subject and snippet on one line** in the wide list: column `Message` in
+  `app/internal_packages/thread-list/lib/thread-list-columns.tsx` renders
+  `MailLabelSet`, `.subject`, `.snippet`.
+- **Star column** (`ThreadListIcon`, column `★`).
+- **Hover actions in place of the date**: column `HoverActions` with Trash and Archive, plus
+  Snooze from `thread-snooze` (role `ThreadListQuickAction`).
+- **Search at the top**, **Compose at the top left**, **folder sidebar** with unread counts and
+  labels.
+- **Theme system** with LESS variables and per-theme component styles.
+
+## 3. Code changes
+
+Ordered by how much they add to the Gmail feel.
+
+1. **Selection checkbox per row**, and a select-all checkbox with a menu (All, None, Read, Unread,
+   Starred) above the list. The thread list has no checkboxes today; selection is by click,
+   Cmd/Shift-click and keyboard. New column in `thread-list-columns.tsx` wired to the list's
+   selection, plus a toolbar component.
+2. **List toolbar above the rows** like Gmail's: refresh, more, "1–50 of N" and paging. Mailspring
+   scrolls one virtual list, so the count can be shown but paging would be cosmetic or dropped.
+3. **Mark read/unread as a hover action**: a new `ThreadListQuickAction` next to Archive, Trash and
+   Snooze (the action exists elsewhere as `ChangeUnreadTask`).
+4. **"Unsubscribe" chip on hover** for senders with a `List-Unsubscribe` header: the
+   `list-unsubscribe` plugin already detects them; it needs a quick-action component.
+5. **Drag handle** at the left on hover. Rows can already be dragged onto folders; this is a
+   visual affordance and could stay theme-only if a pseudo-element is enough.
+6. **Category tabs** (Primary, Promotions, Social, Updates) above the inbox for Gmail accounts:
+   needs perspectives for Gmail's `CATEGORY_*` labels. Largest item; optional.
+7. **Wider sidebar default** of 256px if the sheet's default width cannot be set from CSS.
+
+## Order of work
+
+1. Measure the open conversation and the composer in Gmail (read-only, Sent folder).
+2. Build `ui-gmail` (section 1) and pick it in Preferences > Appearance.
+3. Code changes 3 and 4 (small, contained in quick actions).
+4. Code changes 1 and 2 (checkbox and list toolbar).
+5. Decide on category tabs.
