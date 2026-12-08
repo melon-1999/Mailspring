@@ -192,7 +192,7 @@ export default {
           },
           inboxCategoryTabs: {
             type: 'boolean',
-            default: true,
+            default: false,
             title: localized('Sort the inbox into Primary, Promotions, Social and Updates tabs'),
           },
           swipeDisabled: {

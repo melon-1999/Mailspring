@@ -11,12 +11,12 @@ export const INBOX_TABS_CONFIG_KEY = 'core.reading.inboxCategoryTabs';
  */
 class InboxTabsStore extends MailspringStore {
   _active: InboxCategory = 'primary';
-  _enabled = AppEnv.config.get(INBOX_TABS_CONFIG_KEY) !== false;
+  _enabled = AppEnv.config.get(INBOX_TABS_CONFIG_KEY) === true;
 
   constructor() {
     super();
     AppEnv.config.onDidChange(INBOX_TABS_CONFIG_KEY, ({ newValue }) => {
-      this._enabled = newValue !== false;
+      this._enabled = newValue === true;
       this.trigger();
     });
   }
