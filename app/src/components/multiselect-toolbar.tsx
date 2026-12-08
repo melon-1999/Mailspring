@@ -17,17 +17,26 @@ type MultiselectToolbarProps = {
  *
  * It will also animate its mounting and unmounting
  */
-function selectionLabel(selectionCount: number, collection: string) {
+/**
+ * The count as one translatable sentence per noun: languages differ in word order and in
+ * whether nouns are capitalized, so the label is never assembled from separate words.
+ */
+export function selectionLabel(selectionCount: number, collection: string) {
   if (selectionCount === 0) {
     return '';
   }
-  let noun = '';
+  const count = selectionCount.toLocaleString();
   if (collection === 'thread') {
-    noun = selectionCount > 1 ? localized('Threads') : localized('Thread');
-  } else if (collection === 'draft') {
-    noun = selectionCount > 1 ? localized('Drafts') : localized('Draft');
+    return selectionCount === 1
+      ? localized('1 thread selected')
+      : localized('%@ threads selected', count);
   }
-  return `${selectionCount} ${noun.toLocaleLowerCase()} ${localized(`selected`)}`;
+  if (collection === 'draft') {
+    return selectionCount === 1
+      ? localized('1 draft selected')
+      : localized('%@ drafts selected', count);
+  }
+  return localized('%@ selected', count);
 }
 
 const MultiselectToolbar: React.FC<MultiselectToolbarProps> = React.memo(

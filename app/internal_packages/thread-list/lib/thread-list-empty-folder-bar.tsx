@@ -17,6 +17,14 @@ interface ThreadListEmptyFolderBarProps {
   busy: boolean;
 }
 
+function folderNotice(role: string, count: number) {
+  const n = count.toLocaleString();
+  if (role === 'trash') {
+    return count > 1 ? localized('%@ threads in the trash', n) : localized('1 thread in the trash');
+  }
+  return count > 1 ? localized('%@ threads in spam', n) : localized('1 thread in spam');
+}
+
 class ThreadListEmptyFolderBar extends React.Component<ThreadListEmptyFolderBarProps> {
   static displayName = 'ThreadListEmptyFolderBar';
 
@@ -39,22 +47,16 @@ class ThreadListEmptyFolderBar extends React.Component<ThreadListEmptyFolderBarP
     if (!role || count === 0) {
       return false;
     }
-    const term = role === 'trash' ? localized('Deleted').toLocaleLowerCase() : role;
-
     return (
       <div className="thread-list-empty-folder-bar">
-        <div className="notice">
-          {count > 1
-            ? localized(`Showing %@ threads with %@ messages`, (count / 1).toLocaleString(), term)
-            : localized(`Showing 1 thread with %@ messages`, term)}
-        </div>
+        <div className="notice">{folderNotice(role, count)}</div>
         {busy ? (
           <div className="btn">
             <LoadingSpinner size={16} />
           </div>
         ) : (
           <div className="btn" onClick={this._onClick}>
-            {localized(`Empty %@ now`, role)}
+            {role === 'trash' ? localized('Empty Trash now') : localized('Empty Spam now')}
           </div>
         )}
       </div>
