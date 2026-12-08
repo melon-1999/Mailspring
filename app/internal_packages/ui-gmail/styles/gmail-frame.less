@@ -1,0 +1,41 @@
+@import 'ui-variables';
+
+// Gmail sets the sidebar straight on the pale frame and the message list on a white card with
+// rounded top corners, rather than one bordered card holding both.
+mailspring-workspace {
+  --thread-list-item-height-wide: @gm-row-height;
+}
+
+.nav-rail-frame {
+  background: @gm-frame;
+}
+
+.nav-rail-content {
+  margin: 0 16px 16px 0;
+  border: none;
+  border-radius: 0;
+  background: @gm-frame;
+}
+
+.column-RootSidebar,
+.account-sidebar,
+.column-CalendarSidebar,
+.calendar-source-list,
+.column-ContactsSidebar,
+.contacts-perspective-list,
+.preferences-sidebar {
+  background-color: @gm-frame;
+  border-right: none;
+}
+
+.column-ThreadList,
+.column-MessageList,
+.column-DraftList {
+  background: @gm-surface;
+  border-radius: @gm-card-radius;
+  overflow: hidden;
+}
+
+.flexbox-handle-horizontal div {
+  box-shadow: none;
+}

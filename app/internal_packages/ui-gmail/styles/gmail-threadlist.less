@@ -1,0 +1,130 @@
+@import 'ui-variables';
+
+// Rows: 40px, divided by a faint inset line, all text 14px with the date at 12px. Unread rows
+// set sender, subject and date in bold; the snippet stays grey and follows the subject after a
+// dash, as in Gmail.
+.thread-list {
+  .list-item {
+    border-bottom: none;
+    box-shadow: inset 0 -1px 0 0 @gm-divider;
+    color: @gm-text;
+  }
+
+  .unread:not(.focused):not(.selected):not(.next-is-selected) {
+    border-bottom: none;
+  }
+  .unread:not(.focused):not(.selected) {
+    background-color: @gm-surface;
+    &:hover {
+      background: @gm-surface;
+    }
+    .snippet {
+      color: @gm-text-subtle;
+    }
+  }
+
+  .participants {
+    font-size: 14px;
+    color: @gm-text;
+  }
+
+  .details {
+    .subject {
+      font-size: 14px;
+      color: @gm-text;
+      padding-right: 0;
+    }
+    .snippet {
+      font-size: 14px;
+      color: @gm-text-subtle;
+      opacity: 1;
+
+      &::before {
+        content: ' - ';
+        white-space: pre;
+      }
+    }
+  }
+
+  .timestamp {
+    font-size: 12px;
+    color: @gm-text;
+    opacity: 1;
+  }
+
+  .unread:not(.focused) {
+    .subject,
+    .participants .unread-true,
+    .timestamp {
+      font-weight: 700;
+    }
+  }
+
+  .list-item:hover {
+    position: relative;
+    z-index: 1;
+    box-shadow: @gm-row-hover-shadow;
+  }
+
+  // Selected and focused rows keep dark text on Gmail's light blue instead of the default
+  // inverted white-on-accent.
+  .focused,
+  .selected {
+    -webkit-font-smoothing: auto;
+    color: @gm-blue-text;
+
+    .participants .unread-true,
+    .subject {
+      font-weight: inherit;
+    }
+    .thread-icon,
+    .draft-icon,
+    .mail-important-icon {
+      filter: none;
+    }
+    .mail-label {
+      filter: none;
+    }
+  }
+}
+
+// Hover actions sit on the row's own white instead of a grey gradient.
+.thread-list .list-item:hover .list-column-HoverActions .inner {
+  background-image: linear-gradient(
+    to right,
+    fade(@gm-surface, 0%) 0%,
+    @gm-surface 30%,
+    @gm-surface 100%
+  );
+}
+.thread-list .list-item.selected:hover .list-column-HoverActions .inner,
+.thread-list .list-item.focused:hover .list-column-HoverActions .inner {
+  background-image: linear-gradient(
+    to right,
+    fade(@gm-row-selected-bg, 0%) 0%,
+    @gm-row-selected-bg 30%,
+    @gm-row-selected-bg 100%
+  );
+  .action {
+    filter: none;
+  }
+}
+
+// Gmail marks unread by weight alone and always shows an outlined star; the default theme
+// puts a blue dot in the star's place instead.
+.thread-list .thread-icon.thread-icon-unread,
+.thread-list .thread-icon.thread-icon-none {
+  background-image: url(../static/images/thread-list/icon-star-hover-@2x.png);
+  background-size: 16px;
+  opacity: 0.45;
+}
+.thread-list .list-item:hover .thread-icon.thread-icon-unread,
+.thread-list .list-item:hover .thread-icon.thread-icon-none {
+  opacity: 1;
+}
+
+// Label chips before the subject: small, grey and rounded.
+.thread-list .details .mail-label {
+  border-radius: 4px;
+  font-size: 12px;
+}

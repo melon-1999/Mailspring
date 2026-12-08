@@ -1,0 +1,67 @@
+@import 'ui-variables';
+
+.sheet-toolbar-container,
+:where(body.platform-darwin) .sheet-toolbar-container {
+  background-image: none;
+  background: @gm-frame;
+}
+
+.sheet-toolbar,
+:where(body.platform-darwin) .sheet-toolbar {
+  border-bottom: none;
+}
+
+// Search: a wide pill, white with a shadow while focused.
+.thread-search-bar,
+:where(body.platform-darwin) .thread-search-bar {
+  width: @gm-search-width;
+  max-width: 100%;
+  height: @gm-search-height;
+  line-height: @gm-search-height;
+  margin-top: ((@gm-header-height - @gm-search-height) / 2);
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: (@gm-search-height / 2);
+  background: @gm-search-bg;
+  box-shadow: none;
+  font-size: 16px;
+  color: @gm-text;
+
+  &:focus,
+  &:focus-within {
+    border: 0;
+    border-radius: (@gm-search-height / 2);
+    background: @gm-surface;
+    box-shadow: 0 1px 1px 0 rgba(65, 69, 73, 0.3), 0 1px 3px 1px rgba(65, 69, 73, 0.15);
+  }
+
+  .suggestions {
+    top: (@gm-search-height + 4px);
+    border-radius: 8px;
+  }
+}
+
+// Compose: Gmail's large light-blue button with a 16px radius.
+.sheet-toolbar .btn.btn-toolbar.item-compose,
+:where(body.platform-darwin) .sheet-toolbar .btn.btn-toolbar.item-compose {
+  height: @gm-compose-height;
+  line-height: @gm-compose-height;
+  margin-top: ((@gm-header-height - @gm-compose-height) / 2);
+  padding: 0 20px 0 16px;
+  border-radius: 16px;
+  background: @gm-compose-bg;
+  box-shadow: none;
+  color: @gm-blue-text;
+  font-size: 14px;
+  font-weight: 500;
+
+  svg {
+    color: @gm-blue-text;
+  }
+  &:hover {
+    box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  }
+  &:active {
+    background: darken(@gm-compose-bg, 5%);
+  }
+}

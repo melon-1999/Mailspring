@@ -1,0 +1,80 @@
+// All themes need a file called `ui-variables` that extends from the base
+// variables and overrides colors, padding, etc. Other plugins import
+// `ui-variables` to make their custom CSS react to the current theme.
+//
+// Values are Gmail web's (light, default density), measured December 2026; see
+// plans/gmail-look.md.
+@import 'base/ui-variables';
+
+//== Gmail palette
+@gm-frame: #f8fafd;
+@gm-surface: #ffffff;
+@gm-text: #202124;
+@gm-text-subtle: #5f6368;
+@gm-text-very-subtle: #80868b;
+@gm-blue: #0b57d0;
+@gm-blue-text: #001d35;
+@gm-search-bg: #e9eef6;
+@gm-compose-bg: #c2e7ff;
+@gm-nav-selected-bg: #d3e3fd;
+@gm-row-selected-bg: #c2dbff;
+@gm-hover-bg: fade(@gm-text, 8%);
+@gm-divider: rgba(100, 121, 143, 0.12);
+@gm-row-hover-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60, 64, 67, 0.3),
+  0 1px 3px 1px rgba(60, 64, 67, 0.15);
+
+//== Sizes
+@gm-header-height: 64px;
+@gm-search-height: 48px;
+@gm-search-width: 720px;
+@gm-compose-height: 48px;
+@gm-nav-item-height: 32px;
+@gm-row-height: 40px;
+@gm-card-radius: 16px;
+
+//== Base overrides
+@accent-primary: var(--system-accent, @gm-blue);
+@component-active-color: @gm-blue;
+
+@background-primary: @gm-surface;
+@background-off-primary: @gm-surface;
+@background-secondary: @gm-frame;
+
+@text-color: @gm-text;
+@text-color-subtle: @gm-text-subtle;
+@text-color-very-subtle: @gm-text-very-subtle;
+@text-color-heading: @gm-text;
+@text-color-link: @gm-blue;
+@text-color-link-hover: darken(@gm-blue, 10%);
+@text-color-link-active: darken(@gm-blue, 10%);
+
+// Google Sans is proprietary and cannot ship with the app. Roboto is used when installed,
+// otherwise the platform's UI font.
+@font-family-sans-serif: 'Roboto', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial,
+  sans-serif;
+@font-family: @font-family-sans-serif;
+@font-family-heading: @font-family-sans-serif;
+
+@background-gradient: none;
+
+@toolbar-background-color: @gm-frame;
+@toolbar-height-darwin: @gm-header-height;
+@toolbar-btn-height-darwin: 36px;
+
+@panel-background-color: @gm-frame;
+@source-list-bg: @gm-frame;
+@source-list-active-bg: @gm-nav-selected-bg;
+@source-list-active-color: @gm-blue-text;
+
+@list-bg: @gm-surface;
+@list-border: @gm-divider;
+@list-hover-bg: @gm-surface;
+@list-focused-bg: @gm-row-selected-bg;
+@list-focused-color: @gm-blue-text;
+@list-focused-border: @gm-row-selected-bg;
+@list-selected-bg: @gm-row-selected-bg;
+@list-selected-border: @gm-row-selected-bg;
+
+@input-bg: @gm-surface;
+@btn-default-bg-color: @gm-surface;
+@btn-emphasis-bg-color: @gm-blue;

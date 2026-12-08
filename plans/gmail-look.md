@@ -74,10 +74,9 @@ extra LESS for components. No TypeScript changes.
 
 Ordered by how much they add to the Gmail feel.
 
-1. **Selection checkbox per row**, and a select-all checkbox with a menu (All, None, Read, Unread,
-   Starred) above the list. The thread list has no checkboxes today; selection is by click,
-   Cmd/Shift-click and keyboard. New column in `thread-list-columns.tsx` wired to the list's
-   selection, plus a toolbar component.
+1. **Select-all checkbox** with a menu (All, None, Read, Unread, Starred) above the list. Rows
+   already have a checkbox: `MultiselectList` (`app/src/components/multiselect-list.tsx`) adds a
+   checkmark column. Only the select-all control is missing.
 2. **List toolbar above the rows** like Gmail's: refresh, more, "1–50 of N" and paging. Mailspring
    scrolls one virtual list, so the count can be shown but paging would be cosmetic or dropped.
 3. **Mark read/unread as a hover action**: a new `ThreadListQuickAction` next to Archive, Trash and
@@ -95,5 +94,5 @@ Ordered by how much they add to the Gmail feel.
 1. Measure the open conversation and the composer in Gmail (read-only, Sent folder).
 2. Build `ui-gmail` (section 1) and pick it in Preferences > Appearance.
 3. Code changes 3 and 4 (small, contained in quick actions).
-4. Code changes 1 and 2 (checkbox and list toolbar).
+4. Code changes 1 and 2 (select-all and list toolbar).
 5. Decide on category tabs.

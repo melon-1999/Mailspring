@@ -1,0 +1,57 @@
+@import 'ui-variables';
+
+// Folders are 32px rows; the selected one is a pill rounded on the right only.
+.account-sidebar .outline-view,
+.contacts-perspective-list .outline-view {
+  .heading {
+    color: @gm-text;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0;
+    padding-top: 16px;
+    padding-bottom: 4px;
+  }
+
+  .item {
+    height: @gm-nav-item-height;
+    line-height: @gm-nav-item-height;
+    padding-left: 12px;
+    border-radius: 0 16px 16px 0;
+    color: @gm-text;
+    font-size: 14px;
+
+    img.content-mask {
+      background-color: @gm-text-subtle;
+    }
+    .item-count-box {
+      margin-left: auto;
+      color: @gm-text;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: none;
+      background: transparent;
+    }
+    .item-count-box.alt-count {
+      color: @gm-text;
+      background: transparent;
+    }
+  }
+
+  .item-container:hover .item {
+    background: @gm-hover-bg;
+  }
+
+  .item.selected,
+  .item-container:hover .item.selected {
+    background: @gm-nav-selected-bg;
+    color: @gm-blue-text;
+    font-weight: 700;
+
+    img.content-mask {
+      background-color: @gm-blue-text;
+    }
+    .item-count-box {
+      color: @gm-blue-text;
+    }
+  }
+}

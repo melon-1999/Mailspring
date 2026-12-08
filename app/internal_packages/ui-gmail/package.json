@@ -1,0 +1,12 @@
+{
+  "name": "ui-gmail",
+  "displayName": "Gmail",
+  "theme": "ui",
+  "version": "0.1.0",
+  "description": "A light theme modeled on Gmail on the web: a white message list on a pale blue frame, pill-shaped search and folders, and a large Compose button.",
+  "license": "GPL-3.0",
+  "engines": {
+    "mailspring": "*"
+  },
+  "private": true
+}
