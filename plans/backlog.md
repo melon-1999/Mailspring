@@ -71,3 +71,12 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   in `app/static/style/workspace.less`, not in `base/ui-variables.less`, so a theme cannot
   override them and has to repeat selectors instead (as `ui-gmail/styles/gmail-toolbar.less`
   does). Moving them to `ui-variables.less` makes them theme variables.
+- **Composer footer colors are not theme variables.** The footer background is set per context
+  inside `app/internal_packages/composer/styles/composer.less` (`@action-bar-bg` as a local
+  variable, plus the `.action-bar-cover-gen()` mixin for the fade over the plugin buttons). A
+  theme cannot reach either and has to repeat every selector and its own copy of the mixin
+  (`ui-gmail/styles/gmail-composer.less`). A `@composer-action-bar-bg` variable in
+  `base/ui-variables.less` would replace that.
+- **The popout composer has no in-window header.** Gmail's compose window has a tinted
+  "New message" bar (`#f2f6fc`, 40px, title 14px/500) with minimize, full-screen and close
+  buttons. Mailspring's popout composer uses the native title bar, so a theme cannot add one.

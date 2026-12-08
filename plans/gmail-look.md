@@ -25,9 +25,12 @@ Reference values were measured in Gmail web (light, default density, German UI) 
 | Section heading ("Labels") | 16px / 500 |
 | Row hover | row lifts with a shadow; drag handle at the left; the date is replaced by Archive, Delete, Mark read/unread, Snooze; an "Unsubscribe" chip when the sender has a list header |
 | List toolbar | select-all checkbox with menu, refresh, more; "1–50 of 4,232" and paging at the right, 12px `#5E5E5E` |
+| Compose window | 580px wide, radius 20px top, header `#F2F6FC` 40px with title 14px/500 `#041E49` |
+| Compose fields | To and Subject 40px each, 16px inset, divider `rgba(100,121,143,.12)`, label 14px `#444746` |
+| Send button | split pill 36px, `#0B57D0`, white 14px/500, radius `18px 0 0 18px` and arrow half `0 18px 18px 0` |
 
-Not yet measured: the open conversation, the composer and dark mode. Measure them in Gmail's Sent
-folder, which holds only read mail, so nothing is marked as read.
+Not yet measured: dark mode. Measure it in Gmail's Sent folder, which holds only read mail, so
+nothing is marked as read.
 
 ## 1. Theme only
 

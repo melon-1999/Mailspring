@@ -1,0 +1,234 @@
+@import 'ui-variables';
+
+// Values measured from Gmail's compose window: 40px fields with a 16px inset and the same faint
+// divider as the thread list, labels in icon grey, a white footer and a split blue Send pill.
+
+@gm-field-inset: 16px;
+@gm-field-height: 40px;
+@gm-send-height: 36px;
+
+// The core composer stylesheet defines its own copy of this mixin; theme files compile apart.
+.gm-action-bar-cover(@bg) {
+  .action-bar-cover {
+    background-image: linear-gradient(to right, fade(@bg, 0) 0%, @bg 10%);
+  }
+}
+
+.gm-field-divider() {
+  left: @gm-field-inset;
+  width: calc(~'100% - ' (@gm-field-inset * 2));
+  background: @gm-divider;
+}
+
+.composer-inner-wrap {
+  .composer-field-label {
+    color: @gm-icon;
+    font-size: 14px;
+    padding-top: 10px;
+  }
+
+  .composer-subject {
+    &:after {
+      .gm-field-divider();
+    }
+    div[contenteditable] {
+      padding-left: @gm-field-inset;
+      padding-right: @gm-field-inset;
+    }
+    input {
+      height: @gm-field-height;
+      padding: 10px @gm-field-inset;
+      font-size: 14px;
+      color: @gm-text;
+
+      &::-webkit-input-placeholder {
+        color: @gm-icon;
+      }
+    }
+  }
+
+  .composer-header-actions {
+    padding-right: @gm-field-inset;
+
+    .action {
+      color: @gm-icon;
+      font-size: 14px;
+
+      img.content-mask {
+        background-color: @gm-icon;
+      }
+      &:hover {
+        color: @gm-text;
+        img.content-mask {
+          background-color: @gm-text;
+        }
+      }
+    }
+  }
+
+  .composer-footer-region {
+    padding: 0 @gm-field-inset;
+  }
+
+  // Gmail's footer is part of the white sheet, with no tinted bar or divider above it.
+  .composer-action-bar-wrap {
+    background: @gm-surface;
+    border-top: none;
+    box-shadow: none;
+    border-radius: 0;
+    .gm-action-bar-cover(@gm-surface);
+
+    .composer-action-bar-content {
+      align-items: center;
+      padding: 12px @gm-field-inset;
+    }
+
+    .btn.btn-toolbar:not(.btn-emphasis) {
+      border-radius: 18px;
+      min-width: 32px;
+      img.content-mask {
+        background-color: @gm-icon;
+      }
+      &:hover {
+        background: @gm-hover-bg;
+        img.content-mask {
+          background-color: @gm-text;
+        }
+      }
+    }
+
+    .btn-send {
+      margin-right: 12px;
+    }
+  }
+}
+
+.composer-participant-field {
+  min-height: @gm-field-height;
+  font-size: 14px;
+  color: @gm-text;
+
+  .tokenizing-field-wrap {
+    padding: 0 @gm-field-inset;
+  }
+  .content-container {
+    margin-left: @gm-field-inset;
+    width: calc(~'100% - ' (@gm-field-inset * 2));
+  }
+  &:after {
+    .gm-field-divider();
+  }
+  &.from-field {
+    padding: 0 @gm-field-inset;
+  }
+}
+
+// Formatting toolbar: grey icons, no tinted strip.
+.composer-inner-wrap .RichEditor-toolbar {
+  .floating-container {
+    border-bottom-color: @gm-divider;
+  }
+  .inner {
+    background: @gm-surface;
+  }
+  button {
+    color: @gm-icon;
+    border-radius: 4px;
+    &:hover {
+      color: @gm-text;
+      background: @gm-hover-bg;
+    }
+  }
+}
+
+// Send: Gmail's split pill, label on the left half and the options arrow on the right.
+.button-dropdown.btn-send {
+  .primary-item,
+  .secondary-picker,
+  .only-item {
+    height: @gm-send-height;
+    line-height: @gm-send-height;
+    background: @gm-blue;
+    border: 0;
+    box-shadow: none;
+    color: @gm-surface;
+    font-size: 14px;
+    font-weight: 500;
+
+    &:before {
+      content: none;
+    }
+    &:hover {
+      background: @gm-blue;
+      box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+    }
+    &:active {
+      background: darken(@gm-blue, 6%);
+    }
+    img.content-mask {
+      background-color: @gm-surface;
+    }
+  }
+  .primary-item {
+    padding: 0 16px;
+    border-radius: (@gm-send-height / 2) 0 0 (@gm-send-height / 2);
+    border-right: 1px solid fade(@gm-blue-text, 35%);
+  }
+  .secondary-picker {
+    padding: 0 10px;
+    border-radius: 0 (@gm-send-height / 2) (@gm-send-height / 2) 0;
+  }
+  .only-item {
+    padding: 0 16px;
+    border-radius: (@gm-send-height / 2);
+  }
+  &.open.open-up .secondary-picker {
+    border-top-right-radius: (@gm-send-height / 2);
+  }
+  &.open.open-down .secondary-picker {
+    border-bottom-right-radius: (@gm-send-height / 2);
+  }
+  .secondary-items {
+    border-radius: 8px;
+    background: @gm-surface;
+  }
+}
+
+// Inline reply in a conversation: a white card that gains Gmail's lifted shadow while focused,
+// instead of the accent-colored glow.
+#message-list .message-item-wrap {
+  .message-item-white-wrap.composer-outer-wrap,
+  .message-item-white-wrap.composer-outer-wrap.focused {
+    background: @gm-surface;
+    border-radius: 8px;
+
+    .show-more-fade {
+      background: linear-gradient(to right, fade(@gm-surface, 0%) 0%, @gm-surface 40%);
+    }
+    .composer-action-bar-wrap {
+      background: @gm-surface;
+      .gm-action-bar-cover(@gm-surface);
+    }
+    .RichEditor-toolbar .inner {
+      background: @gm-surface;
+    }
+  }
+  .message-item-white-wrap.composer-outer-wrap {
+    box-shadow: 0 0 0 1px @gm-message-divider;
+  }
+  .message-item-white-wrap.composer-outer-wrap.focused {
+    box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+  }
+}
+
+// Popout composer window: white sheet, footer flush with the window edge.
+.composer-full-window .composer-inner-wrap .composer-action-bar-wrap {
+  background: @gm-surface;
+  border-top: none;
+  box-shadow: none;
+  border-radius: 0;
+  .gm-action-bar-cover(@gm-surface);
+}
+.composer-full-window .composer-inner-wrap .composer-action-bar-content {
+  padding: 12px @gm-field-inset;
+}
