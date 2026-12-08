@@ -3,6 +3,7 @@ import path from 'path';
 import { ViewManifest, readManifest } from '../view-registry';
 import { ViewRevision, writeView } from '../authoring/revisions';
 import { newViewId } from '../agent/store';
+import { starterText } from './starter-text';
 
 /**
  * Starters are Views that ship with the app. They're templates rather than Views: a starter
@@ -35,9 +36,11 @@ export function listStarters(): Starter[] {
     try {
       const manifest = readManifest(dir, id, 'user');
       const poster = path.join(dir, STARTER_POSTER_FILE);
+      const text = starterText(manifest.id);
       starters.push({
         ...manifest,
-        description: manifest.json.description || '',
+        name: text ? text.name : manifest.name,
+        description: text ? text.description : manifest.json.description || '',
         poster: fs.existsSync(poster) ? poster : null,
       });
     } catch (err) {
@@ -54,8 +57,11 @@ export function readStarterRevision(starter: ViewManifest, viewId: string): View
     const file = path.join(starter.dir, name);
     if (fs.statSync(file).isFile()) files[name] = fs.readFileSync(file, 'utf8');
   }
+  // The copy is the user's own View, so it takes the starter's name in the interface language.
+  const text = starterText(starter.id);
   const manifest = {
     ...starter.json,
+    ...(text || {}),
     id: viewId,
     starter: { id: starter.id, version: starter.json.version || null },
   };
@@ -64,7 +70,8 @@ export function readStarterRevision(starter: ViewManifest, viewId: string): View
 
 /** Copies a starter to a new View and returns its id. */
 export function installStarter(starter: ViewManifest) {
-  const viewId = newViewId(starter.name);
+  // The id comes from the English name: newViewId keeps only ASCII letters and digits.
+  const viewId = newViewId(starter.json.name || starter.id);
   writeView(viewId, readStarterRevision(starter, viewId));
   return viewId;
 }

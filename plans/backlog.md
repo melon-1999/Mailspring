@@ -3,33 +3,14 @@
 Changes we want for this fork but have not scheduled yet. Each entry says what is wrong, where
 it lives, and what a fix involves.
 
-## Translate the Views starters
+## Translate the text inside the Views starters
 
-The nine starters under Views > Templates are English in every language:
-
-| id | Name | Placement |
-|---|---|---|
-| `daily-briefing` | Daily Briefing | page |
-| `family-plans` | Family Plans | page |
-| `kanban` | Board | page |
-| `newsletters` | Newsletters | page |
-| `packages` | Packages | page |
-| `people` | People | page |
-| `rides` | Rides & Receipts | page |
-| `sender-context` | Sender Context | thread-sidebar |
-| `week-ahead` | Week Ahead | page |
-
-Each lives in `app/internal_packages/views/starters/<id>/` (`manifest.json`, `View.jsx`,
-`mock-data.json`, `poster.png`). The text sits in two places:
-
-1. **Cards on the Views page.** `name` and `description` come from `manifest.json` and render
-   unlocalized in `app/internal_packages/views/lib/home/views-home.tsx` (`starter.description`).
-   `scripts/format-localizations.js` only collects literal `localized('…')` calls, so
-   `localized(starter.name)` alone would have its keys pruned. Options: per-locale fields in the
-   manifest, or literal `localized()` calls in a starter catalog. Small change.
-2. **Inside each View.** `View.jsx` has its own headings and labels ("To do", "Waiting",
-   "Done", …). Views run apart from the app and have no `localized()`. Needs a way to pass
-   strings or the interface language into the View API. Larger change.
+The cards on the Views page are translated (`views/lib/home/starter-text.ts`), and a View
+added from a starter takes the translated name. The Views themselves are still English: each
+`app/internal_packages/views/starters/<id>/View.jsx` has its own headings and labels ("To do",
+"Waiting", "Done", …). Views run apart from the app and have no `localized()`, so this needs a
+way to pass strings or the interface language into the View API. Until then the Board card
+names its columns in German while the Board shows them in English.
 
 ## Other open findings
 

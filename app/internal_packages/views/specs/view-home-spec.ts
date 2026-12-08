@@ -5,6 +5,8 @@ import { allViews, VIEW_ID_REGEXP } from '../lib/view-registry';
 import { createUnbuiltView, saveCheckpoint } from '../lib/authoring/revisions';
 import { isPinned, setPinned } from '../lib/nav/pins';
 import { listStarters, installStarter, startersDir } from '../lib/home/starters';
+import { starterText } from '../lib/home/starter-text';
+import { localized } from 'mailspring-exports';
 import { newViewId } from '../lib/agent/store';
 import { removeView } from '../lib/home/view-actions';
 import { thumbnailPath } from '../lib/home/thumbnails';
@@ -47,6 +49,30 @@ describe('Views home', function () {
       listStarters().forEach((s) => expect(s.description.length).toBeGreaterThan(0));
     });
 
+    it('has interface-language text for every starter, matching its English manifest', function () {
+      const de = JSON.parse(
+        fs.readFileSync(path.join(__dirname, '..', '..', '..', 'lang', 'de.json'), 'utf8')
+      );
+      for (const id of fs.readdirSync(startersDir())) {
+        const manifest = JSON.parse(
+          fs.readFileSync(path.join(startersDir(), id, 'manifest.json'), 'utf8')
+        );
+        // The spec runner may run in any interface language, so compare in that language.
+        expect(starterText(id)).toEqual({
+          name: localized(manifest.name),
+          description: localized(manifest.description),
+        });
+        expect(de[manifest.name]).toBeTruthy();
+        expect(de[manifest.description]).toBeTruthy();
+      }
+    });
+
+    it('names a copy after the starter but keeps an ASCII id', function () {
+      const board = listStarters().find((s) => s.id === 'kanban');
+      const viewId = installStarter({ ...board, name: 'Übersicht' });
+      expect(viewId.startsWith('board-')).toBe(true);
+    });
+
     it('installs a copy under a new id that records where it came from', function () {
       const board = listStarters().find((s) => s.id === 'kanban');
       const viewId = installStarter(board);
@@ -54,7 +80,7 @@ describe('Views home', function () {
       expect(viewId).not.toEqual('kanban');
       const view = allViews().find((v) => v.id === viewId);
       expect(view.source).toBe('user');
-      expect(view.name).toBe('Board');
+      expect(view.name).toBe(localized('Board'));
       expect(view.json.id).toBe(viewId);
       expect(view.json.starter).toEqual({ id: 'kanban', version: '1.0.0' });
       expect(fs.readFileSync(path.join(view.dir, 'View.jsx'), 'utf8')).toBe(
