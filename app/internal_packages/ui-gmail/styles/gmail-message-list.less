@@ -26,6 +26,25 @@
   .message-icons-wrap img {
     background: @gm-icon;
   }
+  // The icons beside the subject get the toolbar's round hover.
+  .message-icons-wrap > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+
+    & + div {
+      margin-left: 2px;
+    }
+    &:hover {
+      background: @gm-hover-bg;
+    }
+    &:active {
+      background: fade(@gm-text, 12%);
+    }
+  }
 
   .message-item-wrap {
     padding-bottom: 0;
