@@ -53,3 +53,21 @@ Each lives in `app/internal_packages/views/starters/<id>/` (`manifest.json`, `Vi
   to upstream Mailspring. A fully independent fork needs its own Google OAuth client.
 - **"Launch on system startup" is on in the dev build.** Check whether `npm start` registers the
   dev Electron binary as a login item.
+- **"Inbox" is never translated for IMAP/Gmail folders.** `Category.displayName`
+  (`app/src/flux/models/category.ts`) returns the literal `'Inbox'` for the `INBOX` path, so the
+  sidebar and the label chips in the thread list show English "Inbox" under a German interface.
+  The role table above it already has `localized('Inbox')`; `displayName` should use it. Also
+  check the German term: de.json has "Eingang", Gmail and most German clients say "Posteingang".
+
+## Code changes found while building ui-gmail
+
+Theme-only work is tracked in `plans/gmail-look.md`. These need code:
+
+- **Sender avatars in the conversation.** Gmail shows a 40px round avatar left of each message
+  header; Mailspring's message header (`app/internal_packages/message-list`) has none. Needs a
+  component in the header; the contact photo or a colored initial like Gmail's.
+- **Toolbar button look cannot be themed with variables.** `@toolbar-btn-fill-darwin`,
+  `@toolbar-btn-edge-darwin`, `@toolbar-btn-radius-darwin` and the hover/active fills are declared
+  in `app/static/style/workspace.less`, not in `base/ui-variables.less`, so a theme cannot
+  override them and has to repeat selectors instead (as `ui-gmail/styles/gmail-toolbar.less`
+  does). Moving them to `ui-variables.less` makes them theme variables.
