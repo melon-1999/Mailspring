@@ -98,3 +98,10 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
 - **The popout composer has no in-window header.** Gmail's compose window has a tinted
   "New message" bar (`#f2f6fc`, 40px, title 14px/500) with minimize, full-screen and close
   buttons. Mailspring's popout composer uses the native title bar, so a theme cannot add one.
+- **Inbox tabs: count and accuracy.** The thread count in the header bar
+  (`thread-list/lib/thread-list-header-bar.tsx`) comes from `ThreadCountsStore` and shows the
+  whole inbox while a category tab is open; a per-tab count needs its own `COUNT` query. The
+  heuristic in `thread-list/lib/inbox-tabs/inbox-category-rules.ts` leaves some marketing mail
+  in Primary (senders like `jeff@turso.tech`, shops without `List-Unsubscribe` stored) and puts
+  a shop's password reset into Promotions. Gmail's real categories need Mailspring-Sync to
+  store them.

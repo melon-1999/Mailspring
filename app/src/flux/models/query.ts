@@ -417,11 +417,13 @@ export default class ModelQuery<T extends Model | Model[]> {
       return false;
     }
 
+    // A matcher with no attribute writes its own SQL against the main table (search, the
+    // inbox category tabs), so it cannot move into the join table's sub-query.
     const allMatchersOnJoinTable = allMatchers.every(
       (m) =>
         m === matcher ||
-        joinAttribute.joinQueryableBy.includes(m.attr.modelKey) ||
-        m.attr.modelKey === 'id'
+        (m.attr != null &&
+          (joinAttribute.joinQueryableBy.includes(m.attr.modelKey) || m.attr.modelKey === 'id'))
     );
     const allOrdersOnJoinTable = this._orders.every((o) =>
       joinAttribute.joinQueryableBy.includes(o.attr.modelKey)
@@ -548,7 +550,7 @@ export default class ModelQuery<T extends Model | Model[]> {
   }
 
   matcherValueForModelKey(key: string) {
-    const matcher = this._matchers.find((m) => m.attr.modelKey === key);
+    const matcher = this._matchers.find((m) => m.attr && m.attr.modelKey === key);
     return matcher ? matcher.val : null;
   }
 

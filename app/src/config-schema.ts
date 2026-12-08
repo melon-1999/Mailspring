@@ -185,6 +185,11 @@ export default {
             default: false,
             title: localized('Move to trash (not archive) on swipe / backspace'),
           },
+          inboxCategoryTabs: {
+            type: 'boolean',
+            default: true,
+            title: localized('Sort the inbox into Primary, Promotions, Social and Updates tabs'),
+          },
           swipeDisabled: {
             type: 'boolean',
             default: false,

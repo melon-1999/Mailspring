@@ -409,6 +409,60 @@
   }
 }
 
+// Inbox category tabs: equal-width tabs, the open one underlined in the accent color.
+.inbox-tabs-bar {
+  display: flex;
+  flex-shrink: 0;
+  border-bottom: 1px solid @list-border;
+  background: @list-bg;
+
+  .inbox-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 256px;
+    min-width: 0;
+    height: 48px;
+    padding: 0 16px;
+    color: @text-color-subtle;
+    font-size: @font-size-base;
+    white-space: nowrap;
+    cursor: default;
+
+    img.content-mask {
+      flex-shrink: 0;
+      margin-right: 12px;
+      background-color: @text-color-subtle;
+    }
+    .label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    &:hover {
+      background: fade(@text-color, 4%);
+    }
+    &.active {
+      color: @accent-primary;
+      font-weight: @font-weight-medium;
+
+      img.content-mask {
+        background-color: @accent-primary;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 0;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: @accent-primary;
+      }
+    }
+  }
+}
+
 // quick actions
 @archive-img: '../static/images/thread-list-quick-actions/ic-quick-button-archive@2x.png';
 @trash-img: '../static/images/thread-list-quick-actions/ic-quick-button-trash@2x.png';

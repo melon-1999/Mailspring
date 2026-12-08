@@ -88,15 +88,16 @@ Ordered by how much they add to the Gmail feel.
    `list-unsubscribe` plugin already detects them; it needs a quick-action component.
 5. **Done, theme only** (`ui-gmail/styles/gmail-threadlist.less`). **Drag handle** at the left on hover. Rows can already be dragged onto folders; this is a
    visual affordance and could stay theme-only if a pseudo-element is enough.
-6. **Category tabs** (Primary, Promotions, Social, Updates) above the inbox for Gmail accounts.
-   Largest item; optional. **Blocked in this repo:** Gmail does not expose its categories over
-   IMAP, so no `CATEGORY_*` labels reach the database (checked 2026-12-08: the dev account has
-   only the system labels and `Mailspring`). The engine can run `category:promotions` as
-   X-GM-RAW (`gmailRaw` in `search-query-backend-remote.ts`), but `search-remote` answers only
-   "done" and the results come from the local query, which cannot match a category. Real tabs
-   need Mailspring-Sync to store a message's category or return the matching ids. A local
-   stand-in could sort by headers instead (`List-Unsubscribe` for Promotions, known social
-   senders for Social), which would not match Gmail's own sorting.
+6. **Done, local heuristic** (`thread-list/lib/inbox-tabs/`, setting
+   `core.reading.inboxCategoryTabs`, on by default). **Category tabs** (Primary, Promotions,
+   Social, Updates) above the inbox. Gmail does not expose its categories over IMAP, so no
+   `CATEGORY_*` labels reach the database, and `category:promotions` as X-GM-RAW cannot filter
+   the local query. The tabs therefore sort locally by sender and headers: social network
+   domains, then `List-Unsubscribe` or marketing addresses, then automated addresses
+   (no-reply, receipts, ...), else Primary. This differs from Gmail's own sorting: some
+   marketing mail from personal-looking addresses stays in Primary, and the thread count above
+   the list shows the whole inbox, not the open tab. Matching Gmail needs Mailspring-Sync to
+   store a message's category.
 7. **Done, theme only** (`--account-sidebar-max-width` in `ui-gmail/styles/gmail-frame.less`). **Wider sidebar default** of 256px if the sheet's default width cannot be set from CSS.
 
 ## Order of work

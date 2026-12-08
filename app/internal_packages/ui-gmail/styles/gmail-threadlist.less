@@ -162,3 +162,33 @@
   opacity: 0.6;
   pointer-events: none;
 }
+
+// Category tabs: 56px, 14px labels; the open tab in Gmail's blue, the rest in icon grey.
+.inbox-tabs-bar {
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 0 @gm-divider;
+  background: @gm-surface;
+
+  .inbox-tab {
+    height: 56px;
+    font-size: 14px;
+    color: @gm-icon;
+
+    img.content-mask {
+      background-color: @gm-icon;
+    }
+    &:hover {
+      background: @gm-hover-subtle;
+    }
+    &.active {
+      color: @gm-blue;
+
+      img.content-mask {
+        background-color: @gm-blue;
+      }
+      &::after {
+        background: @gm-blue;
+      }
+    }
+  }
+}

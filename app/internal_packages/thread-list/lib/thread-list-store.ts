@@ -11,6 +11,7 @@ import {
 } from 'mailspring-exports';
 import { ListTabular, ListDataSource } from 'mailspring-component-kit';
 import ThreadListDataSource from './thread-list-data-source';
+import InboxTabsStore from './inbox-tabs/inbox-tabs-store';
 
 class ThreadListStore extends MailspringStore {
   _dataSource?: ListDataSource;
@@ -19,6 +20,7 @@ class ThreadListStore extends MailspringStore {
   constructor() {
     super();
     this.listenTo(FocusedPerspectiveStore, this._onPerspectiveChanged);
+    this.listenTo(InboxTabsStore, this._onPerspectiveChanged);
     this.createListDataSource();
   }
 
@@ -36,7 +38,9 @@ class ThreadListStore extends MailspringStore {
       this._dataSource = null;
     }
 
-    const threadsSubscription = FocusedPerspectiveStore.current().threads();
+    const threadsSubscription = FocusedPerspectiveStore.current().threads(
+      InboxTabsStore.matchersForCurrentPerspective()
+    );
     if (threadsSubscription) {
       this._dataSource = new ThreadListDataSource(threadsSubscription);
       this._dataSourceUnlisten = this._dataSource.listen(this._onDataChanged, this);

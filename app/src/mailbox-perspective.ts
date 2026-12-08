@@ -14,6 +14,7 @@ import FolderSyncProgressStore from './flux/stores/folder-sync-progress-store';
 import { MutableQuerySubscription } from './flux/models/mutable-query-subscription';
 import UnreadQuerySubscription from './flux/models/unread-query-subscription';
 import { Thread } from './flux/models/thread';
+import type { Matcher } from './flux/attributes/matcher';
 import { Category } from './flux/models/category';
 import { Label } from './flux/models/label';
 import { Folder } from './flux/models/folder';
@@ -179,7 +180,11 @@ export class MailboxPerspective {
     return this.categories().length === 1 ? this.categories()[0] : null;
   }
 
-  threads(): QuerySubscription<Thread> {
+  /**
+   * `extraMatchers` narrow the threads further; only folder and label perspectives apply them
+   * (the inbox category tabs in thread-list use them).
+   */
+  threads(extraMatchers?: Matcher[]): QuerySubscription<Thread> {
     throw new Error('threads: Not implemented in base class.');
   }
 
@@ -391,10 +396,14 @@ class CategoryMailboxPerspective extends MailboxPerspective {
     );
   }
 
-  threads(): QuerySubscription<Thread> {
+  threads(extraMatchers: Matcher[] = []): QuerySubscription<Thread> {
     const query = DatabaseStore.findAll<Thread>(Thread)
       .where([Thread.attributes.categories.containsAny(this.categories().map((c) => c.id))])
       .limit(0);
+
+    if (extraMatchers.length > 0) {
+      query.where(extraMatchers);
+    }
 
     if (this.isSent()) {
       query.order(Thread.attributes.lastMessageSentTimestamp.descending());
