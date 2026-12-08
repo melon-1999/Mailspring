@@ -86,7 +86,7 @@ Ordered by how much they add to the Gmail feel.
    Snooze (the action exists elsewhere as `ChangeUnreadTask`).
 4. **Done.** **"Unsubscribe" chip on hover** for senders with a `List-Unsubscribe` header: the
    `list-unsubscribe` plugin already detects them; it needs a quick-action component.
-5. **Drag handle** at the left on hover. Rows can already be dragged onto folders; this is a
+5. **Done, theme only** (`ui-gmail/styles/gmail-threadlist.less`). **Drag handle** at the left on hover. Rows can already be dragged onto folders; this is a
    visual affordance and could stay theme-only if a pseudo-element is enough.
 6. **Category tabs** (Primary, Promotions, Social, Updates) above the inbox for Gmail accounts:
    needs perspectives for Gmail's `CATEGORY_*` labels. Largest item; optional.

@@ -145,3 +145,20 @@
   border-radius: 4px;
   font-size: 12px;
 }
+
+// Drag grip left of the checkbox on hover, as Gmail shows it: rows can already be dragged onto
+// folders and labels, this only makes that visible. List mode only, where the checkbox column
+// leaves room at the row's left edge.
+.thread-list.handler-list .list-item:hover::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 8px;
+  height: 12px;
+  transform: translateY(-50%);
+  background-image: radial-gradient(circle, @gm-icon 1px, transparent 1.4px);
+  background-size: 4px 4px;
+  opacity: 0.6;
+  pointer-events: none;
+}
