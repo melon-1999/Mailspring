@@ -1,6 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { localized, Actions, AccountStore, Message, DraftEditingSession } from 'mailspring-exports';
+import {
+  localized,
+  Actions,
+  AccountStore,
+  Message,
+  DraftEditingSession,
+  Utils,
+} from 'mailspring-exports';
 import {
   KeyCommandsRegion,
   ParticipantsTextField,
@@ -111,7 +118,7 @@ export class ComposerHeader extends React.Component<ComposerHeaderProps, Compose
   }
 
   _shouldEnableSubject = () => {
-    if ((this.props.draft.subject || '').trim().length === 0) {
+    if (!Utils.hasSubject(this.props.draft.subject)) {
       return true;
     }
     if (this.props.draft.isForwarded()) {
@@ -151,7 +158,7 @@ export class ComposerHeader extends React.Component<ComposerHeaderProps, Compose
           type="text"
           name="subject"
           placeholder={localized('Subject')}
-          value={this.props.draft.subject}
+          value={Utils.hasSubject(this.props.draft.subject) ? this.props.draft.subject : ''}
           onChange={this._onSubjectChange}
         />
       </KeyCommandsRegion>

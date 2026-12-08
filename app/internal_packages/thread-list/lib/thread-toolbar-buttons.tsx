@@ -10,6 +10,8 @@ import {
   CategoryStore,
   FocusedContentStore,
   FocusedPerspectiveStore,
+  Message,
+  MessageStore,
 } from 'mailspring-exports';
 
 import ThreadListStore from './thread-list-store';
@@ -89,6 +91,63 @@ export class TrashButton extends React.Component<{ items: Thread[] }> {
           title={localized('Move to Trash')}
           aria-label={localized('Move to Trash')}
           onClick={this._onRemove}
+        >
+          <RetinaImg
+            name="toolbar-trash.png"
+            mode={RetinaImg.Mode.ContentIsMask}
+            aria-hidden="true"
+          />
+        </button>
+      </BindGlobalCommands>
+    );
+  }
+}
+
+/**
+ * The drafts in the given conversations. Rows in the thread list carry their messages; the
+ * conversation open in the message view is read from MessageStore instead.
+ */
+function draftsInThreads(threads: Thread[]): Message[] {
+  const drafts: Message[] = [];
+  for (const thread of threads) {
+    const messages: Message[] =
+      (thread as Thread & { __messages?: Message[] }).__messages ||
+      (MessageStore.threadId() === thread.id ? MessageStore.items() : []);
+    drafts.push(...messages.filter((m) => m.draft));
+  }
+  return drafts;
+}
+
+/**
+ * Gmail's "Discard drafts" in the Drafts view. It deletes only the drafts, so the messages a reply
+ * draft answers stay where they are; Trash is hidden there because it would move them too.
+ */
+export class DiscardDraftsButton extends React.Component<{ items: Thread[] }> {
+  static displayName = 'DiscardDraftsButton';
+  static containerRequired = false;
+
+  _onDiscard = (event?: React.MouseEvent) => {
+    for (const draft of draftsInThreads(this.props.items)) {
+      Actions.destroyDraft(draft);
+    }
+    Actions.popSheet();
+    if (event) {
+      event.stopPropagation();
+    }
+  };
+
+  render() {
+    if (!(FocusedPerspectiveStore.current() as { drafts?: boolean }).drafts) {
+      return false;
+    }
+    return (
+      <BindGlobalCommands commands={{ 'core:delete-item': () => this._onDiscard() }}>
+        <button
+          tabIndex={-1}
+          className="btn btn-toolbar"
+          title={localized('Discard drafts')}
+          aria-label={localized('Discard drafts')}
+          onClick={this._onDiscard}
         >
           <RetinaImg
             name="toolbar-trash.png"
@@ -470,6 +529,7 @@ export const MoveButtons = (props: { items: Thread[] }) => (
     <MarkAsSpamButton {...props} />
     <HiddenGenericRemoveButton {...props} />
     <TrashButton {...props} />
+    <DiscardDraftsButton {...props} />
   </RovingTabIndexToolbar>
 );
 MoveButtons.displayName = 'MoveButtons';

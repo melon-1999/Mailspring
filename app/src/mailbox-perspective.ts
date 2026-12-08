@@ -260,32 +260,59 @@ export class MailboxPerspective {
   }
 }
 
+/**
+ * Drafts as Gmail shows them: the conversations that hold a draft, in the regular thread list,
+ * so a reply draft opens below the messages it answers. The threads are the ones carrying the
+ * account's drafts folder or label.
+ *
+ * Archive, Trash and Spam would act on every message of the conversation, not just the draft, so
+ * this perspective offers none of them; discarding goes through `Actions.destroyDraft` instead.
+ */
 class DraftsMailboxPerspective extends MailboxPerspective {
   name = localized('Drafts');
   iconName = 'drafts.png';
-  drafts = true; // The DraftListStore looks for this
+  drafts = true;
 
-  threads() {
-    return null;
+  categories() {
+    return this.accountIds
+      .map((aid) => CategoryStore.getCategoryByRole(aid, 'drafts'))
+      .filter(Boolean);
+  }
+
+  threads(extraMatchers: Matcher[] = []): QuerySubscription<Thread> {
+    const categoryIds = this.categories().map((c) => c.id);
+    const query = DatabaseStore.findAll<Thread>(Thread).limit(0);
+    if (categoryIds.length > 0) {
+      query.where([Thread.attributes.categories.containsAny(categoryIds)]);
+    } else {
+      query.where({ lastMessageReceivedTimestamp: -1 });
+    }
+    if (extraMatchers.length > 0) {
+      query.where(extraMatchers);
+    }
+    if (categoryIds.length > 1 && this.accountIds.length < categoryIds.length) {
+      query.distinct();
+    }
+    return new MutableQuerySubscription<Thread>(query, {
+      emitResultSet: true,
+      updateOnSeparateThread: true,
+    });
   }
 
   unreadCount() {
-    let count = 0;
-    for (const aid of this.accountIds) {
-      count += OutboxStore.itemsForAccount(aid).length;
-    }
-    return count;
+    return 0;
   }
 
   canReceiveThreadsFromAccountIds() {
     return false;
   }
 
-  sheet() {
-    if (!WorkspaceStore || !WorkspaceStore.Sheet) {
-      WorkspaceStore = require('./flux/stores/workspace-store').default;
-    }
-    return WorkspaceStore.Sheet && WorkspaceStore.Sheet.Drafts;
+  canArchiveThreads() {
+    return false;
+  }
+
+  canMoveThreadsTo() {
+    return false;
   }
 }
 

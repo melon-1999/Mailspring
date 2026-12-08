@@ -5,15 +5,9 @@ import ThreadListStore from './thread-list-store';
 
 type SelectAllState = 'none' | 'some' | 'all';
 
-export interface SelectMenuItem {
-  label: () => string;
-  command: string;
-}
-
 interface ThreadListHeaderBarProps {
   selectionState: SelectAllState;
   total: number;
-  selectMenu?: SelectMenuItem[];
 }
 
 /**
@@ -21,7 +15,7 @@ interface ThreadListHeaderBarProps {
  * shortcuts, so the bar selects exactly what Cmd+A, "* r" and friends select: the threads
  * loaded around the visible part of the list.
  */
-const SELECT_MENU: SelectMenuItem[] = [
+const SELECT_MENU: { label: () => string; command: string }[] = [
   { label: () => localized('All'), command: 'multiselect-list:select-all' },
   { label: () => localized('None'), command: 'multiselect-list:deselect-all' },
   { label: () => localized('Read'), command: 'thread-list:select-read' },
@@ -46,7 +40,7 @@ class ThreadListHeaderBar extends React.Component<ThreadListHeaderBarProps> {
   _onShowSelectMenu = () => {
     const { Menu } = require('@electron/remote');
     const menu = Menu.buildFromTemplate(
-      (this.props.selectMenu || SELECT_MENU).map(({ label, command }) => ({
+      SELECT_MENU.map(({ label, command }) => ({
         label: label(),
         click: () => AppEnv.commands.dispatch(command),
       }))
@@ -215,4 +209,4 @@ export default class ThreadListHeaderBarContainer extends React.Component<
   }
 }
 
-export { ThreadListHeaderBar, SelectAllState };
+export { ThreadListHeaderBar };

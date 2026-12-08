@@ -28,6 +28,22 @@
     color: @gm-text;
   }
 
+  // Gmail marks a conversation holding a draft with a red "Draft" after the names, not a pencil.
+  .list-column-Participants .draft-icon {
+    display: none;
+  }
+  .draft-label {
+    display: inline;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: @gm-draft-red;
+
+    &::before {
+      content: ', ';
+      color: @gm-text;
+    }
+  }
+
   .details {
     .subject {
       font-size: 14px;

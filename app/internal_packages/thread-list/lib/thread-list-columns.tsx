@@ -19,12 +19,27 @@ import ThreadListParticipants from './thread-list-participants';
 import ThreadListIcon from './thread-list-icon';
 import { ThreadWithMessagesMetadata } from './types';
 
+/**
+ * The sync engine leaves drafts out of a thread's timestamps, so a conversation holding only a
+ * draft has none. In Drafts the row shows when the newest draft was last saved, as Gmail does.
+ */
+function latestDraftDate(thread: ThreadWithMessagesMetadata) {
+  const dates = (thread.__messages || []).filter((m) => m.draft && m.date).map((m) => m.date);
+  return dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : null;
+}
+
 // Get and format either last sent or last received timestamp depending on thread-list being viewed
-const ThreadListTimestamp = function ({ thread }: { thread: Thread }) {
-  const rawTimestamp = FocusedPerspectiveStore.current().isSent()
-    ? thread.lastMessageSentTimestamp
-    : thread.lastMessageReceivedTimestamp;
-  const timestamp = rawTimestamp ? DateUtils.shortTimeString(rawTimestamp) : localized('No Date');
+const ThreadListTimestamp = function ({ thread }: { thread: ThreadWithMessagesMetadata }) {
+  const perspective = FocusedPerspectiveStore.current();
+  const rawTimestamp = (perspective as { drafts?: boolean }).drafts
+    ? latestDraftDate(thread)
+    : perspective.isSent()
+      ? thread.lastMessageSentTimestamp
+      : thread.lastMessageReceivedTimestamp;
+  const timestamp =
+    rawTimestamp && rawTimestamp.getTime() > 0
+      ? DateUtils.shortTimeString(rawTimestamp)
+      : localized('No Date');
   return <span className="timestamp">{timestamp}</span>;
 };
 
@@ -101,6 +116,7 @@ const c2 = new ListTabular.Column({
             className="draft-icon"
             mode={RetinaImg.Mode.ContentPreserve}
           />
+          <span className="draft-label">{localized('Draft')}</span>
         </div>
       );
     } else {

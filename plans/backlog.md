@@ -104,3 +104,10 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   BIMI logos needs a DNS lookup, an SVG Tiny PS fetch and cache, and the DMARC result from the
   message's `Authentication-Results` header, which Mailspring-Sync does not store; without that
   check a spoofed sender would get the real brand's logo.
+- **Drafts sort order.** Drafts now list conversations (`DraftsMailboxPerspective` in
+  `app/src/mailbox-perspective.ts`), ordered by `lastMessageReceivedTimestamp`. Mailspring-Sync
+  leaves drafts out of a thread's timestamps, so a conversation holding only a draft sorts as 0,
+  below every reply draft; the row shows the draft's own date instead. Sorting by the newest draft
+  needs a draft timestamp on Thread from the sync engine. The same engine stores "No Subject" for
+  an empty subject (`Utils.hasSubject` hides it in the UI), so a draft sent without editing the
+  subject still goes out as "No Subject".
