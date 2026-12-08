@@ -170,6 +170,11 @@ export default {
             default: false,
             title: localized('Show full message headers by default'),
           },
+          senderAvatars: {
+            type: 'boolean',
+            default: true,
+            title: localized("Show the sender's initial beside each message"),
+          },
           detailedNames: {
             type: 'boolean',
             default: false,

@@ -1401,6 +1401,7 @@
   "Show notifications for calendar alerts": "Mitteilungen für Kalendererinnerungen anzeigen",
   "Show notifications for new unread messages": "Benachrichtigungen für neue ungelesene Nachrichten anzeigen",
   "Show notifications for repeated opens / clicks": "Benachrichtigungen für wiederholte Öffnen/Klicken anzeigen",
+  "Show the sender's initial beside each message": "Anfangsbuchstaben des Absenders neben jeder Nachricht anzeigen",
   "Show unread counts for all folders / labels": "Zeigt ungelesene Zähler für alle Ordner/Labels an",
   "Showing %@ threads with %@ messages": "Zeige %@ -Threads mit %@ Nachrichten",
   "Showing 1 thread with %@ messages": "Zeigt 1 Thread mit %@ Nachrichten an",

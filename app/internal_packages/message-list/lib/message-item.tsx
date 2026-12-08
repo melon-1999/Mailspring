@@ -19,6 +19,7 @@ import MessageParticipants from './message-participants';
 import MessageItemBody from './message-item-body';
 import MessageTimestamp from './message-timestamp';
 import MessageControls from './message-controls';
+import { SenderAvatar, showSenderAvatars } from './sender-avatar';
 import { messageRenderPropsEqual } from './message-render-props-equal';
 
 interface MessageItemProps {
@@ -342,7 +343,8 @@ export default class MessageItem extends React.Component<MessageItemProps, Messa
     return (
       <div className={className} onClick={this._onToggleCollapsed}>
         <div className="message-item-white-wrap">
-          <div className="message-item-area">
+          <div className={`message-item-area ${showSenderAvatars() ? 'with-avatar' : ''}`}>
+            {showSenderAvatars() && <SenderAvatar contact={from && from[0]} />}
             <div className="collapsed-from">
               {from &&
                 from[0] &&
@@ -379,7 +381,8 @@ export default class MessageItem extends React.Component<MessageItemProps, Messa
         aria-label={localized('Message from %@', senderName)}
       >
         <div className="message-item-white-wrap">
-          <div className="message-item-area">
+          <div className={`message-item-area ${showSenderAvatars() ? 'with-avatar' : ''}`}>
+            {showSenderAvatars() && <SenderAvatar contact={this.props.message.from[0]} />}
             {this._renderHeader()}
             <MessageItemBody message={this.props.message} downloads={this.state.downloads} />
             {this._renderAttachments()}

@@ -67,9 +67,11 @@ Each lives in `app/internal_packages/views/starters/<id>/` (`manifest.json`, `Vi
 
 Theme-only work is tracked in `plans/gmail-look.md`. These need code:
 
-- **Sender avatars in the conversation.** Gmail shows a 40px round avatar left of each message
-  header; Mailspring's message header (`app/internal_packages/message-list`) has none. Needs a
-  component in the header; the contact photo or a colored initial like Gmail's.
+- **Sender photos in the conversation.** Messages show a colored initial
+  (`message-list/lib/sender-avatar.tsx`, setting `core.reading.senderAvatars`). Gmail shows the
+  sender's profile photo where it has one. A local source would be the photo in a CardDAV
+  contact's vCard (`contacts/lib/ContactInfoMapping.ts` reads it); remote lookups (Gravatar,
+  as `ContactProfilePhoto` does) would tell a third party whose mail is being read.
 - **Toolbar button look cannot be themed with variables.** `@toolbar-btn-fill-darwin`,
   `@toolbar-btn-edge-darwin`, `@toolbar-btn-radius-darwin` and the hover/active fills are declared
   in `app/static/style/workspace.less`, not in `base/ui-variables.less`, so a theme cannot

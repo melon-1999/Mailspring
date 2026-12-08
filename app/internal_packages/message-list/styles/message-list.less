@@ -880,3 +880,40 @@ body.platform-win32 {
     display: none !important;
   }
 }
+
+// Sender avatars: a 40px initial badge in a column left of each message. Full messages indent
+// their header, body and attachments past it; collapsed ones show it as the row's first item.
+@sender-avatar-size: 40px;
+@sender-avatar-gap: 12px;
+
+#message-list .sender-avatar {
+  flex-shrink: 0;
+  width: @sender-avatar-size;
+  height: @sender-avatar-size;
+  border-radius: 50%;
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: @sender-avatar-size;
+  text-align: center;
+  user-select: none;
+}
+
+#message-list .message-item-wrap:not(.collapsed) .message-item-area.with-avatar {
+  position: relative;
+  padding-left: 20px + @sender-avatar-size + @sender-avatar-gap;
+
+  > .sender-avatar {
+    position: absolute;
+    left: 20px;
+    top: 16px;
+  }
+}
+
+#message-list .message-item-wrap.collapsed .message-item-area.with-avatar {
+  align-items: center;
+
+  > .sender-avatar {
+    margin-right: @sender-avatar-gap;
+  }
+}
