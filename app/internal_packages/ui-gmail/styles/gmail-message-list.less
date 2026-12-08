@@ -164,17 +164,23 @@
     }
   }
 
-  // Reply: an outlined pill below the last message instead of a full-width box.
+  // Reply and Forward: outlined pills below the last message instead of a full-width box. The bar
+  // sticks to the bottom of the conversation while the messages above it scroll, as in Gmail.
   .footer-reply-area-wrap {
-    margin: 16px auto 24px auto;
-    padding: 0 20px;
+    position: sticky;
+    bottom: 0;
+    gap: 12px;
+    margin: 0 auto;
+    padding: 16px 20px 24px 20px;
     border: none;
     border-radius: 0;
     box-shadow: none;
-    background: transparent;
+    background: @gm-surface;
     overflow: visible;
 
-    .footer-reply-area {
+    .footer-reply-area,
+    .footer-forward-area {
+      flex: none;
       display: inline-flex;
       align-items: center;
       width: auto;

@@ -2,7 +2,14 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import ReactTestUtils from 'react-dom/test-utils';
 
-import { Thread, Contact, Message, MessageStore, MailspringTestUtils } from 'mailspring-exports';
+import {
+  Actions,
+  Thread,
+  Contact,
+  Message,
+  MessageStore,
+  MailspringTestUtils,
+} from 'mailspring-exports';
 
 import MessageParticipants from '../lib/message-participants';
 import MessageItemContainer from '../lib/message-item-container';
@@ -255,6 +262,23 @@ describe('MessageList', function () {
         'footer-reply-area'
       );
       expect(cs.length).toBe(1);
+    });
+
+    it('offers Forward beside the reply area', function () {
+      spyOn(Actions, 'composeForward');
+      MessageStore._items = [m5, m3];
+      MessageStore._thread = testThread;
+      MessageStore.trigger();
+      const [forward] = ReactTestUtils.scryRenderedDOMComponentsWithClass(
+        this.messageList,
+        'footer-forward-area'
+      );
+      ReactTestUtils.Simulate.click(forward);
+      expect(Actions.composeForward).toHaveBeenCalled();
+      const { thread, message } = (Actions.composeForward as unknown as jasmine.Spy).calls[0]
+        .args[0];
+      expect(thread).toBe(testThread);
+      expect(message).toBe(m3);
     });
 
     it('hides the reply type if the last message is a draft', function () {

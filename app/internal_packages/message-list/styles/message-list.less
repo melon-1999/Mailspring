@@ -573,11 +573,20 @@ body.platform-win32 {
       cursor: default;
     }
 
+    display: flex;
+
     .footer-reply-area {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
 
       margin: 0 auto;
       padding: 12px @spacing-standard * 1.5;
+    }
+    .footer-forward-area {
+      flex-shrink: 0;
+      padding: 12px @spacing-standard * 1.5;
+      border-left: 1px dashed @border-color-divider;
+      white-space: nowrap;
     }
     .reply-text {
       display: inline-block;

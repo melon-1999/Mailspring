@@ -382,6 +382,7 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
           <MessageListReplyArea
             key="reply-area"
             onClick={this._onClickReplyArea}
+            onForward={this._onForward}
             replyType={this._replyType()}
           />
         );
@@ -658,7 +659,14 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
   }
 }
 
-class MessageListReplyArea extends React.Component<{ onClick: () => void; replyType: string }> {
+interface MessageListReplyAreaProps {
+  onClick: () => void;
+  onForward: () => void;
+  replyType: string;
+}
+
+/** Reply and Forward below the last message, as Gmail offers them. */
+class MessageListReplyArea extends React.Component<MessageListReplyAreaProps> {
   state = {
     forcePlaintext: AppEnv.keymaps.getIsAltKeyDown(),
   };
@@ -674,14 +682,14 @@ class MessageListReplyArea extends React.Component<{ onClick: () => void; replyT
     this.setState({ forcePlaintext: AppEnv.keymaps.getIsAltKeyDown() });
   };
 
-  _onKeyDown = (e: React.KeyboardEvent) => {
+  _onKeyDown = (action: () => void) => (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      this.props.onClick();
+      action();
     }
   };
 
-  // Prevent the click from moving focus to this placeholder. Otherwise focus
+  // Prevent the click from moving focus to these placeholders. Otherwise focus
   // briefly lands here, the placeholder unmounts when the composer mounts in
   // its place, and the first keystrokes hit `<body>` before the composer's
   // requestAnimationFrame focus restore can run — firing global shortcuts.
@@ -691,15 +699,15 @@ class MessageListReplyArea extends React.Component<{ onClick: () => void; replyT
 
   render() {
     return (
-      <div
-        className="footer-reply-area-wrap"
-        role="button"
-        tabIndex={0}
-        onClick={this.props.onClick}
-        onMouseDown={this._onMouseDown}
-        onKeyDown={this._onKeyDown}
-      >
-        <div className="footer-reply-area">
+      <div className="footer-reply-area-wrap">
+        <div
+          className="footer-reply-area"
+          role="button"
+          tabIndex={0}
+          onClick={this.props.onClick}
+          onMouseDown={this._onMouseDown}
+          onKeyDown={this._onKeyDown(this.props.onClick)}
+        >
           <RetinaImg
             name={`${this.props.replyType}-footer.png`}
             mode={RetinaImg.Mode.ContentIsMask}
@@ -709,6 +717,17 @@ class MessageListReplyArea extends React.Component<{ onClick: () => void; replyT
               ? localized('Write a plain text reply…')
               : localized('Write a reply…')}
           </span>
+        </div>
+        <div
+          className="footer-forward-area"
+          role="button"
+          tabIndex={0}
+          onClick={this.props.onForward}
+          onMouseDown={this._onMouseDown}
+          onKeyDown={this._onKeyDown(this.props.onForward)}
+        >
+          <RetinaImg name="ic-dropdown-forward.png" mode={RetinaImg.Mode.ContentIsMask} />
+          <span className="reply-text">{localized('Forward')}</span>
         </div>
       </div>
     );
