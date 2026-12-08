@@ -1,5 +1,33 @@
 # Mailspring Changelog
 
+## Unreleased
+
+Changes in this fork since upstream 2.0.1-rc2 (`df5d8f8c1`).
+
+Features:
+
+- New "Gmail" theme modeled on Gmail on the web: a white message list on a pale blue frame, a pill-shaped search field and folders, a large Compose button, Gmail-style rows, conversation view, toolbar and composer, and a 256px sidebar.
+- New "Gmail Dark" theme with the colors of Gmail's dark theme. The open conversation and the composer are dark too.
+- The inbox can be split into Primary, Promotions, Social and Updates tabs. Gmail does not share its categories over IMAP, so Mailspring sorts mail locally by sender and headers, and the result differs from Gmail's. Turn the tabs off in Preferences > Mail > Reading.
+- Each message in a conversation shows a round badge with the sender's initial. No pictures are loaded from other services. Turn it off in Preferences > Mail > Reading.
+- Hovering a row in the thread list offers Mark as read / unread and, for mailing lists, Unsubscribe.
+- A bar above the thread list has a select-all checkbox with a menu (All, None, Read, Unread, Starred), a refresh button and the folder's conversation count.
+
+Improvements:
+
+- Onboarding goes from the tour straight to choosing an account.
+- In list mode, hovered rows show a drag grip at the left edge.
+
+Localization:
+
+- Translated the 191 missing German strings and the setup button.
+- The Views templates' names and descriptions follow the interface language, and a View added from a template takes the translated name. The text inside each View is still English.
+
+Developer:
+
+- `CategoryMailboxPerspective.threads()` accepts extra matchers, and `Query` handles matchers without an attribute.
+- Added `plans/gmail-look.md` and `plans/backlog.md`.
+
 ## 1.26.2 (10/22/2026)
 
 Bug Fixes:
