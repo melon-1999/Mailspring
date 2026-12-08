@@ -1,0 +1,168 @@
+@import 'ui-variables';
+
+// Gmail shows a conversation as one white sheet: messages are separated by hairlines rather
+// than set on individual cards, the subject is large and light, and Reply is an outlined pill.
+#message-list {
+  background: @gm-surface;
+
+  .messages-wrap {
+    background: @gm-surface;
+  }
+
+  .message-subject-wrap {
+    margin: 12px auto 8px auto;
+    padding: 0 20px;
+    line-height: 28px;
+  }
+  .message-subject {
+    font-size: 22px;
+    font-weight: 400;
+    color: @gm-text;
+  }
+  .message-icons-wrap img {
+    background: @gm-icon;
+  }
+
+  .message-item-wrap {
+    padding-bottom: 0;
+
+    .message-item-white-wrap {
+      background: @gm-surface;
+      box-shadow: none;
+      border-radius: 0;
+      border-bottom: 1px solid @gm-message-divider;
+    }
+
+    &.collapsed {
+      .message-item-white-wrap {
+        background-color: @gm-surface;
+        padding-top: 14px;
+        padding-bottom: 4px;
+      }
+      &:hover .message-item-white-wrap {
+        background-color: @gm-hover-subtle;
+      }
+    }
+
+    &.collapsed .message-item-area {
+      font-size: 14px;
+
+      .collapsed-from {
+        font-weight: 700;
+        color: @gm-text;
+      }
+      .collapsed-snippet,
+      .collapsed-timestamp {
+        color: @gm-text-meta;
+      }
+      .collapsed-timestamp {
+        font-size: 12px;
+      }
+    }
+  }
+
+  .message-item-divider {
+    border-top: 0;
+    border-bottom: 1px solid @gm-message-divider;
+    background: @gm-surface;
+    height: 0;
+  }
+
+  .minified-bundle {
+    .num-messages {
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      line-height: 38px;
+      border-radius: 50%;
+      border-color: @gm-message-divider;
+      color: @gm-text;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .msg-line {
+      background-color: @gm-surface;
+      border-radius: 0;
+      border-top: 1px solid @gm-message-divider;
+      box-shadow: none;
+    }
+  }
+
+  .message-header {
+    font-size: 12px;
+    padding-top: 16px;
+
+    .header-row {
+      color: @gm-text-meta;
+    }
+    .message-time,
+    .message-indicator {
+      color: @gm-text-meta;
+      font-size: 12px;
+    }
+    .message-actions {
+      border: none;
+      .btn-icon {
+        border-right: none;
+        opacity: 1;
+        img.content-mask {
+          background-color: @gm-icon;
+        }
+      }
+    }
+  }
+
+  // Reply: an outlined pill below the last message instead of a full-width box.
+  .footer-reply-area-wrap {
+    margin: 16px auto 24px auto;
+    padding: 0 20px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    overflow: visible;
+
+    .footer-reply-area {
+      display: inline-flex;
+      align-items: center;
+      width: auto;
+      height: 36px;
+      margin: 0;
+      padding: 0 16px 0 12px;
+      border: 1px solid @gm-pill-border;
+      border-radius: 18px;
+      color: @gm-icon;
+      font-size: 14px;
+      font-weight: 500;
+
+      img.content-mask {
+        background-color: @gm-icon;
+      }
+      &:hover {
+        background: @gm-hover-subtle;
+      }
+    }
+  }
+}
+
+// Sender line: name 14px bold; address, recipients and date 12px grey.
+.message-participants {
+  .from-contact {
+    font-size: 14px;
+    font-weight: 700;
+    color: @gm-text;
+  }
+  .from-label,
+  .to-label,
+  .reply-to-label,
+  .cc-label,
+  .bcc-label,
+  .to-contact,
+  .reply-to-contact,
+  .cc-contact,
+  .bcc-contact,
+  .to-everyone {
+    color: @gm-text-meta;
+  }
+}

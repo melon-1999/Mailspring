@@ -41,6 +41,39 @@
   }
 }
 
+// Toolbar actions are bare icons with a round hover, not filled capsules.
+.sheet-toolbar .btn.btn-toolbar:not(.item-compose) {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 18px;
+  padding: 0 10px;
+  min-width: 36px;
+
+  &:hover {
+    background: @gm-hover-bg;
+  }
+  &:active {
+    background: fade(@gm-text, 12%);
+  }
+  &.btn-disabled:hover {
+    background: transparent;
+  }
+  img.content-mask {
+    background-color: @gm-icon;
+  }
+}
+.sheet-toolbar .button-group {
+  box-shadow: none;
+
+  .btn.btn-toolbar,
+  .btn.btn-toolbar:first-child,
+  .btn.btn-toolbar:last-child,
+  .btn.btn-toolbar:not(:first-child) {
+    border-left: none;
+    border-radius: 18px;
+  }
+}
+
 // Compose: Gmail's large light-blue button with a 16px radius.
 .sheet-toolbar .btn.btn-toolbar.item-compose,
 :where(body.platform-darwin) .sheet-toolbar .btn.btn-toolbar.item-compose {

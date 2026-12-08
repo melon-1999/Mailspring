@@ -43,6 +43,9 @@
         content: ' - ';
         white-space: pre;
       }
+      &:empty::before {
+        content: none;
+      }
     }
   }
 
@@ -121,6 +124,20 @@
 .thread-list .list-item:hover .thread-icon.thread-icon-unread,
 .thread-list .list-item:hover .thread-icon.thread-icon-none {
   opacity: 1;
+}
+
+// Read rows sit on Gmail's pale blue; unread rows stay white.
+.thread-list .list-item:not(.unread):not(.focused):not(.selected) {
+  background-color: @gm-read-row-bg;
+
+  &:hover .list-column-HoverActions .inner {
+    background-image: linear-gradient(
+      to right,
+      fade(@gm-read-row-bg, 0%) 0%,
+      @gm-read-row-bg 30%,
+      @gm-read-row-bg 100%
+    );
+  }
 }
 
 // Label chips before the subject: small, grey and rounded.
