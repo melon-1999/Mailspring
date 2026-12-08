@@ -46,9 +46,13 @@ Each lives in `app/internal_packages/views/starters/<id>/` (`manifest.json`, `Vi
   `Cannot set properties of null (setting 'innerHTML')` from its `onStartLoadingSpinner` when a
   form without `.loader-container` is submitted. Server code; only a client-side override of the
   page's function could hide it.
-- **Onboarding specs depend on the system language.** With macOS set to German, 6 specs in
-  `app/internal_packages/onboarding/specs` (certificate dialog) fail because they expect English
-  text. The spec runner should force English.
+- **Specs depend on the system language.** With macOS set to German, 6 specs in
+  `app/internal_packages/onboarding/specs` (certificate dialog) and 3 in
+  `app/internal_packages/thread-list/specs/thread-list-context-menu-spec.ts` fail because they
+  expect English menu and dialog text. The spec runner should force English.
+- **"Unsubscribe" is "Abmelden" in German.** Gmail and most German newsletters say "Abbestellen";
+  "Abmelden" reads like signing out of the app. Affects the message header link and the thread
+  list chip (`app/lang/de.json`).
 - **Gmail sign-in uses Mailspring's Google app.** `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` belong
   to upstream Mailspring. A fully independent fork needs its own Google OAuth client.
 - **"Launch on system startup" is on in the dev build.** Check whether `npm start` registers the

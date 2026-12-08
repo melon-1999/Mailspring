@@ -82,3 +82,42 @@ export const ThreadTrashQuickAction: React.FC<{ thread: Thread }> = React.memo((
   );
 }, sameThreadId);
 ThreadTrashQuickAction.displayName = 'ThreadTrashQuickAction';
+
+const sameThreadAndUnread = (prev: { thread: Thread }, next: { thread: Thread }) =>
+  prev.thread.id === next.thread.id && prev.thread.unread === next.thread.unread;
+
+export const ThreadUnreadQuickAction: React.FC<{ thread: Thread }> = React.memo(({ thread }) => {
+  const targetUnread = !thread.unread;
+  const label = localized(`Mark as %@`, targetUnread ? localized('Unread') : localized('Read'));
+
+  const onToggle = (event: React.MouseEvent | React.KeyboardEvent) => {
+    Actions.queueTask(
+      TaskFactory.taskForSettingUnread({
+        threads: [thread],
+        unread: targetUnread,
+        source: 'Quick Actions: Thread List',
+      })
+    );
+    event.stopPropagation();
+  };
+
+  return (
+    <div
+      key="unread"
+      role="button"
+      tabIndex={0}
+      title={label}
+      aria-label={label}
+      style={{ order: 120 }}
+      className={`btn action ${targetUnread ? 'action-mark-unread' : 'action-mark-read'}`}
+      onClick={onToggle}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onToggle(e);
+        }
+      }}
+    />
+  );
+}, sameThreadAndUnread);
+ThreadUnreadQuickAction.displayName = 'ThreadUnreadQuickAction';

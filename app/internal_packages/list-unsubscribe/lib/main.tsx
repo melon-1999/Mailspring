@@ -3,6 +3,7 @@ import * as cheerio from 'cheerio';
 import { LRUCache } from 'lru-cache';
 import { Message, ComponentRegistry } from 'mailspring-exports';
 import { UnsubscribeHeader } from './unsubscribe-header';
+import { UnsubscribeQuickAction } from './unsubscribe-quick-action';
 import {
   UnsubscribeOption,
   parseListUnsubscribeHeader,
@@ -171,10 +172,12 @@ UnsubscribeHeaderContainer.displayName = 'UnsubscribeContainer';
 
 export function activate() {
   ComponentRegistry.register(UnsubscribeHeaderContainer, { role: 'message:BodyHeader' });
+  ComponentRegistry.register(UnsubscribeQuickAction, { role: 'ThreadListQuickAction' });
 }
 
 export function deactivate() {
   ComponentRegistry.unregister(UnsubscribeHeaderContainer);
+  ComponentRegistry.unregister(UnsubscribeQuickAction);
 }
 
 // Takes a parsed DOM (through cheerio) and returns links paired with contextual text

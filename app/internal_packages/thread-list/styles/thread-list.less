@@ -324,6 +324,10 @@
 @archive-img: '../static/images/thread-list-quick-actions/ic-quick-button-archive@2x.png';
 @trash-img: '../static/images/thread-list-quick-actions/ic-quick-button-trash@2x.png';
 @snooze-img: '../static/images/thread-list-quick-actions/ic-quickaction-snooze@2x.png';
+@mark-read-img: '../static/images/toolbar/toolbar-markasread@2x.png';
+@mark-unread-img: '../static/images/toolbar/toolbar-markasunread@2x.png';
+// The toolbar glyphs are 32px instead of 44px; this size matches their weight to the others.
+@mark-read-size: 40px;
 
 .thread-list .list-item .list-column-HoverActions {
   display: none;
@@ -343,6 +347,12 @@
   }
   .action.action-snooze {
     background: url(@snooze-img) center no-repeat, @background-gradient;
+  }
+  .action.action-mark-read {
+    background: url(@mark-read-img) center / @mark-read-size no-repeat, @background-gradient;
+  }
+  .action.action-mark-unread {
+    background: url(@mark-unread-img) center / @mark-read-size no-repeat, @background-gradient;
   }
 }
 body.platform-win32 {
@@ -407,6 +417,12 @@ body.platform-win32 {
   }
   .action.action-snooze {
     background: url(@snooze-img) center no-repeat;
+  }
+  .action.action-mark-read {
+    background: url(@mark-read-img) center / @mark-read-size no-repeat;
+  }
+  .action.action-mark-unread {
+    background: url(@mark-unread-img) center / @mark-read-size no-repeat;
   }
 }
 
@@ -535,6 +551,12 @@ body.platform-win32 {
     }
     .action.action-snooze {
       background: url(@snooze-img) center no-repeat;
+    }
+    .action.action-mark-read {
+      background: url(@mark-read-img) center / @mark-read-size no-repeat;
+    }
+    .action.action-mark-unread {
+      background: url(@mark-unread-img) center / @mark-read-size no-repeat;
     }
   }
 }

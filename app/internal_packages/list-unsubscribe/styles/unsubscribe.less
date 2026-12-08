@@ -59,3 +59,31 @@
     }
   }
 }
+// Chip among the thread list's hover actions, left of the icon buttons.
+.thread-list .list-item .list-column-HoverActions .action-unsubscribe-chip {
+  display: inline-block;
+  vertical-align: top;
+  height: 22px;
+  line-height: 20px;
+  margin: 5px 6px 0 0;
+  padding: 0 10px;
+  border: 1px solid @border-color-primary;
+  border-radius: 11px;
+  background: @background-primary;
+  box-shadow: none;
+  color: @text-color-subtle;
+  font-size: @font-size-small;
+  white-space: nowrap;
+
+  &:hover {
+    color: @text-color;
+    border-color: @text-color-very-subtle;
+  }
+  &.unsubscribe-chip-loading {
+    cursor: wait;
+  }
+  &.unsubscribe-chip-success {
+    color: @color-success;
+    border-color: @color-success;
+  }
+}

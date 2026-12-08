@@ -547,6 +547,16 @@ body.is-blurred .thread-list.handler-split .list-item.selected {
     @less-highlight;
 }
 
+// Remove gradients quick action buttons
+.thread-list .list-item .list-column-HoverActions .action.action-mark-read {
+  background: url('../static/images/toolbar/toolbar-markasread@2x.png') center / 40px no-repeat,
+    @less-highlight;
+}
+.thread-list .list-item .list-column-HoverActions .action.action-mark-unread {
+  background: url('../static/images/toolbar/toolbar-markasunread@2x.png') center / 40px no-repeat,
+    @less-highlight;
+}
+
 // Change default color of star to gray
 .thread-list .thread-icon.thread-icon-star,
 .draft-list .thread-icon.thread-icon-star {

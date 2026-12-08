@@ -82,9 +82,9 @@ Ordered by how much they add to the Gmail feel.
    checkmark column. Only the select-all control is missing.
 2. **List toolbar above the rows** like Gmail's: refresh, more, "1–50 of N" and paging. Mailspring
    scrolls one virtual list, so the count can be shown but paging would be cosmetic or dropped.
-3. **Mark read/unread as a hover action**: a new `ThreadListQuickAction` next to Archive, Trash and
+3. **Done.** **Mark read/unread as a hover action**: a new `ThreadListQuickAction` next to Archive, Trash and
    Snooze (the action exists elsewhere as `ChangeUnreadTask`).
-4. **"Unsubscribe" chip on hover** for senders with a `List-Unsubscribe` header: the
+4. **Done.** **"Unsubscribe" chip on hover** for senders with a `List-Unsubscribe` header: the
    `list-unsubscribe` plugin already detects them; it needs a quick-action component.
 5. **Drag handle** at the left on hover. Rows can already be dragged onto folders; this is a
    visual affordance and could stay theme-only if a pseudo-element is enough.
