@@ -87,3 +87,13 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   in Primary (senders like `jeff@turso.tech`, shops without `List-Unsubscribe` stored) and puts
   a shop's password reset into Promotions. Gmail's real categories need Mailspring-Sync to
   store them.
+- **Specs that look up controls by English labels fail under a German UI.** With
+  `core.intl.language` resolving to German, `message-list/specs/thread-popout-actions-spec`
+  (10 failing) and `thread-list/specs/thread-list-context-menu-spec` (3 failing) search for
+  "Move Actions", "Archive" and similar English titles and find nothing. They should compare
+  against `localized(...)` or force English in the spec setup.
+- **"Mark as %@" builds sentences from fragments.** The context menu, quick actions in other
+  places and the shortcut list (`displayed-keybindings.ts`) still call
+  `localized('Mark as %@', localized('Unread'))`, which gives "Als Ungelesen markieren" in
+  German. The toolbar, hover actions and popout window use the full keys `Mark as Read` and
+  `Mark as Unread`.

@@ -88,7 +88,7 @@ const sameThreadAndUnread = (prev: { thread: Thread }, next: { thread: Thread })
 
 export const ThreadUnreadQuickAction: React.FC<{ thread: Thread }> = React.memo(({ thread }) => {
   const targetUnread = !thread.unread;
-  const label = localized(`Mark as %@`, targetUnread ? localized('Unread') : localized('Read'));
+  const label = targetUnread ? localized('Mark as Unread') : localized('Mark as Read');
 
   const onToggle = (event: React.MouseEvent | React.KeyboardEvent) => {
     Actions.queueTask(

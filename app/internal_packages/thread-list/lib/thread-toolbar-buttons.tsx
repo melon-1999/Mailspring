@@ -336,9 +336,8 @@ export class ToggleUnreadButton extends React.Component<{ items: Thread[] }> {
 
   render() {
     const targetUnread = this.props.items.every((t) => t.unread === false);
-    const fragment = targetUnread ? localized('Unread') : localized('Read');
     const key = targetUnread ? 'unread' : 'read';
-    const label = localized(`Mark as %@`, fragment);
+    const label = targetUnread ? localized('Mark as Unread') : localized('Mark as Read');
 
     return (
       <BindGlobalCommands

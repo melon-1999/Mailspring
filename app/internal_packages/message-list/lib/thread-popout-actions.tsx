@@ -162,7 +162,7 @@ export class ThreadPopoutActions extends React.Component<{ thread?: Thread }> {
             this._onToggleStarred
           )}
           {this._renderButton(
-            localized('Mark as %@', localized('Unread')),
+            localized('Mark as Unread'),
             'toolbar-markasunread.png',
             this._onMarkUnread
           )}
