@@ -11,9 +11,11 @@
   border-bottom: none;
 }
 
-// Search: a wide pill, white with a shadow while focused.
+// Search: a wide pill, white with a shadow while focused. Its left edge lines up with the
+// message list below, as in Gmail.
 .thread-search-bar,
 :where(body.platform-darwin) .thread-search-bar {
+  margin-left: 0;
   width: @gm-search-width;
   max-width: 100%;
   height: @gm-search-height;
@@ -87,10 +89,12 @@ body.is-blurred .sheet-toolbar-container {
   }
 }
 
-// Compose: Gmail's large light-blue button with a 16px radius.
+// Compose: Gmail's large light-blue button with a 16px radius. It ends 16px before the message
+// list, flush with the selected folder below.
 .sheet-toolbar .btn.btn-toolbar.item-compose,
 :where(body.platform-darwin) .sheet-toolbar .btn.btn-toolbar.item-compose {
   height: @gm-compose-height;
+  margin-right: 16px;
   line-height: @gm-compose-height;
   margin-top: ((@gm-header-height - @gm-compose-height) / 2);
   padding: 0 20px 0 16px;

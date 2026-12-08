@@ -259,8 +259,9 @@
   }
 }
 
-// The select-all box above the rows lines up with the row checkboxes and draws like them in every
-// state. Its hover area reaches 5px past the box on the left, as in Gmail.
+// The select-all box above the rows lines up with the row checkboxes and has their size in every
+// state, but in full icon grey like the refresh button beside it, as in Gmail. Its hover area
+// reaches 5px past the box on the left.
 .thread-list-header-bar {
   padding-left: 14px;
 
@@ -276,10 +277,6 @@
   .select-all-checkbox:not(.select-all-all):not(.select-all-some) .inner {
     border-color: @gm-icon;
     background-color: transparent;
-    opacity: @gm-idle-icon-opacity;
-  }
-  .select-all:hover .select-all-checkbox .inner {
-    opacity: 1;
   }
   .select-all-checkbox.select-all-some .inner::after {
     left: 1px;

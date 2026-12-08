@@ -1,6 +1,7 @@
 @import 'ui-variables';
 
-// Folders are 32px rows; the selected one is a pill rounded on the right only.
+// Folders are 32px rows; the selected one is a pill rounded on the right only, ending 16px
+// before the message list as in Gmail.
 .account-sidebar .outline-view,
 .contacts-perspective-list .outline-view {
   .heading {
@@ -15,6 +16,7 @@
   .item {
     height: @gm-nav-item-height;
     line-height: @gm-nav-item-height;
+    margin-right: 16px;
     padding-left: 12px;
     border-radius: 0 16px 16px 0;
     color: @gm-text;
