@@ -1,4 +1,4 @@
-import { Thread, FocusedPerspectiveStore, DateUtils, localized } from 'mailspring-exports';
+import { Thread, FocusedPerspectiveStore, DateUtils, localized, Utils } from 'mailspring-exports';
 
 export function threadAriaLabel(thread: Thread): string {
   const parts: string[] = [];
@@ -13,7 +13,7 @@ export function threadAriaLabel(thread: Thread): string {
     .join(', ');
   if (names) parts.push(names);
 
-  const subj = (thread.subject || '').trim() || localized('No Subject');
+  const subj = Utils.hasSubject(thread.subject) ? thread.subject.trim() : localized('No Subject');
   parts.push(subj);
 
   const isSent = FocusedPerspectiveStore.current().isSent?.();

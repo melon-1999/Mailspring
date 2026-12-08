@@ -89,6 +89,9 @@ class ThreadSearchBar extends Component<ThreadSearchBarProps, ThreadSearchBarSta
     if ('unread' in perspective) {
       return 'is:unread in:inbox ';
     }
+    if ('drafts' in perspective) {
+      return 'in:drafts ';
+    }
     if (perspective.isInbox()) {
       return '';
     }

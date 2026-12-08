@@ -519,7 +519,7 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
 
   _renderSubject() {
     let subject = this.state.currentThread.subject;
-    if (!subject || subject.length === 0) {
+    if (!Utils.hasSubject(subject)) {
       subject = localized('(No Subject)');
     }
 

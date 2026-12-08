@@ -334,6 +334,17 @@ export function uniqueName(name: string, taken: string[]) {
   return resolved;
 }
 
+/**
+ * Mailspring-Sync stores "No Subject" in place of a missing Subject header, so a message without
+ * one arrives with that English text. Treat it as empty so the UI can show its localized placeholder.
+ */
+const SYNC_ENGINE_EMPTY_SUBJECT = 'No Subject';
+
+export function hasSubject(subject: string | null | undefined) {
+  const trimmed = (subject || '').trim();
+  return trimmed.length > 0 && trimmed !== SYNC_ENGINE_EMPTY_SUBJECT;
+}
+
 export function subjectWithPrefix(subject: string, prefix: string) {
   if (subject.search(/fwd:/i) === 0) {
     return subject.replace(/fwd:/i, prefix);

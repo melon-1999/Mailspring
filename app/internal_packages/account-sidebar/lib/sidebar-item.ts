@@ -18,6 +18,7 @@ import {
   DatabaseStore,
   Thread,
   TaskFactory,
+  ThreadCountsStore,
 } from 'mailspring-exports';
 
 import * as SidebarActions from './sidebar-actions';
@@ -25,9 +26,28 @@ import { ISidebarItem } from './types';
 
 const idForCategories = (categories: { id: string }[]) => categories.map((c) => c.id).join('-');
 
+/**
+ * Gmail always shows how many drafts there are. The drafts folder's total comes from the
+ * per-folder counts the sync engine keeps, so a draft appears there once it has been saved to the
+ * server.
+ */
+const draftCount = function (accountIds: string[]) {
+  let count = 0;
+  for (const accountId of accountIds) {
+    const folder = CategoryStore.getCategoryByRole(accountId, 'drafts');
+    count += (folder && ThreadCountsStore.totalCountForCategoryId(folder.id)) || 0;
+  }
+  return count;
+};
+
 const countForItem = function (perspective: MailboxPerspective) {
+  if ((perspective as { drafts?: boolean }).drafts) {
+    return draftCount(perspective.accountIds);
+  }
   const unreadCountEnabled = AppEnv.config.get('core.workspace.showUnreadForAllCategories');
-  if (perspective.isInbox() || unreadCountEnabled) {
+  // Gmail also counts unread spam, so the user notices mail that landed there by mistake.
+  const isSpam = perspective.categoriesSharedRole() === 'spam';
+  if (perspective.isInbox() || isSpam || unreadCountEnabled) {
     return perspective.unreadCount();
   }
   return 0;

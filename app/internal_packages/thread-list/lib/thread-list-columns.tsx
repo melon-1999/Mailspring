@@ -31,7 +31,7 @@ const ThreadListTimestamp = function ({ thread }: { thread: Thread }) {
 ThreadListTimestamp.containerRequired = false;
 
 const subject = function (subj: string) {
-  if ((subj || '').trim().length === 0) {
+  if (!Utils.hasSubject(subj)) {
     return <span className="no-subject">{localized('(No Subject)')}</span>;
   } else if (subj.split(/([\uD800-\uDBFF][\uDC00-\uDFFF])/g).length > 1) {
     const subjComponents = [];

@@ -14,7 +14,7 @@ function snippet(html: string) {
 }
 
 function subject(subj: string) {
-  if ((subj || '').trim().length === 0) {
+  if (!Utils.hasSubject(subj)) {
     return <span className="no-subject">{localized('(No Subject)')}</span>;
   }
   return Utils.extractTextFromHtml(subj);
