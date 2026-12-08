@@ -71,11 +71,12 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   Developer > Reload picks up edits to the importing file but not to `ui-variables.less`. Worth
   confirming and fixing, since the dialog offers to reset the theme.
 - **Icons outside the Gmail themes come from mixed sets.** ui-gmail and ui-gmail-dark draw
-  Google's Material Symbols (Apache-2.0) through `ui-gmail/styles/gmail-icons.less`, which masks
-  over Mailspring's PNGs by file name. The other themes still mix glyph groups: hover Archive and
-  Trash use `thread-list-quick-actions/` (44px), hover Mark read/unread uses the 32px toolbar
-  glyphs scaled up. Icons not yet covered in the Gmail themes include the replied/forwarded
-  arrows in thread rows and the composer's formatting bar.
+  Google's Material Symbols (Apache-2.0) for every mail icon through
+  `ui-gmail/styles/gmail-icons.less`, which masks over Mailspring's PNGs by file name. The other
+  themes still mix glyph groups: hover Archive and Trash use `thread-list-quick-actions/` (44px),
+  hover Mark read/unread uses the 32px toolbar glyphs scaled up. In the Gmail themes, the file
+  type icons on attachments and the illustrations in the snooze, send-later, reminder,
+  translation and contact dialogs (`ic-*-modal`) are still Mailspring's.
 - **The popout composer has no in-window header.** Gmail's compose window has a tinted
   "New message" bar (`#f2f6fc`, 40px, title 14px/500) with minimize, full-screen and close
   buttons. Mailspring's popout composer uses the native title bar, so a theme cannot add one.
