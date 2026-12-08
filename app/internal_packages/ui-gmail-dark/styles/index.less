@@ -19,18 +19,13 @@
   }
 }
 
-// Bitmap icons drawn black for light themes.
-.thread-icon:not(.thread-icon-unread):not(.thread-icon-star),
-.thread-list .thread-icon.thread-icon-unread,
-.thread-list .thread-icon.thread-icon-none,
+// Bitmap icons drawn black for light themes. The outlined star is a mask in @gm-icon
+// (gmail-threadlist.less) and needs no inverting.
+.thread-icon:not(.thread-icon-unread):not(.thread-icon-star):not(.thread-icon-none),
 img.content-dark,
 img.content-light,
-.thread-list .unread:not(.focused) .thread-icon:not(.thread-icon-star) {
+.thread-list
+  .unread:not(.focused)
+  .thread-icon:not(.thread-icon-star):not(.thread-icon-unread):not(.thread-icon-none) {
   filter: invert(100%);
-}
-
-// Gmail's dark theme draws the outlined star in 70% white.
-.thread-list .thread-icon.thread-icon-unread,
-.thread-list .thread-icon.thread-icon-none {
-  opacity: 0.7;
 }
