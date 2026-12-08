@@ -120,10 +120,10 @@
   }
 }
 
-// Checkbox and star as Gmail draws them: 20px outline glyphs in icon grey, centered in the row,
-// at 32% until the row is hovered. Mailspring's own star image is pale slate at low alpha and
-// stays faint at any opacity, so the outline is the Material Symbol from gmail-icons.less, used
-// as a mask. A set star keeps its colored image.
+// Checkbox and star as Gmail draws them: outline glyphs in icon grey, centered in the row, at
+// 32% until the row is hovered. Mailspring's own star image is pale slate at low alpha and stays
+// faint at any opacity, so the stars are the Material Symbols from gmail-icons.less, used as
+// masks. A set star is the filled glyph at the same size, so starring a row does not shift it.
 @gm-idle-icon-opacity: 0.32;
 
 .gm-outline-glyph(@glyph) {
@@ -136,13 +136,12 @@
 .thread-list .list-item {
   .checkmark {
     top: 50%;
-    padding: 0 11px;
     transform: translateY(-50%);
 
     .inner {
       box-sizing: border-box;
-      width: 18px;
-      height: 18px;
+      width: 15px;
+      height: 15px;
       border: 2px solid @gm-icon;
       border-radius: 2px;
     }
@@ -156,6 +155,11 @@
     align-items: center;
     height: 100%;
   }
+  .thread-icon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
 
   // Gmail marks unread by weight alone and always shows an outlined star; the default theme
   // puts a blue dot in the star's place instead.
@@ -164,9 +168,12 @@
   &:hover .thread-icon.thread-icon-none,
   &:hover .thread-icon.thread-icon-none:hover {
     .gm-outline-glyph(@gm-sym-star);
-    width: 24px;
-    height: 20px;
     opacity: @gm-idle-icon-opacity;
+  }
+  .thread-icon.thread-icon-star,
+  .thread-icon.thread-icon-star:hover {
+    .gm-outline-glyph(@gm-sym-star-fill);
+    background-color: @gm-star;
   }
   // Gmail shows no importance marker in rows unless the user turns markers on.
   .mail-important-icon {
@@ -215,22 +222,32 @@
   }
 }
 
-// Drag grip left of the checkbox on hover, Gmail's drag_indicator: rows can already be dragged
-// onto folders and labels, this only makes that visible. List mode only, where the checkbox
-// column sits at the row's left edge; checkbox and column move right to make room, as in Gmail.
-@gm-grip-room: 6px;
-
+// Gmail's row geometry in list mode, from the list's left edge: checkbox square at 18px, star at
+// 46px, sender at 76px. Row content starts 3px in, so the values below are 3px smaller. The grip
+// is drag_indicator, shown on hover: rows can already be dragged onto folders and labels, this
+// only makes that visible.
 .thread-list.handler-list .list-item {
   .list-column-Check {
-    padding-left: calc(@padding-base-horizontal + @gm-grip-room);
+    flex: 0 0 43px;
+    width: 43px;
+    padding: 0;
   }
   .checkmark {
-    left: @gm-grip-room;
+    left: 0;
+    padding: 0 13px 0 15px;
+  }
+  .list-column-\2605 {
+    flex: 0 0 30px;
+    width: 30px;
+    padding: 0;
+  }
+  .list-column-Participants {
+    padding-left: 0;
   }
   &:hover::before {
     content: '';
     position: absolute;
-    left: 0;
+    left: -2px;
     top: 50%;
     width: 20px;
     height: 20px;
@@ -244,12 +261,12 @@
 
 // The select-all box above the rows lines up with the row checkboxes and draws like them.
 .thread-list-header-bar {
-  padding-left: calc(14px + @gm-grip-room);
+  padding-left: 19px;
 
   .select-all-checkbox:not(.select-all-all):not(.select-all-some) .inner {
     box-sizing: border-box;
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
     border: 2px solid @gm-icon;
     background-color: transparent;
     opacity: @gm-idle-icon-opacity;
