@@ -1,0 +1,60 @@
+// The Gmail theme's variables with Gmail web's "Dark" theme colors, measured December 2026 (see
+// plans/gmail-look.md). Gmail draws its dark rows as translucent black and white over the frame;
+// the values here are those layers composited to solid colors.
+@import '../../ui-gmail/styles/ui-variables';
+
+//== Gmail dark palette
+@gm-frame: #111111;
+@gm-surface: #2c2c2c;
+@gm-read-row-bg: #161616;
+@gm-text: #ffffff;
+@gm-text-subtle: fade(#ffffff, 50%);
+@gm-text-very-subtle: fade(#ffffff, 50%);
+@gm-text-read: fade(#ffffff, 70%);
+@gm-text-meta: fade(#ffffff, 70%);
+@gm-blue: #8ab4f8;
+@gm-blue-text: #ffffff;
+@gm-search-bg: #474747;
+@gm-compose-bg: #ffffff;
+@gm-compose-text: #5f6368;
+@gm-nav-selected-bg: #585858;
+// Not measured: Gmail's dark theme shows no selected row without checking one. Gmail's dark
+// link blue at 24% over the list.
+@gm-row-selected-bg: #434d5d;
+@gm-icon: fade(#ffffff, 70%);
+@gm-pill-border: #8e918f;
+@gm-message-divider: fade(#ffffff, 12%);
+@gm-divider: rgba(255, 255, 255, 0.12);
+@gm-row-hover-shadow:
+  inset 1px 0 0 rgba(255, 255, 255, 0.2),
+  inset -1px 0 0 rgba(255, 255, 255, 0.2),
+  0 0 4px 0 rgba(95, 99, 104, 0.6),
+  0 0 6px 2px rgba(95, 99, 104, 0.6);
+
+//== Base overrides the light Gmail theme leaves at their light defaults (as in ui-dark)
+@gray-base: #ffffff;
+@gray-darker: darken(@gray-base, 13.5%);
+@gray-dark: darken(@gray-base, 20%);
+@gray: darken(@gray-base, 33.5%);
+@gray-light: darken(@gray-base, 46.7%);
+@gray-lighter: darken(@gray-base, 92.5%);
+@white: #0a0a0a;
+
+@background-tertiary: #6d7987;
+
+@border-color-primary: lighten(@background-primary, 10%);
+@border-color-secondary: lighten(@background-secondary, 10%);
+@border-color-tertiary: lighten(@background-tertiary, 10%);
+@border-color-divider: @border-color-secondary;
+
+@text-color-inverse: white;
+@text-color-inverse-subtle: fadeout(@text-color-inverse, 20%);
+@text-color-inverse-very-subtle: fadeout(@text-color-inverse, 50%);
+@component-active-bg: @text-color;
+
+@btn-default-bg-color: lighten(@background-primary, 5%);
+@btn-border-color: fadeout(@text-color, 65%);
+@dropdown-default-bg-color: #404040;
+
+@input-bg: lighten(@gm-surface, 2%);
+@input-border: @border-color-divider;

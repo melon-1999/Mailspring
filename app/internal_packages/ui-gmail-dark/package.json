@@ -1,0 +1,12 @@
+{
+  "name": "ui-gmail-dark",
+  "displayName": "Gmail Dark",
+  "theme": "ui",
+  "version": "0.1.0",
+  "description": "The Gmail theme in Gmail's dark colors: a charcoal message list on a near-black frame, with read rows a shade darker than unread ones.",
+  "license": "GPL-3.0",
+  "engines": {
+    "mailspring": "*"
+  },
+  "private": true
+}

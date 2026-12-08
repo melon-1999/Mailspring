@@ -1,0 +1,48 @@
+// The Gmail theme's component styles, recolored by this theme's variables: LESS resolves a
+// variable to its last definition, and this package's ui-variables is imported after them.
+@import '../../ui-gmail/styles/gmail-frame';
+@import '../../ui-gmail/styles/gmail-toolbar';
+@import '../../ui-gmail/styles/gmail-sidebar';
+@import '../../ui-gmail/styles/gmail-threadlist';
+@import '../../ui-gmail/styles/gmail-message-list';
+@import '../../ui-gmail/styles/gmail-composer';
+@import 'ui-variables';
+
+// Read rows dim sender, subject and date, which the light theme keeps at full strength.
+.thread-list .list-item:not(.unread):not(.focused):not(.selected) {
+  .participants,
+  .details .subject {
+    color: @gm-text-read;
+  }
+  .timestamp {
+    color: @gm-text-subtle;
+  }
+}
+
+// Bitmap icons drawn black for light themes.
+.thread-icon:not(.thread-icon-unread):not(.thread-icon-star),
+.thread-list .thread-icon.thread-icon-unread,
+.thread-list .thread-icon.thread-icon-none,
+img.content-dark,
+img.content-light,
+.thread-list .unread:not(.focused) .thread-icon:not(.thread-icon-star) {
+  filter: invert(100%);
+}
+
+.mail-label {
+  filter: contrast(110%) brightness(85%);
+}
+
+// Hover actions are .btn elements; Gmail shows only the glyph, which the light theme gets for
+// free from white buttons on white rows.
+.thread-list .list-item .list-column-HoverActions .btn.action {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+// Gmail's dark theme draws the outlined star in 70% white.
+.thread-list .thread-icon.thread-icon-unread,
+.thread-list .thread-icon.thread-icon-none {
+  opacity: 0.7;
+}

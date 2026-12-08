@@ -29,8 +29,24 @@ Reference values were measured in Gmail web (light, default density, German UI) 
 | Compose fields | To and Subject 40px each, 16px inset, divider `rgba(100,121,143,.12)`, label 14px `#444746` |
 | Send button | split pill 36px, `#0B57D0`, white 14px/500, radius `18px 0 0 18px` and arrow half `0 18px 18px 0` |
 
-Not yet measured: dark mode. Measure it in Gmail's Sent folder, which holds only read mail, so
-nothing is marked as read.
+Dark mode (Gmail's "Dark" theme, measured December 2026 in the Sent folder) is the theme
+`ui-gmail-dark`, which reuses `ui-gmail`'s styles with these colors. Gmail draws its dark rows as
+translucent layers; the values below are composited:
+
+| Element | Gmail dark |
+|---|---|
+| App background | `#111111` |
+| Message list card, unread row | `#2C2C2C` (`rgba(51,51,51,.8)` over the frame) |
+| Read row | `#161616` (`rgba(0,0,0,.5)` over the card); text 70% white, snippet and date 50% |
+| Divider | `inset 0 -1px 0 rgba(255,255,255,.12)` |
+| Search | `#474747` (`rgba(241,243,244,.24)`), text 87% white |
+| Compose button | stays white, text `#5F6368` |
+| Selected folder | `#585858` (`rgba(255,255,255,.3)`), text white 700 |
+| Icons | white at 70% |
+
+Gmail keeps the open conversation and the compose window white in its dark theme. `ui-gmail-dark`
+draws them on the dark card instead, so a dark interface does not open white panes. The selected
+row color is not measured (`#434D5D`, Gmail's dark link blue at 24%).
 
 ## 1. Theme only
 
