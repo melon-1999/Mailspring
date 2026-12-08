@@ -260,3 +260,28 @@
     }
   }
 }
+
+// The message's "more" menu with Gmail's spacing: 14px rows, icons in icon grey, thin rules
+// between the groups.
+.message-actions-wrap .button-dropdown .secondary-items .menu {
+  .item {
+    padding: 6px 16px;
+    font-size: 14px;
+    color: @gm-text;
+
+    img.content-mask {
+      margin-right: 8px;
+      background-color: @gm-icon;
+    }
+    &:hover {
+      background: @gm-hover-subtle;
+    }
+  }
+  .item.divider,
+  .item.divider:first-child,
+  .item.divider:last-child {
+    margin: 6px 0;
+    padding: 0;
+    background: @gm-divider;
+  }
+}

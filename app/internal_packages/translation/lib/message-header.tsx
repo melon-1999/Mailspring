@@ -56,6 +56,70 @@ function setPrefs(opts: { disabled: string[]; automatic: string[] }) {
   AppEnv.config.set('core.translation.automatic', opts.automatic);
 }
 
+async function canTranslate() {
+  if (IdentityStore.hasProFeatures()) return true;
+  try {
+    await FeatureUsageStore.markUsedOrUpgrade('translation', TranslationsUsedLexicon);
+    return true;
+  } catch (err) {
+    // user does not have access to this feature
+    return false;
+  }
+}
+
+function persistTranslation(
+  message: Message,
+  fromLang: string | null,
+  toLang: string,
+  translated: string
+) {
+  if (RecentlyTranslatedBodies.length > 150) {
+    const element = RecentlyTranslatedBodies.shift();
+    localStorage.removeItem(`translated-${element.id}`);
+  }
+
+  RecentlyTranslatedBodies.push({ id: message.id, enabled: true, fromLang, toLang });
+  localStorage.setItem(`translated-${message.id}`, translated);
+  localStorage.setItem(`translated-index`, JSON.stringify(RecentlyTranslatedBodies));
+
+  MessageBodyProcessor.updateCacheForMessage(message);
+}
+
+function toggleTranslation(message: Message) {
+  const result = RecentlyTranslatedBodies.find((o) => o.id === message.id);
+  result.enabled = !result.enabled;
+  MessageBodyProcessor.updateCacheForMessage(message);
+}
+
+/**
+ * Translate in the message's "more" menu. Unlike the header banner it does not wait for language
+ * detection, so it also covers messages the banner skips (short, or in a language it was told
+ * to ignore). A translated message switches back and forth between translation and original.
+ */
+export class TranslateMessageMenuItem {
+  static displayName = 'TranslateMessageMenuItem';
+
+  static getMenuItem({ message }: { message: Message }) {
+    if (!message.body) return null;
+    return {
+      label: localized('Translate'),
+      url: 'mailspring://translation/assets/icon-composer-translate@2x.png',
+      click: async () => {
+        if (RecentlyTranslatedBodies.find((o) => o.id === message.id)) {
+          toggleTranslation(message);
+          return;
+        }
+        if (!(await canTranslate())) return;
+        const targetLanguage = getCurrentLocale().split('-')[0];
+        const translated = await translateMessageBody(message.body, targetLanguage, false);
+        if (translated) {
+          persistTranslation(message, null, targetLanguage, translated);
+        }
+      },
+    };
+  }
+}
+
 export class TranslateMessageExtension extends MessageViewExtension {
   static formatMessageBody = ({ message }) => {
     // retrieve from cache and push to the end to ensure the least recently viewed message is
@@ -191,14 +255,7 @@ export class TranslateMessageHeader extends React.Component<
       return;
     }
 
-    if (!IdentityStore.hasProFeatures()) {
-      try {
-        await FeatureUsageStore.markUsedOrUpgrade('translation', TranslationsUsedLexicon);
-      } catch (err) {
-        // user does not have access to this feature
-        return;
-      }
-    }
+    if (!(await canTranslate())) return;
 
     this.setState({ translating: mode });
     const targetLanguage = getCurrentLocale().split('-')[0];
@@ -212,29 +269,11 @@ export class TranslateMessageHeader extends React.Component<
   };
 
   _onPersistTranslation = (targetLanguage: string, translated: string) => {
-    const { message } = this.props;
-
-    if (RecentlyTranslatedBodies.length > 150) {
-      const element = RecentlyTranslatedBodies.shift();
-      localStorage.removeItem(`translated-${element.id}`);
-    }
-
-    RecentlyTranslatedBodies.push({
-      id: message.id,
-      enabled: true,
-      fromLang: this.state.detected,
-      toLang: targetLanguage,
-    });
-    localStorage.setItem(`translated-${message.id}`, translated);
-    localStorage.setItem(`translated-index`, JSON.stringify(RecentlyTranslatedBodies));
-
-    MessageBodyProcessor.updateCacheForMessage(message);
+    persistTranslation(this.props.message, this.state.detected, targetLanguage, translated);
   };
 
   _onToggleTranslate = () => {
-    const result = RecentlyTranslatedBodies.find((o) => o.id === this.props.message.id);
-    result.enabled = !result.enabled;
-    MessageBodyProcessor.updateCacheForMessage(this.props.message);
+    toggleTranslation(this.props.message);
   };
 
   _onDisableAlwaysForLanguage = () => {

@@ -13,6 +13,8 @@ type ButtonDropdownProps = {
   primaryTitle?: string;
   primaryItem: React.ReactElement;
   primaryClick?: () => void;
+  /** Replaces the disclosure triangle that opens the menu, e.g. with a "more" glyph. */
+  secondaryItem?: React.ReactElement;
   menu: React.ReactElement;
   style?: CSSProperties;
   closeOnMenuClick?: boolean;
@@ -72,6 +74,7 @@ export class ButtonDropdown extends React.Component<ButtonDropdownProps, ButtonD
             role="button"
             tabIndex={0}
             aria-label={localized('More options')}
+            title={this.props.secondaryItem ? localized('More options') : undefined}
             aria-haspopup="menu"
             aria-expanded={this.state.open !== false}
             className="secondary-picker"
@@ -83,7 +86,9 @@ export class ButtonDropdown extends React.Component<ButtonDropdownProps, ButtonD
               }
             }}
           >
-            <RetinaImg name={'icon-thread-disclosure.png'} mode={RetinaImg.Mode.ContentIsMask} />
+            {this.props.secondaryItem || (
+              <RetinaImg name={'icon-thread-disclosure.png'} mode={RetinaImg.Mode.ContentIsMask} />
+            )}
           </div>
           <div role="menu" className="secondary-items" onMouseDown={this._onMenuClick}>
             {menu}

@@ -108,6 +108,12 @@
           background-color: inherit;
           color: @text-color;
         }
+        // A divider is a 1px rule; the item padding above would make it a band.
+        &.divider,
+        &.divider:first-child,
+        &.divider:last-child {
+          padding: 0;
+        }
       }
       .item:first-child {
         border-top-left-radius: @border-radius-base;

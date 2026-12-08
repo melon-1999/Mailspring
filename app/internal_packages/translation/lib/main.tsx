@@ -8,7 +8,11 @@
 
 import { ComponentRegistry, ExtensionRegistry } from 'mailspring-exports';
 import { TranslateComposerButton } from './composer-button';
-import { TranslateMessageHeader, TranslateMessageExtension } from './message-header';
+import {
+  TranslateMessageHeader,
+  TranslateMessageExtension,
+  TranslateMessageMenuItem,
+} from './message-header';
 /*
 All packages must export a basic object that has at least the following 3
 methods:
@@ -30,10 +34,12 @@ export function activate() {
   ComponentRegistry.register(TranslateMessageHeader, {
     role: 'message:BodyHeader',
   });
+  ComponentRegistry.register(TranslateMessageMenuItem as any, { role: 'MessageActionMenuItem' });
 }
 
 export function deactivate() {
   ExtensionRegistry.MessageView.unregister(TranslateMessageExtension);
   ComponentRegistry.unregister(TranslateComposerButton);
   ComponentRegistry.unregister(TranslateMessageHeader);
+  ComponentRegistry.unregister(TranslateMessageMenuItem as any);
 }
