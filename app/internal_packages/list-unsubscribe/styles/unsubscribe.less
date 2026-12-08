@@ -1,12 +1,23 @@
 @import 'ui-variables';
 
+.unsubscribe-header {
+  line-height: 1;
+}
+
+// Only the link itself unsubscribes; the hover fill shows how far it reaches. The negative margin
+// keeps its text aligned with the recipient line above.
 .unsubscribe-action {
+  display: inline-block;
+  margin-left: -6px;
+  padding: 3px 6px;
+  border-radius: 4px;
   color: @text-color-very-subtle;
   text-decoration: underline;
   cursor: pointer;
 
   &:hover {
     color: @text-color-subtle;
+    background: fade(@text-color, 6%);
   }
 
   // Loading state

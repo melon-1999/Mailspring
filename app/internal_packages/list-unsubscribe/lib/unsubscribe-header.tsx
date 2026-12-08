@@ -9,14 +9,15 @@ import {
   performMailtoUnsubscribe,
   performWebUnsubscribe,
 } from './unsubscribe-service';
-
-type UnsubscribeMethod = 'one-click' | 'mailto' | 'web' | 'body-link';
+import { confirmUnsubscribe, UnsubscribeMethod } from './confirm-unsubscribe';
 
 interface UnsubscribeHeaderProps {
   /** The unsubscribe option to use */
   option: UnsubscribeOption;
   /** The method to use for unsubscribing */
   method: UnsubscribeMethod;
+  /** The sender's name, shown in the confirmation */
+  sender: string;
 }
 
 type UnsubscribeState = 'idle' | 'loading' | 'success' | 'error';
@@ -67,7 +68,10 @@ export class UnsubscribeHeader extends React.Component<
       return;
     }
 
-    const { option, method } = this.props;
+    const { option, method, sender } = this.props;
+    if (!confirmUnsubscribe(sender, method)) {
+      return;
+    }
 
     switch (method) {
       case 'one-click':

@@ -9,6 +9,7 @@ import {
   performMailtoUnsubscribe,
   performWebUnsubscribe,
 } from './unsubscribe-service';
+import { confirmUnsubscribe } from './confirm-unsubscribe';
 
 type HeaderMethod = 'one-click' | 'mailto' | 'web';
 type ChipState = 'idle' | 'loading' | 'success';
@@ -41,24 +42,8 @@ function headerUnsubscribeFor(thread: Thread & { __messages?: Message[] }) {
   return { ...best, sender } as HeaderUnsubscribe;
 }
 
-// One-click unsubscribes with a single POST that cannot be taken back, so it is confirmed first,
-// as Gmail does. Mailto opens a draft and web opens the browser; both leave the final step to
-// the user.
-function confirmOneClick(sender: string) {
-  const chosen = require('@electron/remote').dialog.showMessageBoxSync(AppEnv.getCurrentWindow(), {
-    type: 'question',
-    message: sender ? localized('Unsubscribe from %@?', sender) : localized('Unsubscribe?'),
-    detail: localized(
-      '%@ will be asked to stop sending you email.',
-      sender || localized('The sender')
-    ),
-    buttons: [localized('Cancel'), localized('Unsubscribe')],
-    defaultId: 1,
-    cancelId: 0,
-  });
-  return chosen === 1;
-}
-
+// Mailto opens a draft and web opens the browser; both leave the final step to the user, so
+// only one-click, which cannot be taken back, is confirmed here.
 export const UnsubscribeQuickAction: React.FC<{ thread: Thread }> = ({ thread }) => {
   const [state, setState] = React.useState<ChipState>('idle');
   const mounted = React.useRef(true);
@@ -88,7 +73,7 @@ export const UnsubscribeQuickAction: React.FC<{ thread: Thread }> = ({ thread })
       performWebUnsubscribe(option.uri);
       return;
     }
-    if (!confirmOneClick(sender)) {
+    if (!confirmUnsubscribe(sender, 'one-click')) {
       return;
     }
     setState('loading');
