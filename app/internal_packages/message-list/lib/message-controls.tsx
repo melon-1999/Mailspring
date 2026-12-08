@@ -8,6 +8,7 @@ import {
   GetMessageRFC2822Task,
   ChangeFolderTask,
   ChangeUnreadTask,
+  ChangeLabelsTask,
   CategoryStore,
   MailRulesStore,
   EmlUtils,
@@ -63,7 +64,7 @@ export default class MessageControls extends React.Component<MessageControlsProp
   }
 
   /**
-   * The "more" menu, grouped as Gmail groups it: reply and forward; delete and unread; spam;
+   * The "more" menu, grouped as Gmail groups it: reply and forward; delete, unread and importance; spam;
    * then filtering, plugin actions such as Translate, printing, downloading and the original.
    * Gmail's block and report entries need Google's servers, so they have no counterpart here.
    */
@@ -88,6 +89,7 @@ export default class MessageControls extends React.Component<MessageControlsProp
         image: 'toolbar-markasunread.png',
         select: this._onMarkUnread,
       },
+      ...this._importanceItems(),
       { divider: 'divider-2' },
       { name: localized('Mark as Spam'), image: 'toolbar-spam.png', select: this._onMarkSpam },
       { divider: 'divider-3' },
@@ -117,6 +119,34 @@ export default class MessageControls extends React.Component<MessageControlsProp
       );
     }
     return entries;
+  }
+
+  /**
+   * Importance is a label on the whole conversation, as in Gmail, so the entry toggles it for the
+   * thread. Accounts without an important label (non-Gmail) get no entry.
+   */
+  _importanceItems(): MenuAction[] {
+    const { thread } = this.props;
+    const important = CategoryStore.getCategoryByRole(thread.accountId, 'important');
+    if (!important) {
+      return [];
+    }
+    const isImportant = (thread.labels || []).some((l) => l.id === important.id);
+    return [
+      {
+        name: isImportant ? localized('Mark as Not Important') : localized('Mark as Important'),
+        image: 'important.png',
+        select: () =>
+          Actions.queueTask(
+            new ChangeLabelsTask({
+              labelsToAdd: isImportant ? [] : [important],
+              labelsToRemove: isImportant ? [important] : [],
+              threads: [thread],
+              source: 'Message Menu',
+            })
+          ),
+      },
+    ];
   }
 
   _dropdownMenu(entries: MenuEntry[]) {

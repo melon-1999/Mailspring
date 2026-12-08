@@ -8,7 +8,9 @@ import {
   CategoryStore,
   ChangeFolderTask,
   ChangeUnreadTask,
+  ChangeLabelsTask,
   Folder,
+  Label,
   localized,
 } from 'mailspring-exports';
 import MessageControls from '../lib/message-controls';
@@ -67,6 +69,19 @@ describe('MessageControls', function () {
     expect(task instanceof ChangeFolderTask).toBe(true);
     expect(task.messageIds).toEqual(['m1']);
     expect(task.threadIds).toEqual([]);
+  });
+
+  it('marks the conversation important when the account has the label', function () {
+    const important = new Label({ id: 'imp', accountId: TEST_ACCOUNT_ID, role: 'important' });
+    spyOn(CategoryStore, 'getCategoryByRole').andCallFake((acc, role) =>
+      role === 'important' ? important : null
+    );
+    spyOn(Actions, 'queueTask');
+    entry(render(), localized('Mark as Important')).select();
+    const task = (Actions.queueTask as unknown as jasmine.Spy).calls[0].args[0];
+    expect(task instanceof ChangeLabelsTask).toBe(true);
+    expect(task.labelsToAdd.map((l) => l.id)).toEqual(['imp']);
+    expect(task.threadIds).toEqual(['t1']);
   });
 
   it('marks only this message unread', function () {
