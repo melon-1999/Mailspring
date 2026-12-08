@@ -77,10 +77,10 @@ extra LESS for components. No TypeScript changes.
 
 Ordered by how much they add to the Gmail feel.
 
-1. **Select-all checkbox** with a menu (All, None, Read, Unread, Starred) above the list. Rows
+1. **Done.** **Select-all checkbox** with a menu (All, None, Read, Unread, Starred) above the list. Rows
    already have a checkbox: `MultiselectList` (`app/src/components/multiselect-list.tsx`) adds a
    checkmark column. Only the select-all control is missing.
-2. **List toolbar above the rows** like Gmail's: refresh, more, "1–50 of N" and paging. Mailspring
+2. **Done, without paging.** **List toolbar above the rows** like Gmail's: refresh, more, "1–50 of N" and paging. Mailspring
    scrolls one virtual list, so the count can be shown but paging would be cosmetic or dropped.
 3. **Done.** **Mark read/unread as a hover action**: a new `ThreadListQuickAction` next to Archive, Trash and
    Snooze (the action exists elsewhere as `ChangeUnreadTask`).

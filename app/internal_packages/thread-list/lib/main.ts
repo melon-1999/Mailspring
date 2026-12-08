@@ -4,6 +4,7 @@ import ThreadList from './thread-list';
 import ThreadListToolbar from './thread-list-toolbar';
 import ThreadListVertical from './thread-list-vertical';
 import ThreadListEmptyFolderBar from './thread-list-empty-folder-bar';
+import ThreadListHeaderBar from './thread-list-header-bar';
 import MessageListToolbar from './message-list-toolbar';
 import SelectedItemsStack from './selected-items-stack';
 import * as ThreadPermalinkHandler from './thread-permalink-handler';
@@ -16,6 +17,12 @@ export function activate() {
 
   ComponentRegistry.register(ThreadListEmptyFolderBar, {
     location: WorkspaceStore.Location.ThreadList,
+  });
+
+  // Rows have checkboxes only in list mode, so the select-all bar above them is list-only too.
+  ComponentRegistry.register(ThreadListHeaderBar, {
+    location: WorkspaceStore.Location.ThreadList,
+    modes: ['list'],
   });
 
   ComponentRegistry.register(ThreadList, {
@@ -69,6 +76,7 @@ export function activate() {
 }
 
 export function deactivate() {
+  ComponentRegistry.unregister(ThreadListHeaderBar);
   ComponentRegistry.unregister(ThreadList);
   ComponentRegistry.unregister(SelectedItemsStack);
   ComponentRegistry.unregister(ThreadListToolbar);

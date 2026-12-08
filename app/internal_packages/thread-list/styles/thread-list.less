@@ -320,6 +320,95 @@
   }
 }
 
+// Select-all, refresh and thread count above the rows in list mode. The checkbox lines up with
+// the rows' own checkboxes.
+.thread-list-header-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 @padding-base-horizontal 0 16px;
+  border-bottom: 1px solid @list-border;
+  background: @list-bg;
+  color: @text-color-subtle;
+  font-size: @font-size-small;
+
+  .select-all {
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+
+    &:hover {
+      background: fade(@text-color, 6%);
+    }
+  }
+
+  .select-all-checkbox {
+    padding: 4px 2px 4px 0;
+
+    .inner {
+      width: 14px;
+      height: 14px;
+      border: 1px solid @list-border;
+      border-radius: 2px;
+      background: @background-primary;
+      background-size: 12px 9px;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    &.select-all-all .inner {
+      background-color: @accent-primary;
+      background-image: url(images/thread-list/checkbox-checkmark@2x.png);
+      border-color: @accent-primary;
+    }
+    &.select-all-some .inner {
+      position: relative;
+      background-color: @accent-primary;
+      border-color: @accent-primary;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 3px;
+        right: 3px;
+        top: 6px;
+        height: 2px;
+        background: @background-primary;
+      }
+    }
+  }
+
+  .select-menu-button,
+  .refresh-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    border-radius: 4px;
+
+    img.content-mask {
+      background-color: @text-color-subtle;
+    }
+  }
+  .select-menu-button {
+    width: 16px;
+    img {
+      zoom: 0.8;
+    }
+  }
+  .refresh-button {
+    width: 28px;
+    margin-left: @padding-base-horizontal;
+    &:hover {
+      background: fade(@text-color, 6%);
+    }
+  }
+
+  .spacer {
+    flex: 1;
+  }
+}
+
 // quick actions
 @archive-img: '../static/images/thread-list-quick-actions/ic-quick-button-archive@2x.png';
 @trash-img: '../static/images/thread-list-quick-actions/ic-quick-button-trash@2x.png';
