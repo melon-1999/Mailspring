@@ -1,8 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import ReactTestUtils from 'react-dom/test-utils';
-import { Thread, Message } from 'mailspring-exports';
+import { Thread, Message, Contact } from 'mailspring-exports';
 import { UnsubscribeQuickAction } from '../lib/unsubscribe-quick-action';
+import { markUnsubscribed, UNSUBSCRIBED_SENDERS_STORAGE_KEY } from '../lib/unsubscribed-senders';
 
 const { shell } = require('electron');
 
@@ -44,5 +45,21 @@ describe('UnsubscribeQuickAction', function () {
     ReactTestUtils.Simulate.click(chip);
 
     expect(shell.openExternal).toHaveBeenCalledWith('https://example.com/u');
+  });
+
+  it('shows a sender remembered as unsubscribed', function () {
+    markUnsubscribed('news@hbomax.com');
+    const chip = renderChip(
+      threadWithMessages([
+        {
+          id: 'm1',
+          listUnsubscribe: '<https://example.com/u>',
+          from: [new Contact({ name: 'HBO', email: 'news@hbomax.com' })],
+        },
+      ])
+    );
+    window.localStorage.removeItem(UNSUBSCRIBED_SENDERS_STORAGE_KEY);
+
+    expect(chip.className).toContain('unsubscribe-chip-success');
   });
 });

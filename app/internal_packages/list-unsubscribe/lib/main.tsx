@@ -171,7 +171,12 @@ const UnsubscribeHeaderContainer: React.FunctionComponent<{ message: Message }> 
   // The header row stretches across the message; the wrapper keeps the click target to the link.
   return (
     <div className="unsubscribe-header">
-      <UnsubscribeHeader option={info.option} method={info.method} sender={sender} />
+      <UnsubscribeHeader
+        option={info.option}
+        method={info.method}
+        sender={sender}
+        senderEmail={from ? from.email : ''}
+      />
     </div>
   );
 };

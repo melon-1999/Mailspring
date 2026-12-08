@@ -10,6 +10,7 @@ import {
   performWebUnsubscribe,
 } from './unsubscribe-service';
 import { confirmUnsubscribe } from './confirm-unsubscribe';
+import { markUnsubscribed, useIsUnsubscribed } from './unsubscribed-senders';
 
 type HeaderMethod = 'one-click' | 'mailto' | 'web';
 type ChipState = 'idle' | 'loading' | 'success';
@@ -18,6 +19,7 @@ interface HeaderUnsubscribe {
   option: UnsubscribeOption;
   method: HeaderMethod;
   sender: string;
+  senderEmail: string;
 }
 
 /**
@@ -39,13 +41,13 @@ function headerUnsubscribeFor(thread: Thread & { __messages?: Message[] }) {
   }
   const from = latest.from && latest.from[0];
   const sender = from ? from.displayName({ compact: false }) : '';
-  return { ...best, sender } as HeaderUnsubscribe;
+  return { ...best, sender, senderEmail: from ? from.email : '' } as HeaderUnsubscribe;
 }
 
 // Mailto opens a draft and web opens the browser; both leave the final step to the user, so
 // only one-click, which cannot be taken back, is confirmed here.
 export const UnsubscribeQuickAction: React.FC<{ thread: Thread }> = ({ thread }) => {
-  const [state, setState] = React.useState<ChipState>('idle');
+  const [chipState, setState] = React.useState<ChipState>('idle');
   const mounted = React.useRef(true);
   React.useEffect(
     () => () => {
@@ -55,9 +57,11 @@ export const UnsubscribeQuickAction: React.FC<{ thread: Thread }> = ({ thread })
   );
 
   const unsubscribe = headerUnsubscribeFor(thread);
+  const remembered = useIsUnsubscribed(unsubscribe ? unsubscribe.senderEmail : '');
   if (!unsubscribe) {
     return <span />;
   }
+  const state = remembered && chipState === 'idle' ? 'success' : chipState;
 
   const onClick = async (event: React.MouseEvent | React.KeyboardEvent) => {
     event.stopPropagation();
@@ -82,6 +86,7 @@ export const UnsubscribeQuickAction: React.FC<{ thread: Thread }> = ({ thread })
       return;
     }
     if (result.success) {
+      markUnsubscribed(unsubscribe.senderEmail);
       setState('success');
     } else {
       setState('idle');

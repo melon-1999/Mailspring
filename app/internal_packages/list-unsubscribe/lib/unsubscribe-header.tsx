@@ -10,6 +10,7 @@ import {
   performWebUnsubscribe,
 } from './unsubscribe-service';
 import { confirmUnsubscribe, UnsubscribeMethod } from './confirm-unsubscribe';
+import { isUnsubscribed, markUnsubscribed, onUnsubscribedChange } from './unsubscribed-senders';
 
 interface UnsubscribeHeaderProps {
   /** The unsubscribe option to use */
@@ -18,6 +19,8 @@ interface UnsubscribeHeaderProps {
   method: UnsubscribeMethod;
   /** The sender's name, shown in the confirmation */
   sender: string;
+  /** The sender's address, under which a one-click unsubscribe is remembered */
+  senderEmail: string;
 }
 
 type UnsubscribeState = 'idle' | 'loading' | 'success' | 'error';
@@ -42,24 +45,38 @@ export class UnsubscribeHeader extends React.Component<
   static displayName = 'UnsubscribeHeader';
 
   private _mounted = false;
+  private _unlisten?: () => void;
 
   state: UnsubscribeHeaderState = {
-    state: 'idle',
+    state: this._rememberedState(),
   };
 
   componentDidMount() {
     this._mounted = true;
+    this._unlisten = onUnsubscribedChange(() => {
+      if (this.state.state === 'idle' && this._rememberedState() === 'success') {
+        this.setState({ state: 'success' });
+      }
+    });
   }
 
   componentWillUnmount() {
     this._mounted = false;
+    this._unlisten?.();
   }
 
   componentDidUpdate(prevProps: UnsubscribeHeaderProps) {
     // Reset state when the unsubscribe option changes (e.g., navigating between messages)
-    if (prevProps.option.uri !== this.props.option.uri) {
-      this.setState({ state: 'idle', errorMessage: undefined });
+    if (
+      prevProps.option.uri !== this.props.option.uri ||
+      prevProps.senderEmail !== this.props.senderEmail
+    ) {
+      this.setState({ state: this._rememberedState(), errorMessage: undefined });
     }
+  }
+
+  private _rememberedState(): UnsubscribeState {
+    return isUnsubscribed(this.props.senderEmail) ? 'success' : 'idle';
   }
 
   private _handleClick = async () => {
@@ -97,6 +114,7 @@ export class UnsubscribeHeader extends React.Component<
     if (!this._mounted) return;
 
     if (result.success) {
+      markUnsubscribed(this.props.senderEmail);
       this.setState({ state: 'success' });
     } else {
       this.setState({ state: 'error', errorMessage: result.error });
