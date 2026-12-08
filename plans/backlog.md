@@ -81,6 +81,20 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   theme cannot reach either and has to repeat every selector and its own copy of the mixin
   (`ui-gmail/styles/gmail-composer.less`). A `@composer-action-bar-bg` variable in
   `base/ui-variables.less` would replace that.
+- **A new theme variable needs an app restart in dev.** Adding `@gm-sidebar-width` to
+  `ui-gmail/styles/ui-variables.less` and reloading the window showed "Error compiling Less
+  stylesheet … variable @gm-sidebar-width is undefined"; a full restart compiled it. less-cache
+  (`app/src/compile-cache-less.ts`) seems to keep the import-path files it read at launch, so
+  Developer > Reload picks up edits to the importing file but not to `ui-variables.less`. Worth
+  confirming and fixing, since the dialog offers to reset the theme.
+- **New thread list icons come from mixed sets.** All icons are Mailspring's own PNGs in
+  `app/static/images`, but from different groups: Archive and Trash on hover use
+  `thread-list-quick-actions/` (44px glyphs), Mark read/unread on hover uses
+  `toolbar/toolbar-markasread@2x.png` and `toolbar-markasunread@2x.png` (32px glyphs, scaled up,
+  slightly different stroke), the select-all arrow uses `format-bar/chevron-dropdown-native@2x.png`
+  and refresh uses `preferences/identity/ic-refresh@2x.png`. A matching read/unread glyph in the
+  quick-action style, or one icon set for ui-gmail (Gmail uses Material Symbols, Apache-2.0),
+  would make them consistent.
 - **The popout composer has no in-window header.** Gmail's compose window has a tinted
   "New message" bar (`#f2f6fc`, 40px, title 14px/500) with minimize, full-screen and close
   buttons. Mailspring's popout composer uses the native title bar, so a theme cannot add one.

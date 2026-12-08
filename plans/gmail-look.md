@@ -88,9 +88,16 @@ Ordered by how much they add to the Gmail feel.
    `list-unsubscribe` plugin already detects them; it needs a quick-action component.
 5. **Done, theme only** (`ui-gmail/styles/gmail-threadlist.less`). **Drag handle** at the left on hover. Rows can already be dragged onto folders; this is a
    visual affordance and could stay theme-only if a pseudo-element is enough.
-6. **Category tabs** (Primary, Promotions, Social, Updates) above the inbox for Gmail accounts:
-   needs perspectives for Gmail's `CATEGORY_*` labels. Largest item; optional.
-7. **Wider sidebar default** of 256px if the sheet's default width cannot be set from CSS.
+6. **Category tabs** (Primary, Promotions, Social, Updates) above the inbox for Gmail accounts.
+   Largest item; optional. **Blocked in this repo:** Gmail does not expose its categories over
+   IMAP, so no `CATEGORY_*` labels reach the database (checked 2026-12-08: the dev account has
+   only the system labels and `Mailspring`). The engine can run `category:promotions` as
+   X-GM-RAW (`gmailRaw` in `search-query-backend-remote.ts`), but `search-remote` answers only
+   "done" and the results come from the local query, which cannot match a category. Real tabs
+   need Mailspring-Sync to store a message's category or return the matching ids. A local
+   stand-in could sort by headers instead (`List-Unsubscribe` for Promotions, known social
+   senders for Social), which would not match Gmail's own sorting.
+7. **Done, theme only** (`--account-sidebar-max-width` in `ui-gmail/styles/gmail-frame.less`). **Wider sidebar default** of 256px if the sheet's default width cannot be set from CSS.
 
 ## Order of work
 

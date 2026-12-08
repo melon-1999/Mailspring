@@ -4,6 +4,9 @@
 // rounded top corners, rather than one bordered card holding both.
 mailspring-workspace {
   --thread-list-item-height-wide: @gm-row-height;
+  // The sidebar opens at its maximum width until it is resized, so this is Gmail's 256px
+  // default. Read when the sidebar package loads: switching to this theme needs a reload.
+  --account-sidebar-max-width: @gm-sidebar-width;
 }
 
 .nav-rail-frame {
