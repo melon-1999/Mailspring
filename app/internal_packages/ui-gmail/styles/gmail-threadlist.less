@@ -91,6 +91,13 @@
   }
 }
 
+// Hover actions are .btn elements; Gmail shows only the glyph.
+.thread-list .list-item .list-column-HoverActions .btn.action {
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
 // Hover actions sit on the row's own white instead of a grey gradient.
 .thread-list .list-item:hover .list-column-HoverActions .inner {
   background-image: linear-gradient(
@@ -144,6 +151,19 @@
 .thread-list .details .mail-label {
   border-radius: 4px;
   font-size: 12px;
+}
+
+// Gmail draws labels grey unless the user picked a color, which IMAP does not sync. MailLabel
+// sets a color per label inline, so only !important reaches it. Gmail keeps the chip light in
+// its dark theme too.
+.mail-label {
+  color: @gm-chip-text !important;
+  background: @gm-chip-bg !important;
+  box-shadow: none !important;
+
+  img.x {
+    background-color: @gm-chip-text !important;
+  }
 }
 
 // Drag grip left of the checkbox on hover, as Gmail shows it: rows can already be dragged onto

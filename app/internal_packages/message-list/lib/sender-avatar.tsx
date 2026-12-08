@@ -8,14 +8,14 @@ export function showSenderAvatars() {
 }
 
 /**
- * The first letter of the sender's first name, which Contact reads from "Bowe, Lilian" and
- * "Mike via LinkedIn" as well, or of the address when there is no name.
+ * The first letter of the sender's name as the message gives it, or of the address when there
+ * is no name. Gmail does the same, so "Bowe, Lilian" shows "B".
  */
 export function avatarInitial(contact?: Contact) {
   if (!contact) {
     return '?';
   }
-  const source = `${contact.firstName()}${contact.email || ''}`;
+  const source = `${contact.name || ''}${contact.email || ''}`;
   const letter = Array.from(source).find((c) => /[\p{L}\p{N}]/u.test(c));
   return letter ? letter.toLocaleUpperCase() : '?';
 }

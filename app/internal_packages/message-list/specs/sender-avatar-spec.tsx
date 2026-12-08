@@ -20,9 +20,9 @@ describe('SenderAvatar', function () {
       expect(avatarInitial(new Contact({ name: 'lilian Bowe', email: 'l@example.com' }))).toBe('L');
     });
 
-    it('reads reversed names as first name first', function () {
+    it('takes the name as written, like Gmail', function () {
       expect(avatarInitial(new Contact({ name: 'Bowe, Lilian', email: 'l@example.com' }))).toBe(
-        'L'
+        'B'
       );
     });
 

@@ -116,6 +116,63 @@ Ordered by how much they add to the Gmail feel.
    store a message's category.
 7. **Done, theme only** (`--account-sidebar-max-width` in `ui-gmail/styles/gmail-frame.less`). **Wider sidebar default** of 256px if the sheet's default width cannot be set from CSS.
 
+## 4. Second comparison (light, mail only)
+
+Gmail web and the dev app side by side on 2026-12-08, light theme, at about 1440px wide: the
+inbox, the Sent folder and the conversation "aktueller Stand Datenbank" (read mail only).
+Ordered by how much each difference stands out.
+
+### Conversation view
+
+1. **The folder sidebar, Compose and search disappear.** Gmail shows the conversation inside the
+   same white card that held the list, with the sidebar, Compose and search still visible.
+   Mailspring's one-column mode replaces the whole window with the conversation and puts
+   "‹ Gesendet" in the title bar. Code: the list-mode sheet layout in `WorkspaceStore`.
+2. **The participant sidebar takes the right quarter.** Gmail has no such panel. It can be
+   hidden per window; a Gmail-like default would start it hidden.
+3. **Toolbar.** *Look done (theme): plain icons, also while the window is in the background.* Gmail puts plain icons (back, archive, spam, delete, mark unread, move, more)
+   and "13 von 25" with arrows at the top of the card. Mailspring shows grouped grey pill
+   buttons in the title bar. Theme for the look; code for the position and the counter.
+4. **Reply and Forward at the end.** Gmail ends a conversation with "Antworten" and
+   "Weiterleiten" pills and an emoji button. Mailspring has one "Eine Antwort schreiben…" pill.
+5. **Attachments.** Gmail lists them under "1 Anhang" as 180×120 cards with a preview.
+   Mailspring shows a one-line bar with size and a download button.
+6. **Sender line.** Gmail shows the full name and the address ("JMInfo
+   <albertfloh1999@gmail.com>", "Bowe, Lilian"), "an Lilian ▾" and a long date
+   ("Mo., 30. März, 12:58"). Mailspring shows "Sie", "An: Lilian" and "30. März".
+   *Done:* the avatar takes the first character of the display name, as Gmail's does ("B"
+   for "Bowe, Lilian").
+7. **Collapsed messages** are two lines in Gmail (name, then snippet) and one line in
+   Mailspring.
+8. **Per-message actions.** *Done (theme): reply and its menu are bare icons.* Gmail shows plain star, emoji, reply and more icons. Mailspring
+   shows a bordered reply button with a dropdown.
+9. **Subject** loses "Re:" in Gmail; Mailspring keeps it (code). *Label chips are grey now
+   (theme), as Gmail draws labels without a color.*
+
+### Thread list
+
+10. **Category tabs.** This Gmail account has the tabs turned off, so Gmail shows one list.
+    The app shows them because `core.reading.inboxCategoryTabs` defaults to on.
+11. **Hover actions.** *Boxes done (theme).* They showed a bordered box around each icon (they are `.btn` elements on the
+    white row); Gmail shows plain icons. Snooze is missing because `thread-snooze` needs a
+    Mailspring ID. Theme fix for the boxes.
+12. **Sent folder rows** in Gmail show "An: Lilian" as the sender and attachment chips under
+    the subject. Mailspring shows the participants and a paperclip, plus a reply arrow column.
+13. **Gap before the sender.** The star column reserves room for the important marker, so
+    senders start 76px further right than in Gmail. Gmail's count is a grey "3" after the
+    name; Mailspring writes "(3)".
+14. **List bar.** Gmail shows "1–50 von 4.234" with paging arrows; Mailspring shows
+    "4.234 Konversationen" (paging was left out on purpose, see section 3).
+
+### Frame and sidebar
+
+15. **Selected folder pill** starts at the window's left edge in Gmail, with icons at 36px and
+    labels at 64px. Mailspring's sits right of the nav rail (mail, calendar, contacts, Views)
+    and under the account heading, so it starts at 66px.
+16. **"Inbox" is English** in the sidebar and in label chips (backlog: "Inbox" is never
+    translated).
+17. *Done:* **Compose** is 56px high, as Gmail's (it was 48px).
+
 ## Order of work
 
 1. Measure the open conversation and the composer in Gmail (read-only, Sent folder).

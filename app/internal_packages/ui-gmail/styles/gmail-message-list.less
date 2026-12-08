@@ -113,6 +113,34 @@
     }
   }
 
+  // Reply and its menu beside the date: bare icons with a round hover, as Gmail's per-message
+  // star, reply and more buttons.
+  .message-actions-wrap .button-dropdown {
+    .primary-item,
+    .secondary-picker {
+      height: 32px;
+      line-height: 32px;
+      border: none;
+      border-radius: 16px;
+      background: transparent;
+      box-shadow: none;
+
+      img.content-mask {
+        background-color: @gm-icon;
+      }
+      &:hover {
+        background: @gm-hover-bg;
+      }
+    }
+    .primary-item {
+      min-width: 32px;
+      padding: 0 8px;
+    }
+    .secondary-picker {
+      padding: 0 6px;
+    }
+  }
+
   // Reply: an outlined pill below the last message instead of a full-width box.
   .footer-reply-area-wrap {
     margin: 16px auto 24px auto;

@@ -62,6 +62,19 @@
     background-color: @gm-icon;
   }
 }
+// workspace.less gives every toolbar button a fill and outline while the window is in the
+// background, at a specificity above the rules here; Gmail looks the same either way.
+body.is-blurred .sheet-toolbar-container {
+  .btn.btn-toolbar:not(.item-compose),
+  .button-group {
+    background: transparent;
+    box-shadow: none;
+  }
+  .btn.btn-toolbar.item-compose {
+    background: @gm-compose-bg;
+    box-shadow: none;
+  }
+}
 .sheet-toolbar .button-group {
   box-shadow: none;
 
