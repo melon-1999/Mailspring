@@ -142,3 +142,12 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   its `file:` URL into `cid:` (`app/src/signature-images.ts`), and the signature block in the
   editor renders its HTML as it is, without resolving inline attachments. The mail still carries
   the picture.
+- **Deleting a signature leaves its picture behind.** `saveSignatureImage` writes into
+  `<configDir>/signature-images/`, and nothing removes the file when the signature is deleted
+  or gets another picture.
+- **The translation banner names the language in English.** With a German interface it reads
+  "Mailspring hat diese Nachricht in German übersetzt." and "Von Turkish nach German
+  übersetzen?"; the language names in `translation/lib` are not passed through `localized`.
+- **Address book contacts sync only on the first calendar pass.** The sync engine logs
+  "Calendar sync pass 1, with contacts" at launch and later passes skip contacts, so a contact
+  added in Google shows up after a relaunch.

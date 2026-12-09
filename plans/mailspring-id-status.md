@@ -165,12 +165,22 @@ would run; that is the first open question.
   sync engine expects. The routes are only visible in the sync engine source. Worth it only
   when Mailspring is used on more than one computer.
 
-## Open tests
+## Tests
 
-Things built but not yet seen working end to end:
+All five features were seen working end to end on 2026-12-09, in the dev app with the
+`albertfloh1999@gmail.com` account:
 
-- Grammar underlines in the composer.
-- A real translation with a valid DeepL key.
-- Address book fields in the contact card, with an account that has address book contacts.
-- Uploading a signature picture in the preferences and sending a mail that carries it.
-- The reminder button in the composer.
+- **Grammar underlines in the composer.** A faulty English sentence gets underlines after the
+  typing pause. The test found that the last characters typed before a pause were never
+  checked; `grammar-check-plugins.tsx` now diffs the document again when the debounce timer
+  fires.
+- **Translation with a DeepL key.** A Turkish mail was translated to German from the banner.
+- **Address book fields in the contact card.** A Google contact with company, title and phone
+  shows all three and its picture. Contacts are fetched when the app starts, so a new contact
+  appears after a relaunch.
+- **Signature picture.** Uploaded in the preferences, shown in the draft, and received as an
+  inline attachment (`cid:`). The test found that the composer's sanitizer removed the `file:`
+  URL, so the picture never reached the mail; `SanitizeTransformer.runSync` now takes a
+  `keepImageURL` exception that the composer sets for signature pictures.
+- **Reminder button in the composer.** A mail sent with a reminder in two minutes came back to
+  the top of the inbox, unread, at that time.

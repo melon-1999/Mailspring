@@ -1,7 +1,7 @@
 import React from 'react';
 import { Editor } from 'slate';
 import { RetinaImg } from 'mailspring-component-kit';
-import { localized, SanitizeTransformer } from 'mailspring-exports';
+import { localized, SanitizeTransformer, SignatureImages } from 'mailspring-exports';
 import { ComposerEditorPlugin } from './types';
 
 export const UNEDITABLE_TYPE = 'uneditable';
@@ -16,11 +16,17 @@ export const UNEDITABLE_TAGS = ['table', 'img', 'center', 'signature'];
 const sanitizeCache = new Map<string, string>();
 const SANITIZE_CACHE_MAX = 100;
 
+// A signature block shows its locally stored picture until the draft is sent, when
+// embedSignatureImages turns the `file:` URL into an inline attachment.
+function sanitize(raw: string): string {
+  return SanitizeTransformer.runSync(raw, { keepImageURL: SignatureImages.isSignatureImageURL });
+}
+
 function sanitizeUneditableHtml(raw: string): string {
   if (!raw) return '';
   const cached = sanitizeCache.get(raw);
   if (cached !== undefined) return cached;
-  const clean = SanitizeTransformer.runSync(raw);
+  const clean = sanitize(raw);
   // Map iterates in insertion order, so deleting the first key is FIFO eviction.
   if (sanitizeCache.size >= SANITIZE_CACHE_MAX) {
     sanitizeCache.delete(sanitizeCache.keys().next().value);
@@ -88,7 +94,7 @@ const rules = [
           object: 'block',
           type: UNEDITABLE_TYPE,
           data: {
-            html: SanitizeTransformer.runSync(el.outerHTML),
+            html: sanitize(el.outerHTML),
           },
           nodes: [],
         };

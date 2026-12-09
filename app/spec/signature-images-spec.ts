@@ -10,6 +10,7 @@ import {
   isSignatureImageURL,
   saveSignatureImage,
 } from '../src/signature-images';
+import SanitizeTransformer from '../src/services/sanitize-transformer';
 
 describe('signature-images', function () {
   let configDir: string;
@@ -70,5 +71,18 @@ describe('signature-images', function () {
   it('returns null for a body without local pictures', async function () {
     const draft = new Message({ body: '<img src="https://example.com/a.png">', files: [] });
     expect(await embedSignatureImages(draft)).toBe(null);
+  });
+
+  it('survives sanitizing only when the caller allows signature pictures', async function () {
+    const url = await saveSignatureImage('photo.png', Buffer.from('png'));
+    const html = `<img src="${url}"><img src="file:///etc/passwd">`;
+
+    expect(SanitizeTransformer.runSync(html)).not.toContain('file:');
+
+    const kept = SanitizeTransformer.runSync(html, { keepImageURL: isSignatureImageURL });
+    expect(kept).toContain(url);
+    expect(kept).not.toContain('/etc/passwd');
+
+    expect(SanitizeTransformer.runSync(html)).not.toContain('file:');
   });
 });

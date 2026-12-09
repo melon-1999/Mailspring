@@ -83,6 +83,10 @@ function _scheduleCheck(draftId: string, editor: Editor, delayMs: number, start 
   const timer = setTimeout(() => {
     debounceTimers.delete(draftId);
     if (!grammarCheckStore) return;
+    // onChange skips its diff for keystrokes inside the throttle window, so the text it
+    // marked dirty can be older than the document. Diff again or the last characters
+    // typed before a pause are never checked and the result fails the staleness check.
+    markChangedBlocksDirty(draftId, editor.value.document);
     grammarCheckStore.checkDirtyBlocks(draftId).then((completed) => {
       if (!completed) return; // superseded by a newer check — it will apply its own decorations
       if (composingWeakmap.get(editor)) {
@@ -511,6 +515,39 @@ function FloatingCorrectionPopover({ editor, value }: ComposerEditorPluginTopLev
   );
 }
 
+// --- Diff a draft's document against the last one seen and mark changed blocks dirty ---
+function markChangedBlocksDirty(draftId: string, currDoc: any) {
+  const prevDoc = previousDocumentByDraft.get(draftId);
+  if (prevDoc === currDoc) return;
+
+  if (prevDoc) {
+    currDoc.nodes.forEach((block) => {
+      if (block.object !== 'block') return;
+      const prevBlock = prevDoc.getNode(block.key);
+      if (!prevBlock || prevBlock.text !== block.text) {
+        grammarCheckStore.markDirty(draftId, block.key, block.text);
+      }
+    });
+
+    // Clear errors for deleted blocks
+    prevDoc.nodes.forEach((block) => {
+      if (block.object !== 'block') return;
+      if (!currDoc.getNode(block.key)) {
+        grammarCheckStore.clearBlock(draftId, block.key);
+      }
+    });
+  } else {
+    // First document seen for this draft - every block needs an initial check
+    currDoc.nodes.forEach((block) => {
+      if (block.object === 'block') {
+        grammarCheckStore.markDirty(draftId, block.key, block.text);
+      }
+    });
+  }
+
+  previousDocumentByDraft.set(draftId, currDoc);
+}
+
 // --- onChange handler (per-draft debounce) ---
 function onChange(editor: Editor, next: () => void) {
   // Always track the latest editor instance per draft so requestInitialCheckForDraft
@@ -541,36 +578,7 @@ function onChange(editor: Editor, next: () => void) {
     return next();
   }
 
-  const currDoc = editor.value.document;
-  const prevDoc = previousDocumentByDraft.get(draftId);
-
-  if (prevDoc) {
-    // Diff blocks to find which paragraphs changed
-    currDoc.nodes.forEach((block) => {
-      if (block.object !== 'block') return;
-      const prevBlock = prevDoc.getNode(block.key);
-      if (!prevBlock || prevBlock.text !== block.text) {
-        grammarCheckStore.markDirty(draftId, block.key, block.text);
-      }
-    });
-
-    // Clear errors for deleted blocks
-    prevDoc.nodes.forEach((block) => {
-      if (block.object !== 'block') return;
-      if (!currDoc.getNode(block.key)) {
-        grammarCheckStore.clearBlock(draftId, block.key);
-      }
-    });
-  } else {
-    // First onChange for this draft - mark all blocks dirty for initial check
-    currDoc.nodes.forEach((block) => {
-      if (block.object === 'block') {
-        grammarCheckStore.markDirty(draftId, block.key, block.text);
-      }
-    });
-  }
-
-  previousDocumentByDraft.set(draftId, currDoc);
+  markChangedBlocksDirty(draftId, editor.value.document);
 
   // Per-draft debounce: cancel only this draft's pending timer.
   // Pass `now` (captured at the top of onChange) as the start time so the next

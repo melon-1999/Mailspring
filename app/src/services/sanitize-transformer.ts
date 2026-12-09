@@ -272,8 +272,36 @@ DOMPurify.addHook('uponSanitizeElement', (node: Element, data: { tagName: string
   styleEl.textContent = stripAtImportRules(styleEl.textContent ?? '');
 });
 
+// DOMPurify hooks are global, so the caller's exception for the sanitize call in progress
+// is held here.
+let keepImageURL: ((url: string) => boolean) | null = null;
+
+DOMPurify.addHook(
+  'uponSanitizeAttribute',
+  (node: Element, data: { attrName: string; attrValue: string; forceKeepAttr?: boolean }) => {
+    if (keepImageURL && node.nodeName === 'IMG' && data.attrName === 'src') {
+      if (keepImageURL(data.attrValue)) data.forceKeepAttr = true;
+    }
+  }
+);
+
+interface SanitizeOptions {
+  // Lets an <img> keep a `src` that ALLOWED_URI_REGEXP rejects. The composer passes this
+  // for signature pictures, which are `file:` URLs into the app's own folder.
+  keepImageURL?: (url: string) => boolean;
+}
+
 class SanitizeTransformer {
-  runSync(bodyHTML: string) {
+  runSync(bodyHTML: string, options: SanitizeOptions = {}) {
+    keepImageURL = options.keepImageURL || null;
+    try {
+      return this._sanitize(bodyHTML);
+    } finally {
+      keepImageURL = null;
+    }
+  }
+
+  private _sanitize(bodyHTML: string) {
     return DOMPurify.sanitize(bodyHTML, {
       ALLOWED_TAGS: AllowedTags,
       ALLOWED_ATTR: AllowedAttributes,
