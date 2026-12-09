@@ -327,12 +327,15 @@
 .drafts-bar {
   flex-shrink: 0;
   border-bottom: 1px solid @list-border;
+  background: @list-bg;
+  color: @text-color;
+  container-type: inline-size;
 
   .draft {
     display: flex;
     align-items: center;
-    gap: @padding-base-horizontal;
-    height: 40px;
+    gap: 4px @padding-base-horizontal;
+    min-height: 40px;
     padding: 0 @padding-base-horizontal 0 16px;
     cursor: default;
 
@@ -344,13 +347,14 @@
     }
   }
   .recipients {
-    flex: 0 0 260px;
+    flex: 0 1 260px;
   }
   .subject {
-    flex: 1;
+    flex: 1 1 0;
   }
   .recipients,
   .subject {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -361,6 +365,35 @@
   }
   .btn {
     flex-shrink: 0;
+  }
+}
+
+// A narrow list (reading pane beside it): recipients and subject share the first line, the send
+// time and its button the second. Outside its block, since LESS 3 drops the parent selector of a
+// nested @container.
+@container (width < 640px) {
+  .drafts-bar .draft {
+    flex-wrap: wrap;
+    padding-top: 6px;
+    padding-bottom: 6px;
+
+    .recipients {
+      flex: 0 1 45%;
+    }
+    // Bases that overflow one line together with the recipients, so the send time wraps.
+    .subject {
+      flex: 1 1 50%;
+    }
+    .time {
+      flex: 1 1 100%;
+      order: 2;
+    }
+    .time:has(+ .btn) {
+      flex: 1 1 40%;
+    }
+    .btn {
+      order: 3;
+    }
   }
 }
 

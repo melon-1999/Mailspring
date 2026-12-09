@@ -335,14 +335,22 @@
 }
 
 // Drafts without a row of their own: line the recipients and subject up with the rows below.
+// Rows have a checkbox only in list mode, so the other modes start 20px further left.
 .drafts-bar .draft {
-  padding-left: 74px;
+  padding-left: 54px;
   font-size: 14px;
 
   .recipients {
-    flex-basis: 201px;
+    flex-basis: 189px;
   }
   .time {
     font-size: 12px;
+  }
+}
+.layout-mode-list .drafts-bar .draft {
+  padding-left: 74px;
+
+  .recipients {
+    flex-basis: 201px;
   }
 }

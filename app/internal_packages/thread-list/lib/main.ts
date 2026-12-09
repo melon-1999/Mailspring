@@ -35,7 +35,7 @@ export function activate() {
 
   ComponentRegistry.register(DraftsBar, {
     location: WorkspaceStore.Location.ThreadList,
-    modes: ['split', 'list'],
+    modes: ['split', 'list', 'splitVertical'],
   });
 
   ComponentRegistry.register(ThreadList, {

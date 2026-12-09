@@ -24,6 +24,22 @@ function sortTime(draft: Message) {
   return scheduled ? scheduled.getTime() - Number.MAX_SAFE_INTEGER : -draft.date.getTime();
 }
 
+/** Asks before taking a draft off the schedule, with a native dialog like unsubscribing does. */
+function confirmUnschedule(draft: Message) {
+  const chosen = require('@electron/remote').dialog.showMessageBoxSync(AppEnv.getCurrentWindow(), {
+    type: 'question',
+    message: localized('Unschedule this message?'),
+    detail: localized(
+      '"%@" will not be sent. It stays in your drafts.',
+      draft.subject || localized('(No Subject)')
+    ),
+    buttons: [localized('Keep Scheduled'), localized('Unschedule Send')],
+    defaultId: 1,
+    cancelId: 0,
+  });
+  return chosen === 1;
+}
+
 function showsDrafts() {
   return !!(FocusedPerspectiveStore.current() as { drafts?: boolean }).drafts;
 }
@@ -87,6 +103,9 @@ export default class DraftsBar extends React.Component<Record<string, unknown>, 
 
   _onUnschedule = (event: React.MouseEvent, draft: Message) => {
     event.stopPropagation();
+    if (!confirmUnschedule(draft)) {
+      return;
+    }
     Actions.queueTask(
       SyncbackMetadataTask.forSaving({
         model: draft,
