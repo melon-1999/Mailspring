@@ -1,59 +1,248 @@
-# Features without a Mailspring ID
+# Features that need a Mailspring ID
 
-Several features need a Mailspring ID, which this fork does not use. Some are hidden entirely:
-`PackageManager` skips every plugin whose `package.json` sets `isIdentityRequired: true`
-(`app/src/package-manager.ts`). Others load but stop at `FeatureUsageStore.markUsedOrUpgrade`
-or at a call to the Mailspring API. This file lists them and which could work locally.
+This fork runs without a Mailspring ID. This file lists every feature that depends on one, what
+it does, how it works in the code, and how it could work here: locally, with a third-party
+service, or with an own server.
 
-## Comparison
+Statements marked **(code)** were read in this repository. Statements marked **(binary)** come
+from text strings inside the prebuilt sync engine `app/mailsync`; its source is the `mailsync`
+submodule, which is not checked out here. Nothing in this file has been tested in the app yet.
 
-| Feature | With ID | Without ID today | Possible without ID? |
-|---|---|---|---|
-| Snooze (`thread-snooze`) | Thread leaves the inbox until a chosen time | Plugin not loaded | Yes, locally; see below |
-| Send later (`send-later`) | Send a draft at a chosen time | Button shown, `markUsedOrUpgrade('send-later')` blocks | Unclear: depends on whether Mailspring-Sync or the Mailspring server sends it |
-| Reply reminders (`send-reminders`) | Reminder when nobody answers | Plugin not loaded | Probably, locally like snooze |
-| Translation (`translation`) | Translate messages and drafts | Plugin not loaded | Only with another translation API and the user's own key; Mailspring proxies Yandex |
-| Open tracking (`open-tracking`) | See when a recipient opened the mail | Plugin not loaded | No: needs a server that serves the tracking pixel |
-| Link tracking (`link-tracking`) | See which links were clicked | Plugin not loaded | No: needs a redirect server |
-| Activity (`activity`) | Feed of opens and clicks | Plugin not loaded | No: built on the two tracking features |
-| Thread sharing (`thread-sharing`) | Public web link to a conversation | Plugin not loaded | No: needs hosting |
-| Contact profile (`participant-profile`) | Company, title and social links for a sender | Plugin not loaded | No: data comes from the Mailspring API |
-| Grammar check (`composer-grammar-check`) | Checks text in the composer | Off (`IdentityStore.identity()` is null) | Only with an own service, e.g. a self-hosted LanguageTool |
-| Views agent (`views/lib/agent`) | AI builds custom views | Error "Sign in with a Mailspring ID to build Views." | No: runs through the Mailspring API |
-| Signature photo (`composer-signature`) | Uploaded and hosted image | Upload disabled | Yes, by entering an image URL |
-| Plugin metadata sync | Snooze times, reminders etc. on every computer | Not available | No: metadata stays on this computer |
+## How the ID is used
 
-Works without an ID: mail, calendar, contacts, search, labels and folders, templates,
-signatures, unsubscribe, mail rules, themes, keyboard shortcuts and UI translations.
+A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it in four ways:
 
-## Candidates
+1. **Plugin gate.** `PackageManager` skips every plugin whose `package.json` sets
+   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Eight
+   plugins set it: `thread-snooze`, `send-reminders`, `translation`, `open-tracking`,
+   `link-tracking`, `activity`, `thread-sharing`, `participant-profile`.
+2. **Usage quota.** `FeatureUsageStore` (`app/src/flux/stores/feature-usage-store.tsx`) reads a
+   per-feature quota from the identity and shows the upgrade dialog when it is used up. Without an
+   identity it returns `EMPTY_FEATURE_USAGE` with `quota: 0`, and `isUsable()` treats a missing
+   quota as allowed. So the quota does not block anything here; only the plugin gate and explicit
+   `IdentityStore.identity()` checks do. **(code)**
+3. **API calls.** `MailspringAPIRequest.makeRequest` (`app/src/flux/mailspring-api-request.ts`)
+   sends requests to the identity server with the identity token as HTTP Basic auth. The server
+   address comes from `rootURLForServer('identity')`: `http://localhost:5101` when the config key
+   `env` is `development`, otherwise the Mailspring hosts. An own server only needs this one
+   function to return its address.
+4. **Metadata sync.** Plugins store small JSON values on threads and messages ("plugin
+   metadata") with `SyncbackMetadataTask`. The sync engine saves them in the local table
+   `ModelPluginMetadata` and uploads them to `IDENTITY_SERVER/metadata/...`, so other computers
+   and the Mailspring servers can read and change them. A second worker in the sync engine
+   watches the `expiration` column and emits a `metadata-expiration` change when a time is
+   reached. **(binary)** The engine logs "Skipped metadata sync, not logged in." and "Metadata
+   sync disabled, not logged in.", which suggests that without an identity it keeps metadata
+   locally and only skips the upload and the download stream. Whether the expiration worker still
+   runs without an identity is the one open question that decides the first group below.
 
-### Snooze
+## Overview
 
-1. Remove `isIdentityRequired` from `app/internal_packages/thread-snooze/package.json`.
-2. Skip `FeatureUsageStore.markUsedOrUpgrade('snooze')` in `snooze-store.ts` when there is no
+| Feature | Needs a server? | Way to make it work here |
+|---|---|---|
+| Snooze | No | Remove the plugin gate |
+| Reply reminders | No | Remove the plugin gate |
+| Send later | No | Probably works already; test |
+| Signature photo | Only for hosting the image | Enter an image URL |
+| Translation | A translation service | Own key, or the app's own AI service |
+| Grammar check | A LanguageTool service | Self-hosted or public LanguageTool |
+| Contact profile | A people-data service | Own data provider, or drop |
+| Views AI builder | An AI model | The app's own AI service |
+| Open tracking | Yes, public | Own server |
+| Link tracking | Yes, public | Own server |
+| Activity | Yes (uses tracking data) | Follows tracking |
+| Thread sharing | Yes, public | Own server |
+| Views sharing | Yes, public | Own server |
+| Metadata sync between computers | Yes | Own server |
+
+## Group 1: local features behind a gate
+
+These three use only plugin metadata with an expiration time. The app itself does the work when
+the time is reached; the Mailspring server only syncs the times to other computers.
+
+### Snooze (`thread-snooze`)
+
+- **What it does.** Moves a conversation out of the inbox until a chosen time, then brings it
+  back as unread.
+- **How it works.** `snooze-store.ts` moves the threads to the folder or label
+  `Mailspring/Snoozed` (`ChangeFolderTask` / `ChangeLabelsTask` in `snooze-utils.ts`) and saves
+  `{ expiration: snoozeDate }` as metadata. When the sync engine emits `metadata-expiration` for
+  a thread, the store moves it back to the inbox, marks it unread and clears the expiration.
+  **(code)**
+- **Why it needs the ID.** Only the plugin gate, and the upload of the time.
+- **How to do it here.** Remove `isIdentityRequired` from
+  `app/internal_packages/thread-snooze/package.json`. Test with an already-read mail snoozed for
+  a few minutes.
+- **Limits.** The mail returns only while Mailspring runs, or at the next start. The time is
+  known only to this computer. Gmail web shows the mail under the label `Mailspring/Snoozed`;
+  Gmail's own snooze is not reachable over IMAP.
+
+### Reply reminders (`send-reminders`)
+
+- **What it does.** Reminds you when nobody has answered a sent mail by a chosen time.
+- **How it works.** The composer button or the thread toolbar saves
+  `{ expiration, sentHeaderMessageId }` on the thread. `send-reminders-store.ts` clears the
+  reminder when a reply arrives. On `metadata-expiration` with no reply it sets
+  `shouldNotify: true`, which puts the thread back at the top with a reminder header. **(code)**
+- **Why it needs the ID.** Only the plugin gate, and the upload.
+- **How to do it here.** Same as snooze: remove `isIdentityRequired`, then test.
+- **Limits.** Same as snooze.
+
+### Send later (`send-later`)
+
+- **What it does.** Sends a draft at a chosen time.
+- **How it works.** The button saves `{ expiration: sendLaterDate }` on the draft. On
+  `metadata-expiration`, `send-later/lib/main.ts` clears the metadata and sends the draft with
+  the normal send action. The app sends, not a server. **(code)**
+- **Why it needs the ID.** It does not set `isIdentityRequired`, and the quota check passes
+  without an identity. It may work today.
+- **How to do it here.** Test first: schedule a mail to yourself a few minutes ahead.
+- **Limits.** The mail goes out only while Mailspring runs. If the computer sleeps or the app is
+  closed at that time, it is sent at the next start.
+
+## Group 2: features that call a service through Mailspring
+
+Mailspring's server is a paid proxy in front of someone else's service. The feature can work
+with a direct call and an own key, or with the AI service this app already has.
+
+The app has its own AI service (`app/src/browser/local-ai-service.ts`, settings under
+`core.ai.*`): a local model (Apple Intelligence or a bundled Qwen model) or OpenRouter with the
+user's own key, stored in the system keychain. That is the natural replacement for the
+language features below.
+
+### Translation (`translation`)
+
+- **What it does.** Offers to translate a received mail into your language, and translates a
+  draft before sending.
+- **How it works.** `translation/lib/service.ts` wraps the text nodes of the mail in tags and
+  posts them to `/api/translate` with the target language. The server forwards to a translation
+  provider and returns HTML. Automatic translation needs a paid plan. **(code)**
+- **Why it needs the ID.** Plugin gate, and the API call.
+- **How to do it here.** Remove the gate and replace the one request in `service.ts`. Options:
+  the app's AI service (no extra account, quality depends on the model), or DeepL / Google
+  Translate with an own API key (a new setting for the key). Language detection is already
+  local.
+
+### Grammar check (`composer-grammar-check`)
+
+- **What it does.** Underlines grammar and style errors in the composer and offers corrections.
+- **How it works.** `grammar-check-service.ts` posts each changed paragraph to
+  `/api/grammar/check` and gets a LanguageTool response back. The store stops when
+  `IdentityStore.identity()` is null. **(code)**
+- **Why it needs the ID.** The identity check, and the API call.
+- **How to do it here.** LanguageTool is open source. Run it locally (Docker or Java, port
+  8081) or use its public API, and point the request at `/v2/check`. The response format is
+  already LanguageTool's, so only the request and the identity check change.
+
+### Contact profile (`participant-profile`)
+
+- **What it does.** Shows company, job title, location and social links for the sender in the
+  right sidebar.
+- **How it works.** `participant-profile-data-source.ts` calls
+  `/api/info-for-email-v2/<email>` and caches the answer. The data comes from Mailspring's
+  server; which provider is behind it is not visible in this repository. **(code)**
+- **Why it needs the ID.** Plugin gate, and the API call.
+- **How to do it here.** Needs a people-data provider with an own key; there is no free local
+  source. A local alternative with less data: show what the mailbox already knows (signature
+  text, Google contact fields, recent conversations).
+
+### Views AI builder (`views/lib/agent`)
+
+- **What it does.** Builds a custom view from a description and example mails.
+- **How it works.** `agent/client.ts` opens a session at `/api/views/agent/sessions` and reads
+  an event stream; the model runs behind Mailspring's server, with a usage quota. Without an
+  identity it stops with "Sign in with a Mailspring ID to build Views." **(code)**
+- **Why it needs the ID.** The API call; the server holds the prompt logic and the model.
+- **How to do it here.** The largest job in this file: the server side of the agent has to be
+  rebuilt in the app against the app's AI service or another model API. The starter views work
+  without it.
+
+### Signature photo (`composer-signature`)
+
+- **What it does.** Puts a profile picture in the signature.
+- **How it works.** `signature-photo-picker.tsx` uploads the picture with `postStaticAsset` to
+  `/api/save-public-asset` and uses the returned link. Upload is disabled when there is no
+  identity. **(code)**
+- **How to do it here.** Enter the URL of an image hosted elsewhere. An upload button needs any
+  public file host.
+
+## Group 3: features that need a public server
+
+The recipient's mail program or browser has to reach something on the internet. This cannot be
+local. An own server can do it.
+
+### Open tracking (`open-tracking`)
+
+- **What it does.** Shows whether and when a recipient opened your mail.
+- **How it works.** On send, `open-tracking-composer-extension.ts` adds an invisible image that
+  points at `https://link.getmailspring.com` with the message id. When the recipient's mail
+  program loads the image, the server writes the open into the message's metadata
+  (`open_count`, `open_data`), and metadata sync brings it to the app. **(code)**
+- **How to do it here.** An own server with one route that returns a 1x1 image and records the
+  request, plus a way to get the count back into the app. The address is the `serverUrl` field
+  in the plugin's `package.json`.
+- **Limits.** Many mail programs block or preload images (Apple Mail privacy protection, Gmail
+  image proxy), so the numbers are unreliable. In the EU, tracking opens without consent is a
+  privacy risk.
+
+### Link tracking (`link-tracking`)
+
+- **What it does.** Shows which links in your mail were clicked.
+- **How it works.** On send, `link-tracking-composer-extension.ts` replaces every link with
+  `https://link.getmailspring.com/link/<message id>/<n>?redirect=<target>`. The server records
+  the click, redirects to the target, and writes the click into the metadata. **(code)**
+- **How to do it here.** An own server with a redirect route. Same return path as open tracking.
+- **Limits.** If the server is ever offline, every link in every sent mail is broken. Links
+  through an unknown domain can also push mails into spam.
+
+### Activity (`activity`)
+
+- **What it does.** A feed and a dashboard of opens and clicks.
+- **How it works.** Reads the open and link metadata of sent messages from the local database
+  (`activity-data-source.ts`). Its share button publishes the dashboard with `postStaticPage`.
+  **(code)**
+- **How to do it here.** Works as soon as tracking data arrives; needs nothing of its own
+  except the gate removed.
+
+### Thread sharing (`thread-sharing`)
+
+- **What it does.** Creates a public web link to a conversation.
+- **How it works.** `thread-sharing/lib/main.tsx` uploads the thread as JSON and every
+  attachment with `postStaticAsset`; the page is served at
+  `https://shared.getmailspring.com/thread/<identity id>/<key>`. **(code)**
+- **How to do it here.** An own server that stores the files and renders the page. A local
+  alternative without a server: export the conversation as a PDF or HTML file.
+
+### Views sharing (`views/lib/sharing`)
+
+- **What it does.** Publishes a view so others can install it.
+- **How it works.** `sharing/client.ts` posts the view bundle to `/api/views/share` and reads
+  shares from `/api/views/shared/<id>`. **(code)**
+- **How to do it here.** An own server, or export and import a view as a file.
+
+### Metadata sync between computers
+
+- **What it does.** Snooze times, reminders and tracking results appear on every computer
+  signed in with the same ID.
+- **How to do it here.** An own server that implements the `/metadata` routes and the delta
+  stream the sync engine expects. The routes are only visible in the sync engine source.
+
+## What an own server would need
+
+- A public host with HTTPS and a domain.
+- The routes the app calls: `/api/me` (identity with `featureUsage`), `/metadata/...` and its
+  delta stream, the tracking image and `/link/...`, `/api/save-public-asset`,
+  `/api/share-static-page`, and the page that shows a shared thread.
+- A change in `rootURLForServer` and in the two tracking plugins' `serverUrl`.
+- A local identity object, so the sync engine and `makeRequest` have a token to send.
+
+The Mailspring server is not part of this repository. Check out the `mailsync` submodule to
+read the exact metadata protocol before building one.
+
+## Suggested order
+
+1. Test send later as it is. This answers whether the expiration worker runs without an
    identity.
-3. Test in the dev app with an already-read mail snoozed for a few minutes: the thread moves to
-   `Mailspring/Snoozed`, the sync engine emits `metadata-expiration` and the store moves it back.
-
-Open question: `SyncbackMetadataTask` saves the expiration locally and then uploads it to the
-Mailspring server. Mailspring-Sync is only present as a binary here, so it is unknown whether a
-missing identity skips only the upload or fails the whole task.
-
-Limits compared with Gmail: a snoozed mail returns only while Mailspring runs (otherwise at the
-next start), the time is known only to this computer, and Gmail web shows the mail only under the
-label `Mailspring/Snoozed`. Gmail's own snooze is not reachable over IMAP.
-
-The sync engine creates `Mailspring/Snoozed` on first sync, and with it the parent label
-`Mailspring`. The sidebar hides the `snoozed` role and expects the plugin's "Snoozed" entry, so
-without the plugin only the empty parent label shows.
-
-### Reply reminders
-
-Same approach as snooze: remove the identity requirement, skip the usage check, and test whether
-the metadata expiration fires locally.
-
-### Send later
-
-First find out who sends: if the sync engine sends when the metadata expires, it can work like
-snooze; if the Mailspring server sends, it cannot work without an ID.
+2. If it does: remove the gate from snooze and reply reminders.
+3. Grammar check against a local LanguageTool, and translation against the app's AI service.
+4. Decide whether tracking and sharing are worth an own server.
