@@ -6,6 +6,7 @@ import ThreadListVertical from './thread-list-vertical';
 import ThreadListEmptyFolderBar from './thread-list-empty-folder-bar';
 import ThreadListHeaderBar from './thread-list-header-bar';
 import InboxTabsBar from './inbox-tabs/inbox-tabs-bar';
+import DraftsBar from './drafts-bar';
 import MessageListToolbar from './message-list-toolbar';
 import SelectedItemsStack from './selected-items-stack';
 import * as ThreadPermalinkHandler from './thread-permalink-handler';
@@ -28,6 +29,11 @@ export function activate() {
 
   // Below the select-all bar and above the rows, as in Gmail.
   ComponentRegistry.register(InboxTabsBar, {
+    location: WorkspaceStore.Location.ThreadList,
+    modes: ['split', 'list'],
+  });
+
+  ComponentRegistry.register(DraftsBar, {
     location: WorkspaceStore.Location.ThreadList,
     modes: ['split', 'list'],
   });
@@ -85,6 +91,7 @@ export function activate() {
 export function deactivate() {
   ComponentRegistry.unregister(ThreadListHeaderBar);
   ComponentRegistry.unregister(InboxTabsBar);
+  ComponentRegistry.unregister(DraftsBar);
   ComponentRegistry.unregister(ThreadList);
   ComponentRegistry.unregister(SelectedItemsStack);
   ComponentRegistry.unregister(ThreadListToolbar);

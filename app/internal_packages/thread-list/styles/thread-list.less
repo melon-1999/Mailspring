@@ -324,6 +324,46 @@
   }
 }
 
+.drafts-bar {
+  flex-shrink: 0;
+  border-bottom: 1px solid @list-border;
+
+  .draft {
+    display: flex;
+    align-items: center;
+    gap: @padding-base-horizontal;
+    height: 40px;
+    padding: 0 @padding-base-horizontal 0 16px;
+    cursor: default;
+
+    & + .draft {
+      border-top: 1px solid @list-border;
+    }
+    &:hover {
+      background: @list-hover-bg;
+    }
+  }
+  .recipients {
+    flex: 0 0 260px;
+  }
+  .subject {
+    flex: 1;
+  }
+  .recipients,
+  .subject {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .time {
+    flex-shrink: 0;
+    color: @text-color-subtle;
+  }
+  .btn {
+    flex-shrink: 0;
+  }
+}
+
 // Select-all, refresh and thread count above the rows in list mode. The checkbox lines up with
 // the rows' own checkboxes.
 .thread-list-header-bar {

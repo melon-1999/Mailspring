@@ -6,7 +6,8 @@ service, or with an own server.
 
 Statements marked **(code)** were read in this repository. Statements marked **(binary)** come
 from text strings inside the prebuilt sync engine `app/mailsync`; its source is the `mailsync`
-submodule, which is not checked out here. Nothing in this file has been tested in the app yet.
+submodule, which is not checked out here. Statements marked **(tested)** were tried in the dev
+app without a Mailspring ID on 2026-12-09; everything else is untested.
 
 ## How the ID is used
 
@@ -33,8 +34,8 @@ A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it
    watches the `expiration` column and emits a `metadata-expiration` change when a time is
    reached. **(binary)** The engine logs "Skipped metadata sync, not logged in." and "Metadata
    sync disabled, not logged in.", which suggests that without an identity it keeps metadata
-   locally and only skips the upload and the download stream. Whether the expiration worker still
-   runs without an identity is the one open question that decides the first group below.
+   locally and only skips the upload and the download stream. The expiration worker runs
+   without an identity: a draft scheduled with send later went out on time. **(tested)**
 
 ## Overview
 
@@ -42,7 +43,7 @@ A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it
 |---|---|---|
 | Snooze | No | Remove the plugin gate |
 | Reply reminders | No | Remove the plugin gate |
-| Send later | No | Probably works already; test |
+| Send later | No | Works as it is |
 | Signature photo | Only for hosting the image | Enter an image URL |
 | Translation | A translation service | Own key, or the app's own AI service |
 | Grammar check | A LanguageTool service | Self-hosted or public LanguageTool |
@@ -94,9 +95,12 @@ the time is reached; the Mailspring server only syncs the times to other compute
 - **How it works.** The button saves `{ expiration: sendLaterDate }` on the draft. On
   `metadata-expiration`, `send-later/lib/main.ts` clears the metadata and sends the draft with
   the normal send action. The app sends, not a server. **(code)**
-- **Why it needs the ID.** It does not set `isIdentityRequired`, and the quota check passes
-  without an identity. It may work today.
-- **How to do it here.** Test first: schedule a mail to yourself a few minutes ahead.
+- **Why it needs the ID.** It does not. The plugin does not set `isIdentityRequired`, and the
+  quota check passes without an identity.
+- **Status.** Works: a mail scheduled four minutes ahead was sent on time. **(tested)** A
+  scheduled draft shows above the rows of the Drafts view with its time and "Unschedule Send"
+  (`thread-list/lib/drafts-bar.tsx`); the plugin's own status component is registered for the
+  role `DraftList:DraftStatus`, which no list renders any more.
 - **Limits.** The mail goes out only while Mailspring runs. If the computer sleeps or the app is
   closed at that time, it is sent at the next start.
 
@@ -241,8 +245,7 @@ read the exact metadata protocol before building one.
 
 ## Suggested order
 
-1. Test send later as it is. This answers whether the expiration worker runs without an
-   identity.
-2. If it does: remove the gate from snooze and reply reminders.
-3. Grammar check against a local LanguageTool, and translation against the app's AI service.
-4. Decide whether tracking and sharing are worth an own server.
+1. Remove the gate from snooze and reply reminders, and test each. Send later shows that the
+   expiration worker runs without an identity.
+2. Grammar check against a local LanguageTool, and translation against the app's AI service.
+3. Decide whether tracking and sharing are worth an own server.

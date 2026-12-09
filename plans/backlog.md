@@ -126,3 +126,10 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   needs a draft timestamp on Thread from the sync engine. The same engine stores "No Subject" for
   an empty subject (`Utils.hasSubject` hides it in the UI), so a draft sent without editing the
   subject still goes out as "No Subject".
+- **A new draft has no conversation at first.** The sync engine saves a draft as a message with
+  an empty `threadId` and gives it a thread (`t:<message id>`) later; when is not clear from the
+  app side. Until then the Drafts view, which lists conversations, cannot show it as a row, so
+  `thread-list/lib/drafts-bar.tsx` lists such drafts above the rows. Once the trigger is known,
+  check whether the bar and the row can ever show the same draft twice.
+- **`send-later-status.tsx` is dead code.** It registers for `DraftList:DraftStatus`, a role of
+  the removed draft-list plugin. The drafts bar shows the time and "Unschedule Send" instead.
