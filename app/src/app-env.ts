@@ -905,7 +905,7 @@ export default class AppEnvConstructor {
 
   async showSaveDialog(options: Electron.SaveDialogOptions, callback: (path: string) => void) {
     if (options.title == null) {
-      options.title = 'Save File';
+      options.title = localized('Save File');
     }
     const result = await require('@electron/remote').dialog.showSaveDialog(
       this.getCurrentWindow(),
@@ -922,7 +922,7 @@ export default class AppEnvConstructor {
     let title;
     if (_.isString(messageData) || _.isNumber(messageData)) {
       message = messageData;
-      title = 'Error';
+      title = localized('Error');
     } else if (_.isObject(messageData)) {
       ({ message } = messageData);
       ({ title } = messageData);

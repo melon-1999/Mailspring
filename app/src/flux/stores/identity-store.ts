@@ -6,6 +6,7 @@ import querystring from 'querystring';
 import * as Utils from '../models/utils';
 import * as Actions from '../actions';
 import KeyManager from '../../key-manager';
+import { localized } from '../../intl';
 import { makeRequest, rootURLForServer } from '../mailspring-api-request';
 import { Disposable } from 'event-kit';
 import { debounce } from 'underscore';
@@ -142,12 +143,15 @@ class _IdentityStore extends MailspringStore {
       : null;
 
     if (this._identity && !this._identity.token) {
-      const message = `Your Mailspring ID password could not be loaded from your keychain. Please visit Preferences > Subscription and click "Setup Mailspring ID" to sign in to your Mailspring account again.\n\nYour Mailspring ID email address is ${this._identity.emailAddress}.`;
+      const message = localized(
+        'Your Mailspring ID password could not be loaded from your keychain. Please visit Preferences > Subscription and click "Setup Mailspring ID" to sign in to your Mailspring account again.\n\nYour Mailspring ID email address is %@.',
+        this._identity.emailAddress
+      );
       console.warn(message);
 
       if (!this._displayedPasswordError) {
         this._displayedPasswordError = true;
-        AppEnv.showErrorDialog({ title: 'Please Sign In', message });
+        AppEnv.showErrorDialog({ title: localized('Please Sign In'), message });
       }
       this._identity = null;
     }

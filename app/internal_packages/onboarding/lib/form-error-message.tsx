@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { shell } from 'electron';
 import React from 'react';
-import { RegExpUtils } from 'mailspring-exports';
+import { RegExpUtils, localized } from 'mailspring-exports';
 
 interface FormErrorProps {
   message: string;
@@ -26,7 +26,7 @@ const FormErrorMessage = (props: FormErrorProps) => {
     };
     rawLogLink = (
       <a href="" onClick={onViewLog} style={{ paddingLeft: 5 }}>
-        View Log
+        {localized('View Log')}
       </a>
     );
   }

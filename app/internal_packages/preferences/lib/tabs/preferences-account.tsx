@@ -254,14 +254,17 @@ export class PreferencesAccount extends Component<
         `<div style="white-space: pre-wrap; font-family: monospace;">${result}</div>`
       );
     } catch (err) {
-      AppEnv.showErrorDialog({ title: 'Error', message: `Could not retrieve sync logs. ${err}` });
+      AppEnv.showErrorDialog({
+        title: localized('Error'),
+        message: localized('Could not retrieve sync logs. %@', `${err}`),
+      });
       return;
     }
     const { BrowserWindow } = require('@electron/remote');
     const win = new BrowserWindow({
       width: 800,
       height: 600,
-      title: `Account ${id} - Recent Logs`,
+      title: localized('Account %@ - Recent Logs', id),
       webPreferences: {
         javascript: false,
         nodeIntegration: false,

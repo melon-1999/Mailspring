@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageViewExtension, Actions } from 'mailspring-exports';
+import { MessageViewExtension, Actions, localized } from 'mailspring-exports';
 import LinkTrackingMessagePopover from './link-tracking-message-popover';
 import { PLUGIN_ID } from './link-tracking-constants';
 import { LinkTrackingMetadata } from './types';
@@ -62,7 +62,7 @@ export default class LinkTrackingMessageExtension extends MessageViewExtension {
           );
         };
       } else {
-        dotNode.title = `This link has not been clicked (${originalHref})`;
+        dotNode.title = localized('This link has not been clicked (%@)', originalHref);
         dotNode.src = 'mailspring://link-tracking/assets/ic-tracking-unvisited@2x.png';
       }
       node.href = originalHref;

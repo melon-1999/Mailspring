@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import ReactDOM from 'react-dom';
-import { Actions, FocusedPerspectiveStore, Thread } from 'mailspring-exports';
+import { Actions, FocusedPerspectiveStore, Thread, localized } from 'mailspring-exports';
 import { RetinaImg, BindGlobalCommands, RovingTabIndexToolbar } from 'mailspring-component-kit';
 import SnoozePopover from './snooze-popover';
 
@@ -45,7 +45,7 @@ class SnoozeButton extends Component<SnoozeButtonProps> {
   render() {
     return (
       <button
-        title="Snooze"
+        title={localized('Snooze')}
         tabIndex={-1}
         className={`snooze-button ${this.props.className}`}
         onClick={this.onClick}

@@ -3,7 +3,7 @@
  * DS207: Consider shorter variations of null checks
  * Full docs: https://github.com/decaffeinate/decaffeinate/blob/master/docs/suggestions.md
  */
-import { Actions, Account, MenuHelpers } from 'mailspring-exports';
+import { Actions, Account, MenuHelpers, localized } from 'mailspring-exports';
 
 let _commandsDisposable = null;
 
@@ -29,7 +29,8 @@ export function menuItem(
   { isSelected, clickHandlers }: { isSelected?: boolean; clickHandlers?: boolean } = {}
 ) {
   const item: IAccountMenuItem = {
-    label: !Array.isArray(account) && account.label != null ? account.label : 'All Accounts',
+    label:
+      !Array.isArray(account) && account.label != null ? account.label : localized('All Accounts'),
     command: `window:select-account-${idx}`,
     account: true,
   };
@@ -100,7 +101,8 @@ export function registerCommands(accounts: Account[]) {
 
 export function registerMenuItems(accounts: Account[], sidebarAccountIds: string[]) {
   const windowMenu = AppEnv.menu.template.find(
-    ({ label }) => MenuHelpers.normalizeLabel(label) === 'Window'
+    ({ label }) =>
+      MenuHelpers.normalizeLabel(label) === MenuHelpers.normalizeLabel(localized('Window'))
   );
   if (!windowMenu) {
     return;

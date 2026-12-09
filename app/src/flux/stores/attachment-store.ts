@@ -346,7 +346,7 @@ class AttachmentStore extends MailspringStore {
         name,
         errorString
       ),
-      buttons: ['OK'],
+      buttons: [localized('OK')],
     });
   }
 

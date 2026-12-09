@@ -126,7 +126,10 @@ export default class LabelPickerPopover extends Component<
 
       TaskQueue.waitForPerformRemote(syncbackTask).then((finishedTask) => {
         if (!finishedTask.created) {
-          AppEnv.showErrorDialog({ title: 'Error', message: `Could not create label.` });
+          AppEnv.showErrorDialog({
+            title: localized('Error'),
+            message: localized('Could not create label.'),
+          });
           return;
         }
         Actions.queueTask(

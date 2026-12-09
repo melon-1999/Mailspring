@@ -1,6 +1,6 @@
 import { execFile } from 'child_process';
 import path from 'path';
-import { File } from 'mailspring-exports';
+import { File, localized } from 'mailspring-exports';
 import { ipcRenderer } from 'electron';
 import { developerToolsAvailable } from '../developer-tools';
 
@@ -120,31 +120,31 @@ function strategyForPreviewing(ext: string) {
 
 const PreviewWindowMenuTemplate: Electron.MenuItemConstructorOptions[] = [
   {
-    label: 'File',
+    label: localized('File'),
     role: 'window',
     submenu: [
       {
-        label: 'Minimize Window',
+        label: localized('Minimize'),
         accelerator: 'CmdOrCtrl+M',
         role: 'minimize',
       },
       {
-        label: 'Close Window',
+        label: localized('Close Window'),
         accelerator: 'CmdOrCtrl+W',
         role: 'close',
       },
     ],
   },
   {
-    label: 'Edit',
+    label: localized('Edit'),
     submenu: [
       {
-        label: 'Undo',
+        label: localized('Undo'),
         accelerator: 'CmdOrCtrl+Z',
         role: 'undo',
       },
       {
-        label: 'Redo',
+        label: localized('Redo'),
         accelerator: 'Shift+CmdOrCtrl+Z',
         role: 'redo',
       },
@@ -152,39 +152,39 @@ const PreviewWindowMenuTemplate: Electron.MenuItemConstructorOptions[] = [
         type: 'separator',
       },
       {
-        label: 'Cut',
+        label: localized('Cut'),
         accelerator: 'CmdOrCtrl+X',
         role: 'cut',
       },
       {
-        label: 'Copy',
+        label: localized('Copy'),
         accelerator: 'CmdOrCtrl+C',
         role: 'copy',
       },
       {
-        label: 'Paste',
+        label: localized('Paste'),
         accelerator: 'CmdOrCtrl+V',
         role: 'paste',
       },
       {
-        label: 'Select All',
+        label: localized('Select All'),
         accelerator: 'CmdOrCtrl+A',
         role: 'selectAll',
       },
     ],
   },
   {
-    label: 'View',
+    label: localized('View'),
     submenu: [
       {
-        label: 'Reload',
+        label: localized('Reload'),
         accelerator: 'CmdOrCtrl+R',
         click: function (item, focusedWindow) {
           if (focusedWindow) (focusedWindow as Electron.BrowserWindow).reload();
         },
       },
       {
-        label: 'Toggle Full Screen',
+        label: localized('Enter Full Screen'),
         accelerator: (function () {
           if (process.platform === 'darwin') return 'Ctrl+Command+F';
           else return 'F11';
@@ -196,7 +196,7 @@ const PreviewWindowMenuTemplate: Electron.MenuItemConstructorOptions[] = [
       ...(developerToolsAvailable()
         ? [
             {
-              label: 'Toggle Developer Tools',
+              label: localized('Toggle Developer Tools'),
               accelerator: (function () {
                 if (process.platform === 'darwin') return 'Alt+Command+I';
                 else return 'Ctrl+Shift+I';

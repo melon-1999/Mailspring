@@ -2,6 +2,7 @@ import React from 'react';
 import { Contact } from '../flux/models/contact';
 import * as Utils from '../flux/models/utils';
 import { LoadingSpinner } from './loading-spinner';
+import { localized } from '../intl';
 import crypto from 'crypto';
 
 export class ContactProfilePhoto extends React.Component<{
@@ -39,7 +40,7 @@ export class ContactProfilePhoto extends React.Component<{
     }
 
     if (avatar) {
-      content = <img alt="Profile" src={avatar} />;
+      content = <img alt={localized('Profile photo')} src={avatar} />;
     }
 
     return (
