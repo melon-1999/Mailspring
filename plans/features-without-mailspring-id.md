@@ -14,9 +14,9 @@ app without a Mailspring ID on 2026-12-09; everything else is untested.
 A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it in four ways:
 
 1. **Plugin gate.** `PackageManager` skips every plugin whose `package.json` sets
-   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Eight
-   plugins set it: `thread-snooze`, `send-reminders`, `translation`, `open-tracking`,
-   `link-tracking`, `activity`, `thread-sharing`, `participant-profile`.
+   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Six
+   plugins set it: `translation`, `open-tracking`, `link-tracking`, `activity`,
+   `thread-sharing`, `participant-profile`.
 2. **Usage quota.** `FeatureUsageStore` (`app/src/flux/stores/feature-usage-store.tsx`) reads a
    per-feature quota from the identity and shows the upgrade dialog when it is used up. Without an
    identity it returns `EMPTY_FEATURE_USAGE` with `quota: 0`, and `isUsable()` treats a missing
@@ -41,8 +41,8 @@ A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it
 
 | Feature | Needs a server? | Way to make it work here |
 |---|---|---|
-| Snooze | No | Remove the plugin gate |
-| Reply reminders | No | Remove the plugin gate |
+| Snooze | No | Works as it is |
+| Reply reminders | No | Works as it is |
 | Send later | No | Works as it is |
 | Signature photo | Only for hosting the image | Enter an image URL |
 | Translation | A translation service | Own key, or the app's own AI service |
@@ -70,10 +70,10 @@ the time is reached; the Mailspring server only syncs the times to other compute
   `{ expiration: snoozeDate }` as metadata. When the sync engine emits `metadata-expiration` for
   a thread, the store moves it back to the inbox, marks it unread and clears the expiration.
   **(code)**
-- **Why it needs the ID.** Only the plugin gate, and the upload of the time.
-- **How to do it here.** Remove `isIdentityRequired` from
-  `app/internal_packages/thread-snooze/package.json`. Test with an already-read mail snoozed for
-  a few minutes.
+- **Why it needs the ID.** It does not: the plugin has no gate. Only the upload of the time to
+  other computers needs the ID.
+- **How to do it here.** Nothing to do. A read mail snoozed for two minutes left the inbox and
+  came back on time, unread and at the top. **(tested)**
 - **Limits.** The mail returns only while Mailspring runs, or at the next start. The time is
   known only to this computer. Gmail web shows the mail under the label `Mailspring/Snoozed`;
   Gmail's own snooze is not reachable over IMAP.
@@ -85,8 +85,10 @@ the time is reached; the Mailspring server only syncs the times to other compute
   `{ expiration, sentHeaderMessageId }` on the thread. `send-reminders-store.ts` clears the
   reminder when a reply arrives. On `metadata-expiration` with no reply it sets
   `shouldNotify: true`, which puts the thread back at the top with a reminder header. **(code)**
-- **Why it needs the ID.** Only the plugin gate, and the upload.
-- **How to do it here.** Same as snooze: remove `isIdentityRequired`, then test.
+- **Why it needs the ID.** It does not: the plugin has no gate. Only the upload needs the ID.
+- **How to do it here.** Nothing to do. A reminder set from the thread toolbar on a sent mail
+  expired after two minutes: the thread moved to the top of the inbox, unread, with the
+  reminder header. **(tested)** The composer button was not tested, since that sends a mail.
 - **Limits.** Same as snooze.
 
 ### Send later (`send-later`)
@@ -245,7 +247,5 @@ read the exact metadata protocol before building one.
 
 ## Suggested order
 
-1. Remove the gate from snooze and reply reminders, and test each. Send later shows that the
-   expiration worker runs without an identity.
-2. Grammar check against a local LanguageTool, and translation against the app's AI service.
-3. Decide whether tracking and sharing are worth an own server.
+1. Grammar check against a local LanguageTool, and translation against the app's AI service.
+2. Decide whether tracking and sharing are worth an own server.
