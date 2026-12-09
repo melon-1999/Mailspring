@@ -82,6 +82,16 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   hover Mark read/unread uses the 32px toolbar glyphs scaled up. In the Gmail themes, the file
   type icons on attachments and the illustrations in the snooze, send-later, reminder,
   translation and contact dialogs (`ic-*-modal`) are still Mailspring's.
+- **Icons that are still not Material Symbols in ui-gmail** (audit of 2026-12-09, Views left out):
+  - Contacts styles still set `stroke-width: 1.5` on `svg` (`contacts/styles/index.less`, three
+    rules). `SVGIcons` draws filled Material glyphs now, so the rules do nothing and can go.
+  - Images referenced from LESS, not `RetinaImg`: swipe actions (`swipe/icon-swipe-*`), the
+    notification chevron (`notifications/assets/minichevron`), the menu checkmark, the rich
+    text tooltip buttons (`composer/tooltip-*`).
+  - Plugins that need a Mailspring ID and so never load here: activity (`activity/*`),
+    send reminders (`ic-timestamp-reminder`).
+  - Kept on purpose: provider logos, the app icon, file type icons and illustrations
+    (`activity-list-empty`, `composer-drop-to-attach`, `pro-feature-*`).
 - **The popout composer has no in-window header.** Gmail's compose window has a tinted
   "New message" bar (`#f2f6fc`, 40px, title 14px/500) with minimize, full-screen and close
   buttons. Mailspring's popout composer uses the native title bar, so a theme cannot add one.

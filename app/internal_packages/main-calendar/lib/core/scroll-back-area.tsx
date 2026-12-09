@@ -171,7 +171,7 @@ export class ScrollBackArea extends React.Component<ScrollBackAreaProps, ScrollB
         title={localized('Scroll back to %@', title)}
         onClick={() => this.props.onReveal(event)}
       >
-        <Arrow size={14} strokeWidth={2} />
+        <Arrow size={14} />
         <span className="scroll-back-pill-title">{title}</span>
       </button>
     );

@@ -205,7 +205,7 @@ export class AgendaPanel extends React.Component<AgendaPanelProps, AgendaPanelSt
                 this.props.onNewEvent(e.currentTarget);
               }}
             >
-              <SVGIcons.CalendarPlus strokeWidth={1.5} />
+              <SVGIcons.CalendarPlus />
             </button>
           </div>
         )}

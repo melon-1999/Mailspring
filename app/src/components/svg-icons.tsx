@@ -1,555 +1,268 @@
 import React from 'react';
-import { Utils } from 'mailspring-exports';
 
-interface LineIconProps {
+/**
+ * The app's inline icons. Every shape is a Material Symbols Outlined glyph (weight 400, grade 0,
+ * 24px optical size) from https://github.com/google/material-design-icons, Apache License 2.0.
+ * The glyphs are filled outlines on a 960-unit grid and take the text color.
+ */
+const GRID = '0 -960 960 960';
+
+const D_ACCOUNT_CIRCLE =
+  'M234-276q51-39 114-61.5T480-360q69 0 132 22.5T726-276q35-41 54.5-93T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 59 19.5 111t54.5 93Zm246-164q-59 0-99.5-40.5T340-580q0-59 40.5-99.5T480-720q59 0 99.5 40.5T620-580q0 59-40.5 99.5T480-440Zm0 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q53 0 100-15.5t86-44.5q-39-29-86-44.5T480-280q-53 0-100 15.5T294-220q39 29 86 44.5T480-160Zm0-360q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm0-60Zm0 360Z';
+const D_ADD = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
+const D_ALT_ROUTE =
+  'M440-80v-200q0-56-17-83t-45-53l57-57q12 11 23 23.5t22 26.5q14-19 28.5-33.5T538-485q38-35 69-81t33-161l-63 63-57-56 160-160 160 160-56 56-64-63q-2 143-44 203.5T592-425q-32 29-52 56.5T520-280v200h-80ZM248-633q-4-20-5.5-44t-2.5-50l-64 63-56-56 160-160 160 160-57 56-63-62q0 21 2 39.5t4 34.5l-78 19Zm86 176q-20-21-38.5-49T263-575l77-19q10 27 23 46t28 34l-57 57Z';
+const D_ARROW_BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
+const D_ARROW_DOWNWARD = 'M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z';
+const D_ARROW_FORWARD = 'M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z';
+const D_ARROW_UPWARD = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
+const D_AUTO_AWESOME =
+  'm19 9-1.25-2.75L15 5l2.75-1.25L19 1l1.25 2.75L23 5l-2.75 1.25Zm0 14-1.25-2.75L15 19l2.75-1.25L19 15l1.25 2.75L23 19l-2.75 1.25ZM9 20l-2.5-5.5L1 12l5.5-2.5L9 4l2.5 5.5L17 12l-5.5 2.5Zm0-4.85L10 13l2.15-1L10 11 9 8.85 8 11l-2.15 1L8 13ZM9 12Z';
+const D_CAKE =
+  'M160-80q-17 0-28.5-11.5T120-120v-200q0-33 23.5-56.5T200-400v-160q0-33 23.5-56.5T280-640h160v-58q-18-12-29-29t-11-41q0-15 6-29.5t18-26.5l56-56 56 56q12 12 18 26.5t6 29.5q0 24-11 41t-29 29v58h160q33 0 56.5 23.5T760-560v160q33 0 56.5 23.5T840-320v200q0 17-11.5 28.5T800-80H160Zm120-320h400v-160H280v160Zm-80 240h560v-160H200v160Zm80-240h400-400Zm-80 240h560-560Zm560-240H200h560Z';
+const D_CALENDAR_ADD_ON =
+  'M680-80v-120H560v-80h120v-120h80v120h120v80H760v120h-80Zm-480-80q-33 0-56.5-23.5T120-240v-480q0-33 23.5-56.5T200-800h40v-80h80v80h240v-80h80v80h40q33 0 56.5 23.5T760-720v244q-20-3-40-3t-40 3v-84H200v320h280q0 20 3 40t11 40H200Zm0-480h480v-80H200v80Zm0 0v-80 80Z';
+const D_CALL =
+  'M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13 22.5l26 140q2 16-1 27t-11 19l-97 98q20 37 47.5 71.5T387-386q31 31 65 57.5t72 48.5l94-94q9-9 23.5-13.5T670-390l138 28q14 4 23 14.5t9 23.5v162q0 18-12 30t-30 12ZM241-600l66-66-17-94h-89q5 41 14 81t26 79Zm358 358q39 17 79.5 27t81.5 13v-88l-94-19-67 67ZM241-600Zm358 358Z';
+const D_CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
+const D_CHEVRON_LEFT = 'M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z';
+const D_CHEVRON_RIGHT = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+const D_CLOSE =
+  'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
+const D_CONTENT_COPY =
+  'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
+const D_DESCRIPTION =
+  'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z';
+const D_EDIT =
+  'M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z';
+const D_EDIT_SQUARE =
+  'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h357l-80 80H200v560h560v-278l80-80v358q0 33-23.5 56.5T760-120H200Zm280-360ZM360-360v-170l367-367q12-12 27-18t30-6q16 0 30.5 6t26.5 18l56 57q11 12 17 26.5t6 29.5q0 15-5.5 29.5T897-728L530-360H360Zm481-424-56-56 56 56ZM440-440h56l232-232-28-28-29-28-231 231v57Zm260-260-29-28 29 28 28 28-28-28Z';
+const D_GROUP =
+  'M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113ZM120-240h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0 320Zm0-400Z';
+const D_INFO =
+  'M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
+const D_KEEP =
+  'm640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Zm-286 80h252l-46-46v-314H400v314l-46 46Zm126 0Z';
+const D_KEEP_FILL1 =
+  'm640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Z';
+const D_KEYBOARD =
+  'M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h640q33 0 56.5 23.5T880-680v400q0 33-23.5 56.5T800-200H160Zm0-80h640v-400H160v400Zm160-40h320v-80H320v80ZM200-440h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM200-560h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM160-280v-400 400Z';
+const D_KEYBOARD_ARROW_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
+const D_KEYBOARD_ARROW_UP = 'M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z';
+const D_LANGUAGE =
+  'M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-155.5t86-127Q252-817 325-848.5T480-880q83 0 155.5 31.5t127 86q54.5 54.5 86 127T880-480q0 82-31.5 155t-86 127.5q-54.5 54.5-127 86T480-80Zm0-82q26-36 45-75t31-83H404q12 44 31 83t45 75Zm-104-16q-18-33-31.5-68.5T322-320H204q29 50 72.5 87t99.5 55Zm208 0q56-18 99.5-55t72.5-87H638q-9 38-22.5 73.5T584-178ZM170-400h136q-3-20-4.5-39.5T300-480q0-21 1.5-40.5T306-560H170q-5 20-7.5 39.5T160-480q0 21 2.5 40.5T170-400Zm216 0h188q3-20 4.5-39.5T580-480q0-21-1.5-40.5T574-560H386q-3 20-4.5 39.5T380-480q0 21 1.5 40.5T386-400Zm268 0h136q5-20 7.5-39.5T800-480q0-21-2.5-40.5T790-560H654q3 20 4.5 39.5T660-480q0 21-1.5 40.5T654-400Zm-16-240h118q-29-50-72.5-87T584-782q18 33 31.5 68.5T638-640Zm-234 0h152q-12-44-31-83t-45-75q-26 36-45 75t-31 83Zm-200 0h118q9-38 22.5-73.5T376-782q-56 18-99.5 55T204-640Z';
+const D_LINK =
+  'M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z';
+const D_LOCATION_ON =
+  'M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z';
+const D_MAIL =
+  'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z';
+const D_MORE_HORIZ =
+  'M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z';
+const D_NOTES = 'M120-240v-80h480v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z';
+const D_NOTIFICATIONS =
+  'M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z';
+const D_OPEN_IN_NEW =
+  'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z';
+const D_PALETTE =
+  'M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 32.5-156t88-127Q256-817 330-848.5T488-880q80 0 151 27.5t124.5 76q53.5 48.5 85 115T880-518q0 115-70 176.5T640-280h-74q-9 0-12.5 5t-3.5 11q0 12 15 34.5t15 51.5q0 50-27.5 74T480-80Zm0-400Zm-220 40q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120-160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm200 0q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120 160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17ZM480-160q9 0 14.5-5t5.5-13q0-14-15-33t-15-57q0-42 29-67t71-25h70q66 0 113-38.5T800-518q0-121-92.5-201.5T488-800q-136 0-232 93t-96 227q0 133 93.5 226.5T480-160Z';
+const D_PERSON =
+  'M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z';
+const D_PERSON_ADD =
+  'M720-400v-120H600v-80h120v-120h80v120h120v80H800v120h-80Zm-360-80q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm80-80h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0-80Zm0 400Z';
+const D_POWER =
+  'M460-200h40v-74l140-140v-186H320v186l140 140v74Zm-80 80v-120L240-380v-220q0-33 23.5-56.5T320-680h40l-40 40v-200h80v160h160v-160h80v200l-40-40h40q33 0 56.5 23.5T720-600v220L580-240v120H380Zm100-280Z';
+const D_QUESTION_MARK =
+  'M424-320q0-81 14.5-116.5T500-514q41-36 62.5-62.5T584-637q0-41-27.5-68T480-732q-51 0-77.5 31T365-638l-103-44q21-64 77-111t141-47q105 0 161.5 58.5T698-641q0 50-21.5 85.5T609-475q-49 47-59.5 71.5T539-320H424Zm56 240q-33 0-56.5-23.5T400-160q0-33 23.5-56.5T480-240q33 0 56.5 23.5T560-160q0 33-23.5 56.5T480-80Z';
+const D_REFRESH =
+  'M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z';
+const D_REMOVE = 'M200-440v-80h560v80H200Z';
+const D_REPEAT =
+  'M280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z';
+const D_SCHEDULE =
+  'm612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z';
+const D_SELL =
+  'M856-390 570-104q-12 12-27 18t-30 6q-15 0-30-6t-27-18L103-457q-11-11-17-25.5T80-513v-287q0-33 23.5-56.5T160-880h287q16 0 31 6.5t26 17.5l352 353q12 12 17.5 27t5.5 30q0 15-5.5 29.5T856-390ZM513-160l286-286-353-354H160v286l353 354ZM260-640q25 0 42.5-17.5T320-700q0-25-17.5-42.5T260-760q-25 0-42.5 17.5T200-700q0 25 17.5 42.5T260-640Zm220 160Z';
+const D_SETTINGS =
+  'm370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z';
+const D_SIGNATURE =
+  'M563-491q73-54 114-118.5T718-738q0-32-10.5-47T679-800q-47 0-83 79.5T560-541q0 14 .5 26.5T563-491ZM120-120v-80h80v80h-80Zm160 0v-80h80v80h-80Zm160 0v-80h80v80h-80Zm160 0v-80h80v80h-80Zm160 0v-80h80v80h-80ZM136-280l-56-56 64-64-64-64 56-56 64 64 64-64 56 56-64 64 64 64-56 56-64-64-64 64Zm482-40q-30 0-55-11.5T520-369q-25 14-51.5 25T414-322l-28-75q28-10 53.5-21.5T489-443q-5-22-7.5-48t-2.5-56q0-144 57-238.5T679-880q52 0 85 38.5T797-734q0 86-54.5 170T591-413q7 7 14.5 10.5T621-399q26 0 60.5-33t62.5-87l73 34q-7 17-11 41t1 42q10-5 23.5-17t27.5-30l63 49q-26 36-60 58t-63 22q-21 0-37.5-12.5T733-371q-28 25-57 38t-58 13Z';
+const D_STICKY_NOTE_2 =
+  'M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z';
+const D_TITLE = 'M420-160v-520H200v-120h560v120H540v520H420Z';
+const D_VIDEOCAM =
+  'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h480q33 0 56.5 23.5T720-720v180l160-160v440L720-420v180q0 33-23.5 56.5T640-160H160Zm0-80h480v-480H160v480Zm0 0v-480 480Z';
+const D_WARNING =
+  'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm-40-120h80v-200h-80v200Zm40-100Z';
+const D_WORK =
+  'M160-120q-33 0-56.5-23.5T80-200v-440q0-33 23.5-56.5T160-720h160v-80q0-33 23.5-56.5T400-880h160q33 0 56.5 23.5T640-800v80h160q33 0 56.5 23.5T880-640v440q0 33-23.5 56.5T800-120H160Zm0-80h640v-440H160v440Zm240-520h160v-80H400v80ZM160-200v-440 440Z';
+
+interface SymbolIconProps {
   className?: string;
   size?: number;
-  /** In the 24-unit grid the icon is drawn on, so a small icon needs a larger one. */
-  strokeWidth?: number;
 }
 
-function lineIcon(displayName: string, paths: React.ReactNode) {
-  const Icon = ({ className, size = 16, strokeWidth = 1.7 }: LineIconProps) => (
+function symbolIcon(displayName: string, d: string, viewBox = GRID) {
+  const Icon = ({ className, size = 16 }: SymbolIconProps) => (
     <svg
       className={className}
-      viewBox="0 0 24 24"
+      viewBox={viewBox}
       width={size}
       height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
       aria-hidden="true"
     >
-      {paths}
+      <path d={d} />
     </svg>
   );
   Icon.displayName = displayName;
   return Icon;
 }
 
-export const Clock = lineIcon(
-  'Clock',
-  <>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M12 7.5V12l3 2" />
-  </>
-);
-
-export const Globe = lineIcon(
-  'Globe',
-  <>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M3.5 12h17M12 3.5c2.5 2.3 3.5 5.2 3.5 8.5s-1 6.2-3.5 8.5c-2.5-2.3-3.5-5.2-3.5-8.5s1-6.2 3.5-8.5z" />
-  </>
-);
-
-export const Repeat = lineIcon(
-  'Repeat',
-  <>
-    <path d="M4 11a7 7 0 0 1 12.5-4.3L19 9M20 13a7 7 0 0 1-12.5 4.3L5 15" />
-    <path d="M19 4.5V9h-4.5M5 19.5V15h4.5" />
-  </>
-);
-
-export const Person = lineIcon(
-  'Person',
-  <>
-    <circle cx="12" cy="8" r="3.5" />
-    <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
-  </>
-);
-
-export const Video = lineIcon(
-  'Video',
-  <>
-    <rect x="3" y="6.5" width="12" height="11" rx="2" />
-    <path d="M15 10.5l6-3.5v10l-6-3.5" />
-  </>
-);
-
-export const Location = lineIcon(
-  'Location',
-  <>
-    <path d="M12 22s-7-8-7-12a7 7 0 1 1 14 0c0 4-7 12-7 12z" />
-    <circle cx="12" cy="10" r="2.6" fill="currentColor" stroke="none" />
-  </>
-);
-
-export const More = lineIcon(
-  'More',
-  <>
-    <circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none" />
-    <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-    <circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none" />
-  </>
-);
-
-export const AlertTriangle = lineIcon(
-  'AlertTriangle',
-  <>
-    <path d="M12 9v4" />
-    <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" />
-    <path d="M12 16h.01" />
-  </>
-);
-export const InfoCircle = lineIcon(
-  'InfoCircle',
-  <>
-    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-    <path d="M12 9h.01" />
-    <path d="M11 12h1v4h1" />
-  </>
-);
-export const ArrowUp = lineIcon('ArrowUp', <path d="M12 19V5M6 11l6-6 6 6" />);
-export const ArrowDown = lineIcon('ArrowDown', <path d="M12 5v14M6 13l6 6 6-6" />);
-export const ArrowLeft = lineIcon('ArrowLeft', <path d="M19 12H5M11 6l-6 6 6 6" />);
-export const ArrowRight = lineIcon('ArrowRight', <path d="M5 12h14M13 6l6 6-6 6" />);
-
-// Lucide's text-cursor, align-left and briefcase.
-export const TextCursor = lineIcon(
-  'TextCursor',
-  <path d="M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1M7 22h1a4 4 0 0 0 4-4v-1M7 2h1a4 4 0 0 1 4 4v1" />
-);
-
-export const AlignLeft = lineIcon('AlignLeft', <path d="M21 6H3M15 12H3M17 18H3" />);
-
-export const Gear = lineIcon(
-  'Gear',
-  <>
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-  </>
-);
-
-export const BriefcaseOutline = lineIcon(
-  'BriefcaseOutline',
-  <>
-    <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-    <rect width="20" height="14" x="2" y="6" rx="2" />
-  </>
-);
-
-// Lucide's, for the new-item buttons; PersonPlus is its user-round-plus.
-export const SquarePen = lineIcon(
-  'SquarePen',
-  <>
-    <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-    <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
-  </>
-);
-export const CalendarPlus = lineIcon(
-  'CalendarPlus',
-  <>
-    <path d="M8 2v4" />
-    <path d="M16 2v4" />
-    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
-    <path d="M3 10h18" />
-    <path d="M16 19h6" />
-    <path d="M19 16v6" />
-  </>
-);
-export const PersonPlus = lineIcon(
-  'PersonPlus',
-  <>
-    <path d="M2 21a8 8 0 0 1 13.292-6" />
-    <circle cx="10" cy="8" r="5" />
-    <path d="M19 16v6" />
-    <path d="M22 19h-6" />
-  </>
-);
-
-// Lucide's, for contact details; PersonRound, People and Note are its user-round, users-round and
-// sticky-note.
-export const PersonRound = lineIcon(
-  'PersonRound',
-  <>
-    <circle cx="12" cy="8" r="5" />
-    <path d="M20 21a8 8 0 0 0-16 0" />
-  </>
-);
-
-export const People = lineIcon(
-  'People',
-  <>
-    <path d="M18 21a8 8 0 0 0-16 0" />
-    <circle cx="10" cy="8" r="5" />
-    <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
-  </>
-);
-
-export const Phone = lineIcon(
-  'Phone',
-  <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
-);
-
-export const MapPin = lineIcon(
-  'MapPin',
-  <>
-    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
-    <circle cx="12" cy="10" r="3" />
-  </>
-);
-
-export const Cake = lineIcon(
-  'Cake',
-  <>
-    <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
-    <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
-    <path d="M2 21h20" />
-    <path d="M7 8v3" />
-    <path d="M12 8v3" />
-    <path d="M17 8v3" />
-    <path d="M7 4h.01" />
-    <path d="M12 4h.01" />
-    <path d="M17 4h.01" />
-  </>
-);
-
-export const Link = lineIcon(
-  'Link',
-  <>
-    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-  </>
-);
-
-export const Note = lineIcon(
-  'Note',
-  <>
-    <path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" />
-    <path d="M15 3v5a1 1 0 0 0 1 1h5" />
-  </>
-);
-
-// Lucide's copy and refresh-cw, for CopyButton and buttons that make something anew.
-export const Copy = lineIcon(
-  'Copy',
-  <>
-    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-  </>
-);
-
-export const Refresh = lineIcon(
-  'Refresh',
-  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5" />
-);
-
-// Lucide's, for the Preferences sections; PersonCircle is its circle-user and Template its
-// notepad-text, named for the feature so nothing else takes it.
-export const Settings = lineIcon(
-  'Settings',
-  <>
-    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
-    <circle cx="12" cy="12" r="3" />
-  </>
-);
-
-export const PersonCircle = lineIcon(
-  'PersonCircle',
-  <>
-    <circle cx="12" cy="12" r="10" />
-    <circle cx="12" cy="10" r="3" />
-    <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
-  </>
-);
-
-export const PlusOutline = lineIcon('PlusOutline', <path d="M5 12h14M12 5v14" />);
-
-export const Palette = lineIcon(
-  'Palette',
-  <>
-    <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
-    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-  </>
-);
-
-export const Keyboard = lineIcon(
-  'Keyboard',
-  <>
-    <path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01" />
-    <rect width="20" height="16" x="2" y="4" rx="2" />
-  </>
-);
-
-export const Split = lineIcon(
-  'Split',
-  <path d="M16 3h5v5M8 3H3v5M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3M15 9l6-6" />
-);
-
-export const Plug = lineIcon(
-  'Plug',
-  <path d="M12 22v-5M15 8V2M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2" />
-);
-
-export const Sparkle = lineIcon(
-  'Sparkle',
-  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
-);
-
-export const Signature = lineIcon(
-  'Signature',
-  <path d="M21 17l-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284M3 21h18" />
-);
-
-export const Template = lineIcon(
-  'Template',
-  <path d="M8 2v4M12 2v4M16 2v4M6 4h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10h6M8 14h8M8 18h5" />
-);
-
-export const EnvelopeOutline = lineIcon(
-  'EnvelopeOutline',
-  <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
-);
-
-export const BellOutline = lineIcon(
-  'BellOutline',
-  <path d="M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
-);
+export const Clock = symbolIcon('Clock', D_SCHEDULE);
+export const Globe = symbolIcon('Globe', D_LANGUAGE);
+export const Repeat = symbolIcon('Repeat', D_REPEAT);
+export const Person = symbolIcon('Person', D_PERSON);
+export const Video = symbolIcon('Video', D_VIDEOCAM);
+export const Location = symbolIcon('Location', D_LOCATION_ON);
+export const More = symbolIcon('More', D_MORE_HORIZ);
+export const AlertTriangle = symbolIcon('AlertTriangle', D_WARNING);
+export const InfoCircle = symbolIcon('InfoCircle', D_INFO);
+export const ArrowUp = symbolIcon('ArrowUp', D_ARROW_UPWARD);
+export const ArrowDown = symbolIcon('ArrowDown', D_ARROW_DOWNWARD);
+export const ArrowLeft = symbolIcon('ArrowLeft', D_ARROW_BACK);
+export const ArrowRight = symbolIcon('ArrowRight', D_ARROW_FORWARD);
+export const TextCursor = symbolIcon('TextCursor', D_TITLE);
+export const AlignLeft = symbolIcon('AlignLeft', D_NOTES);
+export const Gear = symbolIcon('Gear', D_SETTINGS);
+export const BriefcaseOutline = symbolIcon('BriefcaseOutline', D_WORK);
+export const SquarePen = symbolIcon('SquarePen', D_EDIT_SQUARE);
+export const CalendarPlus = symbolIcon('CalendarPlus', D_CALENDAR_ADD_ON);
+export const PersonPlus = symbolIcon('PersonPlus', D_PERSON_ADD);
+export const PersonRound = symbolIcon('PersonRound', D_PERSON);
+export const People = symbolIcon('People', D_GROUP);
+export const Phone = symbolIcon('Phone', D_CALL);
+export const MapPin = symbolIcon('MapPin', D_LOCATION_ON);
+export const Cake = symbolIcon('Cake', D_CAKE);
+export const Link = symbolIcon('Link', D_LINK);
+export const Note = symbolIcon('Note', D_STICKY_NOTE_2);
+export const Copy = symbolIcon('Copy', D_CONTENT_COPY);
+export const Refresh = symbolIcon('Refresh', D_REFRESH);
+export const Settings = symbolIcon('Settings', D_SETTINGS);
+export const PersonCircle = symbolIcon('PersonCircle', D_ACCOUNT_CIRCLE);
+export const PlusOutline = symbolIcon('PlusOutline', D_ADD);
+export const Palette = symbolIcon('Palette', D_PALETTE);
+export const Keyboard = symbolIcon('Keyboard', D_KEYBOARD);
+export const Split = symbolIcon('Split', D_ALT_ROUTE);
+export const Plug = symbolIcon('Plug', D_POWER);
+export const Sparkle = symbolIcon('Sparkle', D_AUTO_AWESOME, '0 0 24 24');
+export const Signature = symbolIcon('Signature', D_SIGNATURE);
+export const Template = symbolIcon('Template', D_DESCRIPTION);
+export const EnvelopeOutline = symbolIcon('EnvelopeOutline', D_MAIL);
+export const BellOutline = symbolIcon('BellOutline', D_NOTIFICATIONS);
+export const Bell = symbolIcon('Bell', D_NOTIFICATIONS);
 
 /**
- * The knob is part of the outline, and the rim is notched where the clapper hangs. Its fill is
- * the sidebar icons' faint gradient, so each instance needs its own gradient and mask ids. The
- * 1.5 stroke draws 1px at 16px, like the toolbar's other icons.
+ * Icons with a set box. A cropped viewBox leaves out the glyph's margin, so a 10px mark is drawn
+ * as large as its box and its lines stay about 1.2px wide.
  */
-export const Bell = ({ className, size = 16, strokeWidth = 1.5 }: LineIconProps) => {
-  const [id] = React.useState(() => `bell-${Utils.generateTempId()}`);
-  return (
+function fixedIcon(
+  displayName: string,
+  d: string,
+  box: { width?: number | string; height?: number | string; viewBox?: string }
+) {
+  const Icon = () => (
     <svg
-      className={className}
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox={box.viewBox || GRID}
+      width={box.width}
+      height={box.height}
+      fill="currentColor"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient
-          id={`${id}-fill`}
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          y1="1.5"
-          x2="0"
-          y2="22.5"
-        >
-          <stop offset="0" stopColor="currentColor" stopOpacity="0.02" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0.14" />
-        </linearGradient>
-        <mask id={`${id}-notch`}>
-          <rect width="24" height="24" fill="#fff" />
-          <rect x="10.125" y="18.75" width="3.75" height="0.75" fill="#000" />
-        </mask>
-      </defs>
-      <path d="M9 18.75A3 3.375 0 0 0 15 18.75" />
-      <path
-        d="M5.625 14.625V9.75A6.375 6.375 0 0 1 10.125 3.66A1.875 1.875 0 0 1 13.875 3.66A6.375 6.375 0 0 1 18.375 9.75V14.625L20.625 16.875V18.75H3.375V16.875Z"
-        fill={`url(#${id}-fill)`}
-        mask={`url(#${id}-notch)`}
-      />
+      <path d={d} />
     </svg>
   );
-};
+  Icon.displayName = displayName;
+  return Icon;
+}
 
-export const Check = () => (
-  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-    <path
-      d="M1.5 5.5L4 8l4.5-6"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+export const Check = fixedIcon('Check', D_CHECK, {
+  width: 10,
+  height: 10,
+  viewBox: '140 -820 680 680',
+});
+export const Cross = fixedIcon('Cross', D_CLOSE, {
+  width: 10,
+  height: 10,
+  viewBox: '140 -820 680 680',
+});
+export const QuestionMark = fixedIcon('QuestionMark', D_QUESTION_MARK, {
+  width: 10,
+  height: 10,
+  viewBox: '100 -840 760 760',
+});
+export const Tag = fixedIcon('Tag', D_SELL, { width: 14, height: 14 });
+export const Remove = fixedIcon('Remove', D_CLOSE, {
+  width: 10,
+  height: 10,
+  viewBox: '140 -820 680 680',
+});
+export const ChevronLeft = fixedIcon('ChevronLeft', D_CHEVRON_LEFT, {
+  width: 6,
+  height: 10,
+  viewBox: '320 -720 296 480',
+});
+export const ChevronRight = fixedIcon('ChevronRight', D_CHEVRON_RIGHT, {
+  width: 6,
+  height: 10,
+  viewBox: '320 -720 296 480',
+});
+export const ChevronUp = fixedIcon('ChevronUp', D_KEYBOARD_ARROW_UP, {
+  width: 10,
+  height: 6,
+  viewBox: '240 -640 480 296',
+});
+export const ChevronDown = fixedIcon('ChevronDown', D_KEYBOARD_ARROW_DOWN, {
+  width: 10,
+  height: 6,
+  viewBox: '240 -640 480 296',
+});
+export const Expand = fixedIcon('Expand', D_KEYBOARD_ARROW_UP, {
+  width: 12,
+  height: 12,
+  viewBox: '144 -828 672 672',
+});
+export const Minimize = fixedIcon('Minimize', D_KEYBOARD_ARROW_DOWN, {
+  width: 12,
+  height: 12,
+  viewBox: '144 -828 672 672',
+});
+export const Close = fixedIcon('Close', D_CLOSE, {
+  width: 12,
+  height: 12,
+  viewBox: '100 -860 760 760',
+});
+export const OpenPage = fixedIcon('OpenPage', D_OPEN_IN_NEW, {});
+export const Pencil = fixedIcon('Pencil', D_EDIT, { width: '100%', height: '100%' });
 
-export const Cross = () => (
-  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-    <path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
+// The crop leaves a one-pixel margin at the 12px these are drawn at.
+const SIGN_BOX = '140 -820 680 680';
 
-export const QuestionMark = () => (
-  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-    <path
-      d="M3.1 3.7a1.9 1.9 0 1 1 2.9 1.6c-.6.4-1 .8-1 1.5"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    <circle cx="5" cy="8.7" r="0.85" fill="currentColor" />
-  </svg>
-);
-
-export const Tag = () => (
-  <svg width="14px" height="14px" viewBox="0 0 16 16" aria-hidden="true">
-    <path
-      d="M2 2.75C2 2.34 2.34 2 2.75 2h5.07c.2 0 .39.08.53.22l5.5 5.5c.29.29.29.77 0 1.06l-5.07 5.07a.75.75 0 0 1-1.06 0l-5.5-5.5A.75.75 0 0 1 2 7.82V2.75Z"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.3"
-      strokeLinejoin="round"
-    />
-    <circle cx="5.25" cy="5.25" r="1.1" fill="currentColor" />
-  </svg>
-);
-
-export const Remove = () => (
-  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-    <path d="M1 1 L9 9 M9 1 L1 9" stroke="currentColor" strokeWidth="1.5" />
-  </svg>
-);
-
-// Drawn in pixels, so the 1px margin and 1.5px stroke stay the same at every size.
 export const Plus = ({ size }: { size: number }) => (
-  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
-    <path
-      d={`M${size / 2} 1v${size - 2}M1 ${size / 2}h${size - 2}`}
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
+  <svg width={size} height={size} viewBox={SIGN_BOX} fill="currentColor">
+    <path d={D_ADD} />
   </svg>
 );
 
 export const Minus = ({ size }: { size: number }) => (
-  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
-    <path
-      d={`M1 ${size / 2}h${size - 2}`}
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
+  <svg width={size} height={size} viewBox={SIGN_BOX} fill="currentColor">
+    <path d={D_REMOVE} />
   </svg>
 );
 
-function chevron(displayName: string, width: number, height: number, d: string) {
-  const Icon = () => (
-    <svg
-      aria-hidden="true"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      fill="none"
-    >
-      <path
-        d={d}
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-  Icon.displayName = displayName;
-  return Icon;
-}
-
-export const ChevronLeft = chevron('ChevronLeft', 6, 10, 'M5 1L1 5l4 4');
-export const ChevronRight = chevron('ChevronRight', 6, 10, 'M1 1l4 4-4 4');
-export const ChevronUp = chevron('ChevronUp', 10, 6, 'M1 5l4-4 4 4');
-export const ChevronDown = chevron('ChevronDown', 10, 6, 'M1 1l4 4 4-4');
-
-function panelControl(displayName: string, path: React.ReactNode) {
-  const Icon = () => (
-    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-      {path}
-    </svg>
-  );
-  Icon.displayName = displayName;
-  return Icon;
-}
-
-export const Expand = panelControl(
-  'Expand',
-  <path
-    d="M2.5 7.5 6 4l3.5 3.5"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  />
-);
-
-export const Minimize = panelControl(
-  'Minimize',
-  <path
-    d="M2.5 4.5 6 8l3.5-3.5"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  />
-);
-
-export const Close = panelControl(
-  'Close',
-  <path
-    d="M3 3l6 6M9 3l-6 6"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-  />
-);
-
-export const OpenPage = () => (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path
-      d="M11 4h5v5M16 4l-7 7M14 12v3.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 3 15.5v-8A1.5 1.5 0 0 1 4.5 6H8"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-/**
- * Lucide's pin, outlined or filled. The viewBox is cropped so at 16px the drawing fills the box
- * like the toolbar's 16px PNG icons (about 11px wide, 15.5px tall), and the 1.6 stroke draws about
- * 1.15px, which matches their 1px lines once the curves are antialiased.
- */
+// The viewBox is cropped so at 16px the pin is 15.5px tall, like the toolbar's 16px icons.
 export const Pin = ({ filled }: { filled: boolean }) => (
-  <svg
-    viewBox="1 1 22 22"
-    width="16"
-    height="16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path
-      d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
-      fill={filled ? 'currentColor' : 'none'}
-    />
-    <path d="M12 17v5" />
-  </svg>
-);
-
-export const Pencil = () => (
-  <svg viewBox="0 0 20 20" width="100%" height="100%" aria-hidden="true">
-    <path
-      d="M13.6 3.2a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L7.6 15.6 3.8 16.6l1-3.8z"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinejoin="round"
-    />
-    <path d="M12.2 4.6l3.2 3.2" stroke="currentColor" strokeWidth="1.6" />
+  <svg viewBox="67 -853 826 826" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d={filled ? D_KEEP_FILL1 : D_KEEP} />
   </svg>
 );

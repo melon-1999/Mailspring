@@ -59,7 +59,7 @@ export class QuickEventButton extends React.Component<Record<string, unknown>> {
           tabIndex={-1}
           label={localized('New Event')}
           matchWidthOf={[localized('Compose'), localized('New Contact')]}
-          icon={<SVGIcons.CalendarPlus strokeWidth={1.5} />}
+          icon={<SVGIcons.CalendarPlus />}
           onClick={this.onClick}
         />
       </BindGlobalCommands>

@@ -77,7 +77,7 @@ export default class NewItemButton extends React.Component<NewItemButtonProps, N
         aria-label={title}
         onClick={onClick}
       >
-        {icon || <SVGIcons.SquarePen strokeWidth={1.5} />}
+        {icon || <SVGIcons.SquarePen />}
         {!compact && (
           // Every label shares one grid cell, so the widest sets the width in any language.
           <span className="text" style={{ display: 'inline-grid', justifyItems: 'center' }}>
