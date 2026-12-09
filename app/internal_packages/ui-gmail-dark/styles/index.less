@@ -20,13 +20,29 @@
   }
 }
 
-// Bitmap icons drawn black for light themes. The outlined star is a mask in @gm-icon
-// (gmail-threadlist.less) and needs no inverting.
-.thread-icon:not(.thread-icon-unread):not(.thread-icon-star):not(.thread-icon-none),
+// Bitmap icons drawn black for light themes. Row icons are masks in @gm-icon (gmail-icons.less,
+// gmail-threadlist.less) and must not be inverted.
 img.content-dark,
-img.content-light,
-.thread-list
-  .unread:not(.focused)
-  .thread-icon:not(.thread-icon-star):not(.thread-icon-unread):not(.thread-icon-none) {
+img.content-light {
   filter: invert(100%);
+}
+
+// The base styles color these with @accent-primary, which is the system accent when macOS sets
+// one: a mid blue that is hard to read on the dark surfaces. Gmail's dark link blue is used.
+.thread-search-bar {
+  .suggestions .suggestion:not(.selected) .suggestion-token,
+  .layer-tokens .layer-token {
+    color: @gm-blue;
+  }
+}
+:where(.calendar-source-list) .mini-month-view {
+  .legend .weekday {
+    opacity: 0.7;
+  }
+  .day-grid .day:not(.cur-month) {
+    opacity: 0.45;
+  }
+  .day-grid .day.today {
+    color: @gm-blue;
+  }
 }
