@@ -537,6 +537,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "சிறந்த நேரத்தில் அனுப்ப இந்தச் செய்தியை திட்டமிடுங்கள். ஸ்பேஸிடைம் துணி கட்டுப்படுத்த எளிதானது!",
   "Scheduled for %@": "%@",
   "Search": "தேடுக",
+  "Search %@": "தேடுக %@",
   "Search Google for '%@'": "Google க்கான தேடல் ['❌]'",
   "Search Results": "தேடல் முடிவுகள்",
   "Search all mailboxes": "எல்லா அஞ்சல் பெட்டிகளையும் தேடு",

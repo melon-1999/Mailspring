@@ -542,6 +542,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Планирайте това съобщение, за да го изпратите в идеалния момент. Mailspring улеснява контрола на тъканта на пространствено време!",
   "Scheduled for %@": "Планирано за %@",
   "Search": "Търсене",
+  "Search %@": "Търсене %@",
   "Search Google for '%@'": "Търсене в Google за \"%@\"",
   "Search Results": "Резултати от търсенето",
   "Search all mailboxes": "Търсете всички пощенски кутии",

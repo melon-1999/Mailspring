@@ -542,6 +542,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Programatu mezu hau garai egokian bidaltzeko. Mailspring-ek espazio-denboraren ehunaren kontrola errazten du!",
   "Scheduled for %@": "Programatutako %@",
   "Search": "Bilatu",
+  "Search %@": "Bilatu %@",
   "Search Google for '%@'": "Google Bilaketa '%@'",
   "Search Results": "Bilaketaren emaitzak",
   "Search all mailboxes": "Bilatu postontzi guztiak",

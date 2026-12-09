@@ -537,6 +537,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Ushbu xabarni ideal vaqtda yuborishni rejalashtirish. Mailspring vaqtni uzatish matosini nazorat qilishni osonlashtiradi!",
   "Scheduled for %@": "%@ uchun rejalashtirilgan",
   "Search": "Izlash",
+  "Search %@": "Izlash %@",
   "Search Google for '%@'": "\"%@\" bo'yicha qidiruv",
   "Search Results": "Qidiruv natijalari",
   "Search all mailboxes": "Barcha pochta qutilarini qidirish",

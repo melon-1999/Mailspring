@@ -542,6 +542,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "আদর্শ সময় পাঠাতে এই বার্তা নির্ধারণ করুন। Mailspring স্পেসটাইম ফ্যাব্রিক নিয়ন্ত্রণ করা সহজ করে তোলে!",
   "Scheduled for %@": "%@ জন্য নির্ধারিত",
   "Search": "অনুসন্ধান",
+  "Search %@": "অনুসন্ধান %@",
   "Search Google for '%@'": "খোঁজো গুগল জন্য '%@'",
   "Search Results": "অনুসন্ধান ফলাফল",
   "Search all mailboxes": "সব মেইলবক্স অনুসন্ধান করুন",

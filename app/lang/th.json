@@ -542,6 +542,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "กำหนดเวลาส่งข้อความนี้ให้เหมาะที่สุด Mailspring ทำให้ง่ายต่อการควบคุมผ้าของกาลอวกาศ!",
   "Scheduled for %@": "กำหนดเวลาไว้สำหรับ %@",
   "Search": "ค้นหา",
+  "Search %@": "ค้นหา %@",
   "Search Google for '%@'": "ค้นหา Google สำหรับ '%@'",
   "Search Results": "ผลการค้นหา",
   "Search all mailboxes": "ค้นหากล่องเมลทั้งหมด",

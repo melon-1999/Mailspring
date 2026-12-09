@@ -319,12 +319,12 @@ class ThreadSearchBar extends Component<ThreadSearchBarProps, ThreadSearchBarSta
       const countMailboxes = FocusedPerspectiveStore.current()?.accountIds?.length || 0;
       if (countMailboxes == 1) {
         const account = AccountStore.accountForId(FocusedPerspectiveStore.current().accountIds[0]);
-        return localized('Search') + ' ' + account.label;
+        return localized('Search %@', account.label);
       } else {
         return localized('Search all mailboxes');
       }
     }
-    return localized(`Search`) + ' ' + this.props.perspective.name || '';
+    return localized('Search %@', this.props.perspective.name || '');
   };
 
   render() {

@@ -541,6 +541,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "برنامه این پیام را در زمان ایده آل ارسال کنید. Mailspring کنترل فضای زمان را آسان می کند!",
   "Scheduled for %@": "برنامه ریزی شده برای %@",
   "Search": "جست‌وجو",
+  "Search %@": "جست‌وجو %@",
   "Search Google for '%@'": "جستجو Google برای '%@'",
   "Search Results": "نتایج جستجو",
   "Search all mailboxes": "جستجو در تمام صندوق های پستی",

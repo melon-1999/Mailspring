@@ -538,6 +538,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "આ સંદેશને આદર્શ સમય પર મોકલવા માટે સુનિશ્ચિત કરો. મેલસ્પ્રિંગ એ સ્પેસટાઇમના ફેબ્રિકને નિયંત્રિત કરવાનું સરળ બનાવે છે!",
   "Scheduled for %@": "%@ માટે અનુસૂચિત",
   "Search": "શોધો",
+  "Search %@": "શોધો %@",
   "Search Google for '%@'": "Google પર '%@' શોધો",
   "Search Results": "શોધ પરિણામો",
   "Search all mailboxes": "બધા મેઇલબોક્સ શોધો",

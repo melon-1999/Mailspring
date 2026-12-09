@@ -140,8 +140,10 @@ class ThreadList extends React.Component<
   }
 
   _threadPropsProvider(item: Thread) {
+    // Gmail never shows a draft as unread.
+    const inDrafts = (FocusedPerspectiveStore.current() as { drafts?: boolean }).drafts;
     let classes = classnames({
-      unread: item.unread,
+      unread: item.unread && !inDrafts,
     });
     classes += ExtensionRegistry.ThreadList.extensions()
       .filter((ext) => ext.cssClassNamesForThreadListItem != null)

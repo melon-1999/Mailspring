@@ -173,6 +173,90 @@ Ordered by how much each difference stands out.
     translated).
 17. *Done:* **Compose** is 56px high, as Gmail's (it was 48px).
 
+## 5. Third comparison (light, all main views)
+
+Gmail web and the dev app on 2026-12-09, light theme, 1440px wide: inbox, Drafts, Sent, Spam,
+an open conversation (Cloudflare, already read) and an empty compose window. The app runs two
+Gmail accounts in the unified view, Gmail shows one, so counts differ.
+
+Each point carries a verdict: **change** (small and visible), **optional** (larger, only if the
+Gmail feel matters there) or **keep** (different on purpose or good as it is).
+
+### Change
+
+*Done: 1 to 7. Own address shows as "Sie", the app's word for the user ("An: Sie"), not
+"Ich". 8 is a sync engine limit, see `plans/backlog.md`.*
+
+1. **Default signature advertises upstream.** A new mail starts with "Gesendet von Mailspring,
+   der besten kostenlosen E-Mail-App für die Arbeit". Gmail starts empty. The fork should ship
+   no default signature.
+2. **Drafts without a recipient show "Sie, Entwurf".** Gmail shows only "Entwurf" in red, and
+   "Name, Entwurf" when there is a recipient. Participants column in
+   `thread-list/lib/thread-list-columns.tsx`.
+3. **A draft row can be bold.** One draft thread is unread and renders bold. Gmail never bolds
+   drafts. The drafts perspective should render every row as read.
+4. **Sidebar order.** Gmail: Posteingang, Markiert, Zurückgestellt, Wichtig, Gesendet,
+   Entwürfe, then "Mehr" with Alle E-Mails, Spam, Papierkorb. The app puts Entwürfe last, after
+   Papierkorb, and adds "Ungelesen" second. Moving Entwürfe after Gesendet is the visible part.
+5. **"Inbox" is English** in the sidebar, the label chip and the back button of a conversation
+   ("‹ Inbox"). Already in `plans/backlog.md`; Gmail says "Posteingang".
+6. **Search placeholder reads "Suchen Entwürfe", "Suchen Gesendet", "Suchen Spam".** German
+   word order is wrong. Gmail says "In E-Mails suchen"; "In Entwürfe suchen" would fit the
+   per-folder text.
+7. **Own address as sender.** A mail from the own account shows "albertfloh1999@gmail.com" in
+   the list; Gmail shows "Ich". In Sent, Gmail shows "An: Lilian" and "An: mich"; the app shows
+   the recipient's name or bare address (second comparison, point 12).
+8. **Unread spam rows have no snippet.** Read spam rows show "subject - snippet"; unread ones
+   show the subject only. Gmail shows a snippet on every row. Probably the body is not fetched
+   yet for spam; needs a look at where the snippet comes from.
+
+### Optional
+
+9. **Conversation replaces the whole window** (second comparison, point 1). Still the largest
+   difference: Gmail keeps the sidebar, Compose and search, and shows the toolbar left-aligned
+   at the top of the card with "6 von 4.238". The app moves everything into the title bar,
+   right-aligned, with no counter.
+10. **Compose is a separate 800×600 window** titled "Neue E-Mail". Gmail docks a 580px panel
+    at the bottom right of the main window with a tinted "Neue Nachricht" header (backlog:
+    the popout composer has no in-window header).
+11. **Compose fields.** Gmail: "An" with "Cc Bcc", then "Betreff"; formatting sits behind an
+    "Aa" button in the footer. The app adds a "Von:" row, "Antwort an", writes
+    "Blindkopie (BCC)" in full and always shows the formatting bar under the subject.
+    Shortening the label to "BCC" is the cheap part.
+12. **Spam notice.** Gmail: a grey centered line under the list toolbar with a link "Alle
+    Spam-Nachrichten jetzt löschen". The app: a beige bar above the toolbar, "62 Konversationen
+    im Spam" and a "Spam jetzt leeren" button. Theme can recolor it.
+13. **Sent rows with attachments** are two lines in Gmail (file chips under the subject); the
+    app shows a paperclip. Gmail also drops "AW:"/"Re:" from the subject (second comparison,
+    point 9).
+14. **Message header.** Gmail: sender logo, name plus address, "an mich ▾",
+    "Di., 8. Dez., 16:13 (vor 17 Stunden)", star and emoji. The app: initial, name,
+    "An: Sie (address)", "Di., 16:13", reply and more.
+15. **Compose button says "Verfassen"** and sits in the title bar next to the window buttons.
+    Gmail says "Schreiben" and puts it at the top of the sidebar. The word is a one-line change
+    in `app/lang/de.json`.
+16. **List bar.** Gmail has a "more" (⋮) button after refresh and "1–50 von 4.238" with paging.
+    The app shows "4.238 Konversationen" (paging left out on purpose, section 3).
+
+### Keep
+
+- **Dates.** Gmail shows "8. Dez." for yesterday; the app shows "Di., 21:19" for the last week.
+  The app's form says more.
+- **Nav rail and account sections in the sidebar.** Mail, calendar, contacts and Views at the
+  left, "Alle Konten" and one label section per account. Gmail has one account and its apps
+  panel at the right; this is the multi-account equivalent.
+- **Reply and Forward** now sit at the bottom of the conversation in both ("Eine Antwort
+  schreiben…" against "Antworten"; Gmail adds an emoji button).
+- **Search chips** ("Beliebiger Zeitraum", "Mit Anhang", "An") under the search field in
+  Gmail's folders have no counterpart; the search field's own filter menu covers it.
+- **Row geometry, colors, checkbox, star, Send pill, sidebar pill**: match closely.
+
+### Open question
+
+- The draft "update_okna2000_7195.zip" is dated "8. Juni" in Gmail and "Di., 18:16" in the
+  app. Check whether the app shows the time it last synced the draft instead of the draft's
+  own date (`latestDraftDate` in `thread-list-columns.tsx`).
+
 ## Order of work
 
 1. Measure the open conversation and the composer in Gmail (read-only, Sent folder).

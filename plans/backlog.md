@@ -34,6 +34,11 @@ names its columns in German while the Board shows them in English.
 - **"Unsubscribe" is "Abmelden" in German.** Gmail and most German newsletters say "Abbestellen";
   "Abmelden" reads like signing out of the app. Affects the message header link and the thread
   list chip (`app/lang/de.json`).
+- **Unread spam rows have no snippet.** A thread's snippet is filled when the sync engine has
+  fetched a message body, and it does not fetch bodies in Spam until a mail is opened (in the
+  dev database every unread spam thread has an empty snippet and no `MessageBody` row). Gmail
+  shows a snippet on every row. Needs Mailspring-Sync to fetch spam bodies, or the list to ask
+  for the bodies of the rows in view.
 - **Gmail sign-in uses Mailspring's Google app.** `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` belong
   to upstream Mailspring. A fully independent fork needs its own Google OAuth client.
 - **"Launch on system startup" is on in the dev build.** Check whether `npm start` registers the

@@ -86,7 +86,7 @@ export class Category extends Model {
       return decoded.substr(11);
     }
     if (decoded === 'INBOX') {
-      return 'Inbox';
+      return localized('Inbox');
     }
     return decoded;
   }

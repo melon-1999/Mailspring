@@ -537,6 +537,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "დანიშნოს ამ გზავნილის გაგზავნა იდეალურ დროს. Mailspring ხდის ადვილად აკონტროლებს ქსოვილის სივრცეში!",
   "Scheduled for %@": "დაგეგმილი %@",
   "Search": "ძიება",
+  "Search %@": "ძიება %@",
   "Search Google for '%@'": "ძებნა Google- \"%@\"",
   "Search Results": "ძიების შედეგები",
   "Search all mailboxes": "ყველა საფოსტო ყუთი ძიება",

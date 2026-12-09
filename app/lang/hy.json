@@ -534,6 +534,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Այս հաղորդագրությունը ժամանակացույցը ուղարկեք իդեալական ժամանակում: Mailspring- ը դարձնում է հեշտ կառավարել spacetime- ի գործվածքները:",
   "Scheduled for %@": "Նախատեսված է %@",
   "Search": "Որոնում",
+  "Search %@": "Որոնում %@",
   "Search Google for '%@'": "Որոնել Google համար '%@'",
   "Search Results": "Որոնման արդյունքները",
   "Search all mailboxes": "Որոնել բոլոր փոստարկղերը",

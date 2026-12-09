@@ -538,6 +538,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!",
   "Scheduled for %@": "Scheduled for %@",
   "Search": "Search",
+  "Search %@": "Search %@",
   "Search Google for '%@'": "Search Google for '%@'",
   "Search Results": "Search Results",
   "Search all mailboxes": "Search all mailboxes",

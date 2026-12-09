@@ -537,6 +537,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Энэ зурвасыг хамгийн тохиромжтой цагт илгээх. Mailspring нь сансрын цагийн бүтцийг хянахад хялбар болгодог!",
   "Scheduled for %@": "Хуваарьт [эгт]",
   "Search": "Хайлт",
+  "Search %@": "Хайлт %@",
   "Search Google for '%@'": "Google-ээс '[зн] хайх",
   "Search Results": "Хайлтын үр дүн",
   "Search all mailboxes": "Бүх имэйл хайрцгуудыг хайх",

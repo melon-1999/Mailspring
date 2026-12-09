@@ -541,6 +541,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Programeu aquest missatge per enviar-lo en el moment ideal. Mailspring fa que sigui fàcil controlar el teixit de l'espai-temps.",
   "Scheduled for %@": "Programat per a %@",
   "Search": "Buscar",
+  "Search %@": "Buscar %@",
   "Search Google for '%@'": "Cerca a Google per \"%@\"",
   "Search Results": "Resultats de cerca",
   "Search all mailboxes": "Buscar a totes les bústies",

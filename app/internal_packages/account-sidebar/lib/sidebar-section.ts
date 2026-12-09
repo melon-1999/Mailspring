@@ -18,6 +18,12 @@ import SidebarItem, { createCategory } from './sidebar-item';
 import * as SidebarActions from './sidebar-actions';
 import { ISidebarSection, ISidebarItem } from './types';
 
+/** Gmail lists Drafts directly under Sent. Without a Sent folder it goes last. */
+function insertAfterSent(items: ISidebarItem[], draftsItem: ISidebarItem) {
+  const sentIdx = items.findIndex((item) => item.perspective.categoriesSharedRole() === 'sent');
+  items.splice(sentIdx === -1 ? items.length : sentIdx + 1, 0, draftsItem);
+}
+
 function isSectionCollapsed(title: string) {
   if (AppEnv.savedState.sidebarKeysCollapsed[title] !== undefined) {
     return AppEnv.savedState.sidebarKeysCollapsed[title];
@@ -59,9 +65,8 @@ class SidebarSection {
     const starredItem = SidebarItem.forStarred([account.id]);
     const draftsItem = SidebarItem.forDrafts([account.id]);
 
-    // Order correctly: Inbox, Unread, Starred, rest... , Drafts
+    insertAfterSent(items, draftsItem);
     items.splice(1, 0, unreadItem, starredItem);
-    items.push(draftsItem);
 
     ExtensionRegistry.AccountSidebar.extensions()
       .filter((ext) => ext.sidebarItem != null)
@@ -136,9 +141,8 @@ class SidebarSection {
       children: accounts.map((acc) => SidebarItem.forDrafts([acc.id], { name: acc.label })),
     });
 
-    // Order correctly: Inbox, Unread, Starred, rest... , Drafts
+    insertAfterSent(items, draftsItem);
     items.splice(1, 0, unreadItem, starredItem);
-    items.push(draftsItem);
 
     ExtensionRegistry.AccountSidebar.extensions()
       .filter((ext) => ext.sidebarItem != null)

@@ -542,6 +542,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Skipuleggðu þessi skilaboð til að senda í kjörtímann. Mailspring gerir það auðvelt að stjórna efni á spacetime!",
   "Scheduled for %@": "Áætlað fyrir %@",
   "Search": "Leita",
+  "Search %@": "Leita %@",
   "Search Google for '%@'": "Leita í Google fyrir '%@'",
   "Search Results": "leitarniðurstöður",
   "Search all mailboxes": "Leitaðu í öllum pósthólfum",

@@ -542,6 +542,7 @@
   "Schedule this message to send at the ideal time. Mailspring makes it easy to control the fabric of spacetime!": "Saate seda sõnumit planeerida ideaalse aja jooksul. Mäetagused muudavad kergesti ruumiaja kangast kontrolli!",
   "Scheduled for %@": "Planeeritud %@",
   "Search": "Otsi",
+  "Search %@": "Otsi %@",
   "Search Google for '%@'": "Otsi Google'ist \"%@\"",
   "Search Results": "Otsingu tulemused",
   "Search all mailboxes": "Otsi kõiki postkaste",
