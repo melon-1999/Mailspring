@@ -2,10 +2,9 @@
   "name": "participant-profile",
   "version": "0.1.0",
   "title": "Participant Profile",
-  "description": "Information about a participant",
+  "description": "What your address books and mailbox know about the sender, in the message sidebar.",
 
   "isOptional": true,
-  "isIdentityRequired": true,
 
   "main": "lib/main",
   "windowTypes": {

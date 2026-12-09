@@ -204,6 +204,7 @@ lazyLoad(`EmlUtils`, 'services/eml-utils');
 lazyLoad(`MboxUtils`, 'services/mbox-utils');
 lazyLoad(`KeyManager`, 'key-manager');
 lazyLoad(`LanguageServices`, 'language-services');
+lazyLoad(`SignatureImages`, 'signature-images');
 lazyLoad(`SoundRegistry`, 'registries/sound-registry');
 lazyLoad(`MailRulesTemplates`, 'mail-rules-templates');
 lazyLoad(`MailRulesProcessor`, 'mail-rules-processor');

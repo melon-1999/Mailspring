@@ -1,6 +1,12 @@
 import React from 'react';
 import classnames from 'classnames';
-import { localized, MailspringAPIRequest, IdentityStore, Utils } from 'mailspring-exports';
+import {
+  localized,
+  MailspringAPIRequest,
+  IdentityStore,
+  SignatureImages,
+  Utils,
+} from 'mailspring-exports';
 import { LoadingSpinner, SettingsRow, TextSelect } from 'mailspring-component-kit';
 import { ResolveSignatureData } from './constants';
 
@@ -16,7 +22,9 @@ type Source = '' | 'gravatar' | 'company' | 'uploaded' | 'url';
 const sourceOf = (photoURL: string): Source => {
   if (!photoURL) return '';
   if (photoURL === 'gravatar' || photoURL === 'company') return photoURL;
-  return photoURL.includes('getmailspring.com') ? 'uploaded' : 'url';
+  const uploaded =
+    photoURL.includes('getmailspring.com') || SignatureImages.isSignatureImageURL(photoURL);
+  return uploaded ? 'uploaded' : 'url';
 };
 
 // Gravatar answers 404 instead of its generic picture when asked to, and the logo service
@@ -207,11 +215,16 @@ export default class SignaturePhotoPicker extends React.Component<
     let link = null;
 
     try {
-      link = await MailspringAPIRequest.postStaticAsset({ filename, blob });
+      // With a Mailspring ID the picture is hosted and mail links to it. Without one it stays
+      // on this computer and each mail carries it as an inline attachment.
+      link = IdentityStore.identity()
+        ? await MailspringAPIRequest.postStaticAsset({ filename, blob })
+        : await SignatureImages.saveSignatureImage(filename, Buffer.from(await blob.arrayBuffer()));
     } catch (err) {
+      this.setState({ isUploading: false });
       AppEnv.showErrorDialog(
         localized(
-          `Sorry, we couldn't save your signature image to Mailspring's servers. Please try again.\n\n(%@)`,
+          `Sorry, we couldn't save your signature image. Please try again.\n\n(%@)`,
           err.toString()
         )
       );
@@ -227,7 +240,6 @@ export default class SignaturePhotoPicker extends React.Component<
     const { data, resolvedURL } = this.props;
     const { isUploading, gravatarExists, companyExists } = this.state;
     const source = sourceOf(data.photoURL);
-    const canUpload = IdentityStore.identity() !== null;
 
     return (
       <>
@@ -260,13 +272,11 @@ export default class SignaturePhotoPicker extends React.Component<
               {source === 'uploaded' && (
                 <option value="uploaded">{localized('Uploaded Image')}</option>
               )}
-              {canUpload && (
-                <option value="upload">
-                  {source === 'uploaded'
-                    ? localized('Replace Image...')
-                    : localized('Upload Image...')}
-                </option>
-              )}
+              <option value="upload">
+                {source === 'uploaded'
+                  ? localized('Replace Image...')
+                  : localized('Upload Image...')}
+              </option>
               <option value="url">{localized('Image URL')}</option>
               {source && <option value="remove">{localized('Remove Picture')}</option>}
             </TextSelect>

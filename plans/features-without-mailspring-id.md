@@ -14,9 +14,8 @@ app without a Mailspring ID on 2026-12-09; everything else is untested.
 A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it in four ways:
 
 1. **Plugin gate.** `PackageManager` skips every plugin whose `package.json` sets
-   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Five
-   plugins set it: `open-tracking`, `link-tracking`, `activity`, `thread-sharing`,
-   `participant-profile`.
+   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Four
+   plugins set it: `open-tracking`, `link-tracking`, `activity`, `thread-sharing`.
 2. **Usage quota.** `FeatureUsageStore` (`app/src/flux/stores/feature-usage-store.tsx`) reads a
    per-feature quota from the identity and shows the upgrade dialog when it is used up. Without an
    identity it returns `EMPTY_FEATURE_USAGE` with `quota: 0`, and `isUsable()` treats a missing
@@ -44,10 +43,10 @@ A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it
 | Snooze | No | Works as it is |
 | Reply reminders | No | Works as it is |
 | Send later | No | Works as it is |
-| Signature photo | Only for hosting the image | Enter an image URL |
+| Signature photo | No | Works: an uploaded picture is embedded in each mail |
 | Translation | DeepL | Works with an own DeepL API key |
 | Grammar check | A LanguageTool server | Works with the public server or an own one |
-| Contact profile | A people-data service | Own data provider, or drop |
+| Contact profile | No | Works with the user's own address books |
 | Views AI builder | An AI model | The app's own AI service |
 | Open tracking | Yes, public | Own server |
 | Link tracking | Yes, public | Own server |
@@ -149,15 +148,18 @@ they call DeepL and LanguageTool directly.
 
 ### Contact profile (`participant-profile`)
 
-- **What it does.** Shows company, job title, location and social links for the sender in the
-  right sidebar.
-- **How it works.** `participant-profile-data-source.ts` calls
-  `/api/info-for-email-v2/<email>` and caches the answer. The data comes from Mailspring's
-  server; which provider is behind it is not visible in this repository. **(code)**
-- **Why it needs the ID.** Plugin gate, and the API call.
-- **How to do it here.** Needs a people-data provider with an own key; there is no free local
-  source. A local alternative with less data: show what the mailbox already knows (signature
-  text, Google contact fields, recent conversations).
+- **What it does.** Shows the sender in the right sidebar: photo, name, email, and the
+  company, title, phone numbers, address, websites and notes from the user's own address
+  books, plus recent conversations with that person.
+- **How it works.** `participant-profile-data-source.ts` looks the email up among the contacts
+  that come from an address book (`source` other than `mail`) and reads their details with the
+  contacts plugin's `ContactInfoMapping`. Nothing is fetched from a server. Company data,
+  social links and biographies from Mailspring's people-data service are gone; there is no
+  free source for them. **(code)**
+- **Why it needs the ID.** It does not.
+- **State.** Card and recent conversations show without an ID **(tested)**. The address book
+  fields are **not tested**: the test accounts have no address book contacts.
+- **Limits.** The photo component still asks Gravatar for a picture by a hash of the email.
 
 ### Views AI builder (`views/lib/agent`)
 
@@ -173,11 +175,20 @@ they call DeepL and LanguageTool directly.
 ### Signature photo (`composer-signature`)
 
 - **What it does.** Puts a profile picture in the signature.
-- **How it works.** `signature-photo-picker.tsx` uploads the picture with `postStaticAsset` to
-  `/api/save-public-asset` and uses the returned link. Upload is disabled when there is no
-  identity. **(code)**
-- **How to do it here.** Enter the URL of an image hosted elsewhere. An upload button needs any
-  public file host.
+- **How it works.** Gravatar, the company logo and an image URL need no upload. For Upload
+  Image, `signature-photo-picker.tsx` stores the scaled picture in the config folder
+  (`signature-images/`, `app/src/signature-images.ts`) and the signature points at it with a
+  `file:` URL. When a draft is sent, `DraftStore` attaches each such picture inline and points
+  the `<img>` at the attachment (`cid:`). Only files in that folder are attached, since quoted
+  mail can hold any `file:` URL. With an ID the picture is still uploaded to Mailspring.
+  **(code)**
+- **Why it needs the ID.** It does not.
+- **State.** Attaching and rewriting are covered by `app/spec/signature-images-spec.ts`
+  **(tested)**. Choosing a file in the preferences and sending a mail with it are **not
+  tested**: the file dialog and sending were out of reach of the test tooling.
+- **Limits.** The picture travels in every mail, so some mail programs show a paperclip. It is
+  known only to this computer. A draft reopened after Undo Send shows the picture as missing in
+  the editor, though it is still sent.
 
 ## Group 3: features that need a public server
 

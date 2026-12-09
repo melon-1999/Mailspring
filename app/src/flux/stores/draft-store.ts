@@ -20,6 +20,7 @@ import * as ExtensionRegistry from '../../registries/extension-registry';
 import { localized } from '../../intl';
 import { DatabaseChangeRecord } from './database-change-record';
 import AttachmentStore from './attachment-store';
+import { embedSignatureImages } from '../../signature-images';
 
 interface IThreadMessageModelOrId {
   thread?: Thread;
@@ -640,6 +641,12 @@ class DraftStore extends MailspringStore {
         ...diagnostics,
         failedAt: 'session.draft() returned null after ensureCorrectAccount',
       });
+    }
+
+    const embedded = await embedSignatureImages(draft);
+    if (embedded) {
+      session.changes.add(embedded);
+      draft = session.draft();
     }
 
     // remove inline attachments that are no longer in the body

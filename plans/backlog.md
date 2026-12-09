@@ -133,3 +133,12 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   check whether the bar and the row can ever show the same draft twice.
 - **`send-later-status.tsx` is dead code.** It registers for `DraftList:DraftStatus`, a role of
   the removed draft-list plugin. The drafts bar shows the time and "Unschedule Send" instead.
+- **21 specs fail when the interface language is German.** `npm test --
+  --spec-file-pattern='signature|draft-store|send-draft'` fails the same 21 specs with and
+  without the signature picture change: `send-draft-task-smtp-auth-spec.ts` expects English
+  error text, and `preferences-signatures-spec.tsx` and the photo picker spec look controls up
+  by English labels. The spec runner should pin the language to English.
+- **A signature picture kept on this computer shows as missing after Undo Send.** Sending turns
+  its `file:` URL into `cid:` (`app/src/signature-images.ts`), and the signature block in the
+  editor renders its HTML as it is, without resolving inline attachments. The mail still carries
+  the picture.
