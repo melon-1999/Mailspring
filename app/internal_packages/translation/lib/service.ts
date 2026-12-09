@@ -3,9 +3,8 @@ import {
   QuotedHTMLTransformer,
   localized,
   Actions,
-  MailspringAPIRequest,
+  LanguageServices,
   RegExpUtils,
-  FeatureLexicon,
 } from 'mailspring-exports';
 
 export const TranslatePopupOptions = {
@@ -153,16 +152,30 @@ export function nameForDetectedLanguage(lang: string, systemLocale = window.navi
     : candidates.map((l) => AllLanguages[l]).join('/');
 }
 
-export const TranslationsUsedLexicon: FeatureLexicon = {
-  headerText: localized('All Translations Used'),
-  rechargeText: `${localized(
-    'You can translate up to %1$@ emails each %2$@ with Mailspring Basic.'
-  )} ${localized('Upgrade to Pro today!')}`,
-  rechargeTextAllTime: `${localized(
-    "You've used the %1$@ free translations included with Mailspring Basic."
-  )} ${localized('Upgrade to Pro today!')}`,
-  iconUrl: 'mailspring://translation/assets/ic-translation-modal@2x.png',
-};
+/**
+ * Whether translation can run. Without a DeepL key it offers to open the preferences where
+ * the key is entered, unless `silent`.
+ */
+export function ensureTranslationKey(silent = false): boolean {
+  if (LanguageServices.hasDeepLKey()) return true;
+  if (silent) return false;
+
+  const chosen = require('@electron/remote').dialog.showMessageBoxSync(AppEnv.getCurrentWindow(), {
+    type: 'info',
+    message: localized('Translation needs a DeepL API key'),
+    detail: localized(
+      'Mailspring translates with DeepL and your own API key. Add the key in Preferences > Mail.'
+    ),
+    buttons: [localized('Cancel'), localized('Open Preferences')],
+    defaultId: 1,
+    cancelId: 0,
+  });
+  if (chosen === 1) {
+    Actions.openPreferences();
+    Actions.switchPreferencesTab('Mail');
+  }
+  return false;
+}
 
 function forEachTranslatableText(doc: Document, callback: (el: Node, text: string) => void) {
   const textWalker = document.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
@@ -237,14 +250,11 @@ export async function translateMessageBody(
 
   const replyHtml = QuotedHTMLTransformer.removeQuotedHTML(html);
 
-  // break the document down into text blocks to translate. We don't send the HTML
-  // because translation services bill by the character and it's unclear if a giant
-  // <style> tag counts.
+  // Break the document down into text blocks to translate, rather than send the HTML: DeepL
+  // bills by the character.
   const domParser = new DOMParser();
   const doc = domParser.parseFromString(replyHtml, 'text/html');
-  const translationDoc = document.createElement('div');
-
-  // Iterate over the HTML document and pull out text blocks we need to translate via the API
+  const toTranslate: string[] = [];
 
   // because LRU cache can change while the req is in flight
   const skipped: { [text: string]: string } = {};
@@ -259,41 +269,34 @@ export async function translateMessageBody(
     if (totalChars > 5000) {
       return;
     }
-    const b = document.createElement('b');
-    b.textContent = text;
-    totalChars += text.length + 7; // <b></b>;
-    translationDoc.appendChild(b);
+    totalChars += text.length;
+    toTranslate.push(text.replace(/\u00a0/g, ' '));
   });
 
-  let resultElements = [];
+  let results: string[] = [];
 
-  // Make the translation request
-  if (translationDoc.childElementCount > 0) {
-    const translationHTML = translationDoc.innerHTML.replace(/&nbsp;/g, ' '); // nbsp char
-
-    let response = null;
+  if (toTranslate.length > 0) {
     try {
-      response = await MailspringAPIRequest.makeRequest({
-        server: 'identity',
-        method: 'POST',
-        path: `/api/translate`,
-        json: true,
-        body: { lang: targetLang, text: translationHTML, format: 'html' },
-        timeout: 5000,
+      const translated = await LanguageServices.translateTexts(
+        toTranslate.map((text) => text.trim()),
+        targetLang
+      );
+      // DeepL drops the spaces around a text, which separate it from its neighbours, as in
+      // <span>this is a <a>link</a></span>.
+      results = translated.map((text, i) => {
+        const [, leading, trailing] = /^(\s*)[\s\S]*?(\s*)$/.exec(toTranslate[i]);
+        return `${leading}${text}${trailing}`;
       });
     } catch (error) {
       Actions.closePopover();
       if (!silent) {
         AppEnv.showErrorDialog({
           title: localized('Language Conversion Failed'),
-          message: error.toString(),
+          message: error.message,
         });
       }
       return false;
     }
-
-    const resultDoc = domParser.parseFromString(response.result, 'text/html');
-    resultElements = Array.from(resultDoc.querySelectorAll('b'));
   }
 
   // Merge the results back in to the original document by traversing it in the same order
@@ -303,9 +306,8 @@ export async function translateMessageBody(
     if (skipped[text]) {
       node.textContent = skipped[text];
     } else {
-      const resultElement = resultElements.shift();
-      if (resultElement) {
-        const translated = resultElement.textContent;
+      const translated = results.shift();
+      if (translated !== undefined) {
         node.textContent = translated;
         translatedSnippetCache.set(text, translated);
       } else {

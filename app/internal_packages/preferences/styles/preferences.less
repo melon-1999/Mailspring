@@ -540,6 +540,23 @@
       flex-shrink: 0;
     }
   }
+
+  .container-mail {
+    .settings-row-hint .local-model-link {
+      display: inline;
+      margin: 0;
+      font-size: inherit;
+    }
+
+    .language-service-key input {
+      min-width: 220px;
+    }
+
+    // The field fills its row, which would squeeze the button until its text wraps.
+    .language-service-key .btn {
+      flex-shrink: 0;
+    }
+  }
 }
 
 body.platform-win32 {

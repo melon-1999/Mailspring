@@ -14,9 +14,9 @@ app without a Mailspring ID on 2026-12-09; everything else is untested.
 A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it in four ways:
 
 1. **Plugin gate.** `PackageManager` skips every plugin whose `package.json` sets
-   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Six
-   plugins set it: `translation`, `open-tracking`, `link-tracking`, `activity`,
-   `thread-sharing`, `participant-profile`.
+   `isIdentityRequired: true` when there is no identity (`app/src/package-manager.ts`). Five
+   plugins set it: `open-tracking`, `link-tracking`, `activity`, `thread-sharing`,
+   `participant-profile`.
 2. **Usage quota.** `FeatureUsageStore` (`app/src/flux/stores/feature-usage-store.tsx`) reads a
    per-feature quota from the identity and shows the upgrade dialog when it is used up. Without an
    identity it returns `EMPTY_FEATURE_USAGE` with `quota: 0`, and `isUsable()` treats a missing
@@ -45,8 +45,8 @@ A Mailspring ID is an account on `https://id.getmailspring.com`. The app uses it
 | Reply reminders | No | Works as it is |
 | Send later | No | Works as it is |
 | Signature photo | Only for hosting the image | Enter an image URL |
-| Translation | A translation service | Own key, or the app's own AI service |
-| Grammar check | A LanguageTool service | Self-hosted or public LanguageTool |
+| Translation | DeepL | Works with an own DeepL API key |
+| Grammar check | A LanguageTool server | Works with the public server or an own one |
 | Contact profile | A people-data service | Own data provider, or drop |
 | Views AI builder | An AI model | The app's own AI service |
 | Open tracking | Yes, public | Own server |
@@ -113,32 +113,39 @@ with a direct call and an own key, or with the AI service this app already has.
 
 The app has its own AI service (`app/src/browser/local-ai-service.ts`, settings under
 `core.ai.*`): a local model (Apple Intelligence or a bundled Qwen model) or OpenRouter with the
-user's own key, stored in the system keychain. That is the natural replacement for the
-language features below.
+user's own key, stored in the system keychain. Translation and grammar check do not use it:
+they call DeepL and LanguageTool directly.
 
 ### Translation (`translation`)
 
 - **What it does.** Offers to translate a received mail into your language, and translates a
   draft before sending.
-- **How it works.** `translation/lib/service.ts` wraps the text nodes of the mail in tags and
-  posts them to `/api/translate` with the target language. The server forwards to a translation
-  provider and returns HTML. Automatic translation needs a paid plan. **(code)**
-- **Why it needs the ID.** Plugin gate, and the API call.
-- **How to do it here.** Remove the gate and replace the one request in `service.ts`. Options:
-  the app's AI service (no extra account, quality depends on the model), or DeepL / Google
-  Translate with an own API key (a new setting for the key). Language detection is already
-  local.
+- **How it works.** `translation/lib/service.ts` collects the text nodes of the mail and sends
+  them to DeepL (`translateTexts` in `app/src/language-services.ts`, `/v2/translate`, 50 texts
+  per request). The key is the user's own, entered in Preferences > Mail and stored in the
+  system keychain; keys ending in `:fx` go to the free host. Language detection is local.
+  **(code)**
+- **Why it needs the ID.** It does not: no gate, no quota, and automatic translation is no
+  longer a paid feature.
+- **State.** Without a key, Translate opens a dialog that leads to the preferences
+  **(tested)**. A rejected key is reported when saving **(tested against DeepL with an invalid
+  key)**. Translating with a valid key is **not tested**: no key was available.
+- **Limits.** DeepL knows about 30 languages, fewer than the list in `service.ts`; for the
+  others DeepL answers with an error. The free plan allows 500,000 characters a month.
 
 ### Grammar check (`composer-grammar-check`)
 
 - **What it does.** Underlines grammar and style errors in the composer and offers corrections.
-- **How it works.** `grammar-check-service.ts` posts each changed paragraph to
-  `/api/grammar/check` and gets a LanguageTool response back. The store stops when
-  `IdentityStore.identity()` is null. **(code)**
-- **Why it needs the ID.** The identity check, and the API call.
-- **How to do it here.** LanguageTool is open source. Run it locally (Docker or Java, port
-  8081) or use its public API, and point the request at `/v2/check`. The response format is
-  already LanguageTool's, so only the request and the identity check change.
+- **How it works.** `grammar-check-service.ts` sends each changed paragraph to a LanguageTool
+  server (`checkGrammar` in `app/src/language-services.ts`, `/v2/check`). The server is
+  `core.composing.grammarCheckServer`, set in Preferences > Mail; empty means the public
+  `https://api.languagetool.org`. **(code)**
+- **Why it needs the ID.** It does not.
+- **State.** The request and the answer are **tested** against the public server. The
+  underlines in the composer are **not tested**: typing into the editor was not possible from
+  the test tooling.
+- **Limits.** The public server allows 20 requests a minute and reads the draft text. An own
+  server (Java or Docker, port 8081) keeps the text on this computer.
 
 ### Contact profile (`participant-profile`)
 
@@ -247,5 +254,4 @@ read the exact metadata protocol before building one.
 
 ## Suggested order
 
-1. Grammar check against a local LanguageTool, and translation against the app's AI service.
-2. Decide whether tracking and sharing are worth an own server.
+1. Decide whether tracking and sharing are worth an own server.

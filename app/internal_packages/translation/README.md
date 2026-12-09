@@ -1,6 +1,6 @@
 ## Translate
 
-A package for Mailspring that translates draft text into other languages using the Yandex Translation API.
+A package for Mailspring that translates draft text into other languages with DeepL and your own API key.
 
 <img src="https://raw.githubusercontent.com/nylas/nylas-mail/master/internal_packages/translation/examples-screencap-translate.png"/>
 

@@ -7,14 +7,12 @@ import {
   MessageViewExtension,
   getCurrentLocale,
   MessageBodyProcessor,
-  IdentityStore,
-  FeatureUsageStore,
 } from 'mailspring-exports';
 
 import {
   translateMessageBody,
   AllLanguages,
-  TranslationsUsedLexicon,
+  ensureTranslationKey,
   isSameLanguage,
   includesLanguage,
   withoutLanguage,
@@ -54,17 +52,6 @@ function getPrefs() {
 function setPrefs(opts: { disabled: string[]; automatic: string[] }) {
   AppEnv.config.set('core.translation.disabled', opts.disabled);
   AppEnv.config.set('core.translation.automatic', opts.automatic);
-}
-
-async function canTranslate() {
-  if (IdentityStore.hasProFeatures()) return true;
-  try {
-    await FeatureUsageStore.markUsedOrUpgrade('translation', TranslationsUsedLexicon);
-    return true;
-  } catch (err) {
-    // user does not have access to this feature
-    return false;
-  }
 }
 
 function persistTranslation(
@@ -109,7 +96,7 @@ export class TranslateMessageMenuItem {
           toggleTranslation(message);
           return;
         }
-        if (!(await canTranslate())) return;
+        if (!ensureTranslationKey()) return;
         const targetLanguage = getCurrentLocale().split('-')[0];
         const translated = await translateMessageBody(message.body, targetLanguage, false);
         if (translated) {
@@ -240,7 +227,7 @@ export class TranslateMessageHeader extends React.Component<
       const prefs = getPrefs();
       if (includesLanguage(prefs.disabled, detected)) return;
       this.setState({ detected });
-      if (includesLanguage(prefs.automatic, detected) && IdentityStore.hasProFeatures()) {
+      if (includesLanguage(prefs.automatic, detected)) {
         this._onTranslate('auto');
       }
     });
@@ -255,7 +242,7 @@ export class TranslateMessageHeader extends React.Component<
       return;
     }
 
-    if (!(await canTranslate())) return;
+    if (!ensureTranslationKey(mode === 'auto')) return;
 
     this.setState({ translating: mode });
     const targetLanguage = getCurrentLocale().split('-')[0];
@@ -283,21 +270,7 @@ export class TranslateMessageHeader extends React.Component<
     this.forceUpdate();
   };
 
-  _onAlwaysForLanguage = async () => {
-    if (!IdentityStore.hasProFeatures()) {
-      try {
-        await FeatureUsageStore.displayUpgradeModal('translation', {
-          headerText: localized('Translate automatically with Mailspring Pro'),
-          rechargeText: `${localized(
-            "Unfortunately, translation services bill per character and we can't offer this feature for free."
-          )} ${localized('Upgrade to Pro today!')}`,
-          iconUrl: 'mailspring://translation/assets/ic-translation-modal@2x.png',
-        });
-      } catch (err) {
-        return;
-      }
-    }
-
+  _onAlwaysForLanguage = () => {
     const prefs = getPrefs();
     prefs.disabled = withoutLanguage(prefs.disabled, this.state.detected);
     prefs.automatic = prefs.automatic.concat([this.state.detected]);
@@ -413,7 +386,7 @@ export class TranslateMessageHeader extends React.Component<
                       }
                     : {
                         key: 'always',
-                        label: localized('Always translate %@', fromLanguage) + ` (Pro)`,
+                        label: localized('Always translate %@', fromLanguage),
                         select: this._onAlwaysForLanguage,
                       },
                   {

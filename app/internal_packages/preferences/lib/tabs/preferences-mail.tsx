@@ -4,6 +4,7 @@ import { SettingsGroup, SettingsRow, TextField } from 'mailspring-component-kit'
 import ConfigSchemaItem from './config-schema-item';
 import SendingSection from './sending-section';
 import { ResetRow } from './reset-row';
+import { LanguageServicesRows } from './language-services-rows';
 import { ConfigLike, ConfigSchemaLike } from '../types';
 
 const onResetEmailsThatIgnoreWarnings = () => {
@@ -55,7 +56,9 @@ const PreferencesMail = ({
       keyName={localized('Composing')}
       keyPath="core.composing"
       config={config}
-    />
+    >
+      <LanguageServicesRows />
+    </ConfigSchemaItem>
     <SendingSection config={config} configSchema={configSchema}>
       <ResetRow
         label={localized('Emails that Ignore Warnings')}

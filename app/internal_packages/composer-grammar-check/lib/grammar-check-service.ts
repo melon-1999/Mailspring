@@ -1,4 +1,4 @@
-import { MailspringAPIRequest } from 'mailspring-exports';
+import { LanguageServices } from 'mailspring-exports';
 
 export interface GrammarError {
   offset: number;
@@ -63,13 +63,6 @@ export interface LanguageToolResponse {
   matches: LanguageToolMatch[];
 }
 
-export class UsageExceededError extends Error {
-  constructor(message?: string) {
-    super(message || 'Grammar check usage limit exceeded');
-    this.name = 'UsageExceededError';
-  }
-}
-
 export interface GrammarCheckBackend {
   check(text: string, messageId: string, language?: string): Promise<GrammarError[]>;
   isAvailable(): boolean;
@@ -118,29 +111,16 @@ export class LanguageToolBackend implements GrammarCheckBackend {
 
     let data: LanguageToolResponse;
     try {
-      data = await MailspringAPIRequest.makeRequest({
-        server: 'identity',
-        method: 'POST',
-        path: '/api/grammar/check',
-        json: true,
-        body: {
-          messageId,
-          text,
-          language: language || this.language,
-        },
+      data = await LanguageServices.checkGrammar({
+        text,
+        language: language || this.language,
+        disabledRules: this.disabledRules,
       });
     } catch (err) {
-      // 400 = quota reached ("Quota Reached")
-      if (err.statusCode === 400) {
-        throw new UsageExceededError();
-      }
-      // 429 = rate limited — surface as a transient error, caller will retry on next dirty check
+      // The public LanguageTool server allows 20 requests a minute. The caller checks again
+      // when the text next changes.
       if (err.statusCode === 429) {
         throw new Error('Grammar check rate limit reached, please try again shortly.');
-      }
-      // 502 = LanguageTool backend unavailable
-      if (err.statusCode === 502) {
-        throw new Error('Grammar check service is temporarily unavailable.');
       }
       throw err;
     }

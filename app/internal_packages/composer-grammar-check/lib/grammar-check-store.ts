@@ -1,6 +1,6 @@
 import MailspringStore from 'mailspring-store';
-import { localized, FeatureUsageStore, IdentityStore } from 'mailspring-exports';
-import { GrammarError, LanguageToolBackend, UsageExceededError } from './grammar-check-service';
+import { localized, FeatureUsageStore } from 'mailspring-exports';
+import { GrammarError, LanguageToolBackend } from './grammar-check-service';
 
 export const GRAMMAR_CHECK_FEATURE_ID = 'grammar-check';
 
@@ -101,11 +101,7 @@ class _GrammarCheckStore extends MailspringStore {
   }
 
   markDirty(draftId: string, blockKey: string, blockText: string) {
-    if (
-      !this._enabled ||
-      !FeatureUsageStore.isUsable(GRAMMAR_CHECK_FEATURE_ID) ||
-      !IdentityStore.identity()
-    ) {
+    if (!this._enabled || !FeatureUsageStore.isUsable(GRAMMAR_CHECK_FEATURE_ID)) {
       return;
     }
     let draftDirty = this._dirtyBlocks.get(draftId);
@@ -161,9 +157,6 @@ class _GrammarCheckStore extends MailspringStore {
   // because a newer check is already in-flight and will apply its own results.
   async checkDirtyBlocks(draftId: string): Promise<boolean> {
     if (!this._enabled || !FeatureUsageStore.isUsable(GRAMMAR_CHECK_FEATURE_ID)) {
-      return false;
-    }
-    if (!IdentityStore.identity()) {
       return false;
     }
 
@@ -223,11 +216,6 @@ class _GrammarCheckStore extends MailspringStore {
 
           draftErrors.set(blockKey, { text: blockText, errors: filteredErrors });
         } catch (err) {
-          if (err instanceof UsageExceededError) {
-            void IdentityStore.fetchIdentity();
-            this._dirtyBlocks.clear();
-            break;
-          }
           console.warn(`Grammar check failed for block ${blockKey}:`, err);
         }
       }

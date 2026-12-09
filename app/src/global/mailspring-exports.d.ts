@@ -256,6 +256,8 @@ export const MessageUtils: MessageUtils;
 export * from '../services/autolinker';
 export type KeyManager = typeof import('../key-manager').default;
 export const KeyManager: KeyManager;
+export type LanguageServices = typeof import('../language-services');
+export const LanguageServices: LanguageServices;
 export type SoundRegistry = typeof import('../registries/sound-registry').default;
 export const SoundRegistry: SoundRegistry;
 export type MailRulesTemplates = typeof import('../mail-rules-templates');
