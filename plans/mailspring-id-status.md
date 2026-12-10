@@ -184,5 +184,9 @@ All five features were seen working end to end on 2026-12-09, in the dev app wit
   inline attachment (`cid:`). The test found that the composer's sanitizer removed the `file:`
   URL, so the picture never reached the mail; `SanitizeTransformer.runSync` now takes a
   `keepImageURL` exception that the composer sets for signature pictures.
+- **Signature picture after Undo Send, and its cleanup** (2026-12-10). A mail whose send was
+  cancelled came back as a draft that holds the picture as an inline attachment, and the
+  composer showed the picture. Deleting the signature in the preferences removed the file
+  from `signature-images/`.
 - **Reminder button in the composer.** A mail sent with a reminder in two minutes came back to
   the top of the inbox, unread, at that time.

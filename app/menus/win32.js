@@ -22,7 +22,7 @@ module.exports = {
         { label: localized('Select All Unstarred'), command: 'thread-list:select-unstarred' },
         { type: 'separator' },
         {
-          label: localized('Mark All as %@', localized('Read')),
+          label: localized('Mark All as Read'),
           command: 'thread-list:mark-all-as-read',
         },
         { type: 'separator' },
@@ -120,10 +120,10 @@ module.exports = {
         { label: localized('Forward'), command: 'core:forward' },
         { label: localized('Forward as Attachment'), command: 'core:forward-as-attachment' },
         { type: 'separator' },
-        { label: localized('Mark as %@', localized('Unread')), command: 'core:mark-as-unread' },
-        { label: localized('Mark as %@', localized('Read')), command: 'core:mark-as-read' },
-        { label: localized('Mark as %@', localized('Spam')), command: 'core:report-as-spam' },
-        { label: localized('Mark as %@', localized('Not Spam')), command: 'core:report-not-spam' },
+        { label: localized('Mark as Unread'), command: 'core:mark-as-unread' },
+        { label: localized('Mark as Read'), command: 'core:mark-as-read' },
+        { label: localized('Mark as Spam'), command: 'core:report-as-spam' },
+        { label: localized('Mark as Not Spam'), command: 'core:report-not-spam' },
         {
           label: localized('Mark as Important'),
           command: 'core:mark-important',
