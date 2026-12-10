@@ -5,6 +5,7 @@ import {
   Actions,
   LanguageServices,
   RegExpUtils,
+  getCurrentLocale,
 } from 'mailspring-exports';
 
 export const TranslatePopupOptions = {
@@ -148,8 +149,22 @@ export function nameForDetectedLanguage(lang: string, systemLocale = window.navi
   const candidates = languagesLike(lang);
   const systemLang = systemLocale.split('-')[0];
   return candidates.includes(systemLang)
-    ? AllLanguages[systemLang]
-    : candidates.map((l) => AllLanguages[l]).join('/');
+    ? languageName(systemLang)
+    : candidates.map((l) => languageName(l)).join('/');
+}
+
+/**
+ * A language's name in the interface language ("Deutsch", "Türkisch"). Codes the system does
+ * not know (it echoes them back) keep their English name from AllLanguages.
+ */
+export function languageName(code: string): string {
+  try {
+    const name = new Intl.DisplayNames([getCurrentLocale() || 'en'], { type: 'language' }).of(code);
+    if (name && name !== code) return name;
+  } catch (err) {
+    // not a well-formed language code
+  }
+  return AllLanguages[code] || code;
 }
 
 /**

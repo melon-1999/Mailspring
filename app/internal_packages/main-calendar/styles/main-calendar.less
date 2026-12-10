@@ -178,8 +178,9 @@
 
 .event-search-bar {
   .search-bar();
-  flex: 0 1 180px;
-  min-width: 120px;
+  // Wide enough for the placeholder in German ("Termine durchsuchen").
+  flex: 0 1 220px;
+  min-width: 150px;
 
   &.focused {
     box-shadow: 0 0 0 1px @accent-primary;

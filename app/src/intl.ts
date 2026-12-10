@@ -269,8 +269,19 @@ export function getCurrentLocale() {
   return locale;
 }
 
+/** A language's name in the interface language, or its English name where the system has none. */
+function languageDisplayName(code: string): string {
+  try {
+    const name = new Intl.DisplayNames([locale || 'en'], { type: 'language' }).of(code);
+    if (name && name !== code) return name;
+  } catch (err) {
+    // not a well-formed language code
+  }
+  return LANG_NAMES[code] || code;
+}
+
 export function getAvailableLanguages() {
-  const localeToItem = (f) => ({ key: f, name: LANG_NAMES[f] || f });
+  const localeToItem = (f) => ({ key: f, name: languageDisplayName(f) });
 
   // The list we expose is mostly just languages, but also a few lang-locale combos like zh-CN.
   // If our current/system locale in a known combo expose that, otherwis cut it so it's always

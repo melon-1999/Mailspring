@@ -17,6 +17,7 @@ import {
   includesLanguage,
   withoutLanguage,
   nameForDetectedLanguage,
+  languageName,
 } from './service';
 import { Menu, ButtonDropdown, LoadingSpinner } from 'mailspring-component-kit';
 
@@ -316,7 +317,7 @@ export class TranslateMessageHeader extends React.Component<
             <div className="message-centered">
               {localized(
                 'Mailspring has translated this message into %@.',
-                AllLanguages[result.toLang]
+                languageName(result.toLang)
               )}
             </div>
           </div>
@@ -337,7 +338,7 @@ export class TranslateMessageHeader extends React.Component<
     }
 
     const fromLanguage = nameForDetectedLanguage(this.state.detected);
-    const toLanguage = AllLanguages[current];
+    const toLanguage = languageName(current);
     const prefs = getPrefs();
 
     const spinner = <LoadingSpinner />;

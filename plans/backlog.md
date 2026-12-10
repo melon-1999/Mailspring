@@ -14,12 +14,6 @@ names its columns in German while the Board shows them in English.
 
 ## Other open findings
 
-- **Calendar search placeholder clipped.** `localized('Search events')` is translated
-  ("Termine durchsuchen"), but the field in
-  `app/internal_packages/main-calendar/lib/core/event-search-bar.tsx` is too narrow and German
-  shows "Termine durchsucher". CSS width.
-- **24-hour clock off by default in German.** Preferences > General shows "Use 24-hour clock"
-  off under a German interface; the default could follow the locale.
 - **Mailspring ID pages are English.** "Disable Cloud Features?" and the sign-up form are served
   by `id.getmailspring.com` and cannot be translated here. Since onboarding skips them they only
   appear when signing in from Preferences > Subscription.
@@ -31,9 +25,6 @@ names its columns in German while the Board shows them in English.
   `app/internal_packages/onboarding/specs` (certificate dialog) and 3 in
   `app/internal_packages/thread-list/specs/thread-list-context-menu-spec.ts` fail because they
   expect English menu and dialog text. The spec runner should force English.
-- **"Unsubscribe" is "Abmelden" in German.** Gmail and most German newsletters say "Abbestellen";
-  "Abmelden" reads like signing out of the app. Affects the message header link and the thread
-  list chip (`app/lang/de.json`).
 - **Unread spam rows have no snippet.** A thread's snippet is filled when the sync engine has
   fetched a message body, and it does not fetch bodies in Spam until a mail is opened (in the
   dev database every unread spam thread has an empty snippet and no `MessageBody` row). Gmail
@@ -43,11 +34,6 @@ names its columns in German while the Board shows them in English.
   to upstream Mailspring. A fully independent fork needs its own Google OAuth client.
 - **"Launch on system startup" is on in the dev build.** Check whether `npm start` registers the
   dev Electron binary as a login item.
-- **"Inbox" is never translated for IMAP/Gmail folders.** `Category.displayName`
-  (`app/src/flux/models/category.ts`) returns the literal `'Inbox'` for the `INBOX` path, so the
-  sidebar and the label chips in the thread list show English "Inbox" under a German interface.
-  The role table above it already has `localized('Inbox')`; `displayName` should use it. Also
-  check the German term: de.json has "Eingang", Gmail and most German clients say "Posteingang".
 
 ## Code changes found while building ui-gmail
 
@@ -88,8 +74,8 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   - Images referenced from LESS, not `RetinaImg`: swipe actions (`swipe/icon-swipe-*`), the
     notification chevron (`notifications/assets/minichevron`), the menu checkmark, the rich
     text tooltip buttons (`composer/tooltip-*`).
-  - Plugins that need a Mailspring ID and so never load here: activity (`activity/*`),
-    send reminders (`ic-timestamp-reminder`).
+  - The activity plugin needs a Mailspring ID and never loads here (`activity/*`).
+  - Send reminders load without a Mailspring ID and still draw `ic-timestamp-reminder`.
   - Kept on purpose: provider logos, the app icon, file type icons and illustrations
     (`activity-list-empty`, `composer-drop-to-attach`, `pro-feature-*`).
 - **The popout composer has no in-window header.** Gmail's compose window has a tinted
@@ -107,11 +93,6 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
   (10 failing) and `thread-list/specs/thread-list-context-menu-spec` (3 failing) search for
   "Move Actions", "Archive" and similar English titles and find nothing. They should compare
   against `localized(...)` or force English in the spec setup.
-- **"Mark as %@" builds sentences from fragments.** The context menu, quick actions in other
-  places and the shortcut list (`displayed-keybindings.ts`) still call
-  `localized('Mark as %@', localized('Unread'))`, which gives "Als Ungelesen markieren" in
-  German. The toolbar, hover actions and popout window use the full keys `Mark as Read` and
-  `Mark as Unread`.
 - **Sender logos (BIMI).** Gmail shows brand logos beside senders such as HBO Max from BIMI: a
   DNS TXT record `default._bimi.<domain>` (for HBO on `hbomax.com`) names an SVG logo and a
   Verified Mark Certificate, and Gmail shows it only when the message passes DMARC with an
@@ -145,9 +126,6 @@ Theme-only work is tracked in `plans/gmail-look.md`. These need code:
 - **Deleting a signature leaves its picture behind.** `saveSignatureImage` writes into
   `<configDir>/signature-images/`, and nothing removes the file when the signature is deleted
   or gets another picture.
-- **The translation banner names the language in English.** With a German interface it reads
-  "Mailspring hat diese Nachricht in German übersetzt." and "Von Turkish nach German
-  übersetzen?"; the language names in `translation/lib` are not passed through `localized`.
 - **Address book contacts sync only on the first calendar pass.** The sync engine logs
   "Calendar sync pass 1, with contacts" at launch and later passes skip contacts, so a contact
   added in Google shows up after a relaunch.

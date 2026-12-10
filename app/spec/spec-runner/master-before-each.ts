@@ -104,8 +104,11 @@ class MasterBeforeEach {
 
   _resetConfig() {
     // reset config before each spec; don't load or save from/to `config.json`
-    let fakePersistedConfig = {
+    // The clock's default follows the interface language, so specs pin it: they expect a
+    // 12-hour clock unless they ask for the other with the use24HourClock fixture.
+    let fakePersistedConfig: Record<string, unknown> = {
       env: 'production',
+      core: { workspace: { use24HourClock: false } },
     };
 
     spyOn(Config.prototype, 'getRawValues').andCallFake(() => {

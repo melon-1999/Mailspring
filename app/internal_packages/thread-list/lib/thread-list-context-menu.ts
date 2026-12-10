@@ -272,11 +272,10 @@ export default class ThreadListContextMenu {
   }
 
   markAsReadItem(): TemplateItem | null {
-    const unread = this.threads.every((t) => t.unread === false);
-    const dir = unread ? localized('Unread') : localized('Read');
+    const allRead = this.threads.every((t) => t.unread === false);
 
     return {
-      label: localized(`Mark as %@`, dir),
+      label: allRead ? localized('Mark as Unread') : localized('Mark as Read'),
       click: () => {
         Actions.queueTask(
           TaskFactory.taskForInvertingUnread({
@@ -290,10 +289,9 @@ export default class ThreadListContextMenu {
 
   markAsSpamItem(): TemplateItem | null {
     const allInSpam = this.threads.every((item) => item.folders.some((c) => c.role === 'spam'));
-    const dir = allInSpam ? localized('Not Spam') : localized('Spam');
 
     return {
-      label: localized(`Mark as %@`, dir),
+      label: allInSpam ? localized('Mark as Not Spam') : localized('Mark as Spam'),
       click: () => {
         Actions.queueTasks(
           allInSpam

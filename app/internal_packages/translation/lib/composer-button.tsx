@@ -2,7 +2,12 @@ import React, { useRef } from 'react';
 import { localized, Actions, Message, DraftEditingSession } from 'mailspring-exports';
 
 import { Menu, RetinaImg } from 'mailspring-component-kit';
-import { TranslatePopupOptions, translateMessageBody, ensureTranslationKey } from './service';
+import {
+  TranslatePopupOptions,
+  translateMessageBody,
+  ensureTranslationKey,
+  languageName,
+} from './service';
 
 type Props = { draft: Message; session: DraftEditingSession };
 
@@ -30,7 +35,7 @@ const TranslateComposerButtonInner: React.FC<Props> = ({ draft, session }) => {
         className="translate-language-picker"
         items={Object.keys(TranslatePopupOptions)}
         itemKey={(item) => item}
-        itemContent={(item) => item}
+        itemContent={(item) => languageName(TranslatePopupOptions[item])}
         headerComponents={[<span key="header">{localized('Translate')}:</span>]}
         defaultSelectedIndex={-1}
         onSelect={onTranslate}

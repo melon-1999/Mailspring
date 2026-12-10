@@ -1,4 +1,12 @@
-import { localized } from './intl';
+import { localized, getCurrentLocale } from './intl';
+
+/** Whether the interface language writes times as 14:00, which sets the clock's default. */
+function localeUses24HourClock(): boolean {
+  const { hourCycle } = new Intl.DateTimeFormat(getCurrentLocale() || undefined, {
+    hour: 'numeric',
+  }).resolvedOptions();
+  return hourCycle === 'h23' || hourCycle === 'h24';
+}
 
 export default {
   core: {
@@ -85,7 +93,7 @@ export default {
           },
           use24HourClock: {
             type: 'boolean',
-            default: false,
+            default: localeUses24HourClock(),
             title: localized('Use 24-hour clock'),
           },
           menubarStyle: {
