@@ -16,7 +16,6 @@ import { accountStatus } from './account-status';
 
 const ICONS_BY_TAB_ID = {
   General: SVGIcons.Settings,
-  Subscription: SVGIcons.PersonCircle,
   Appearance: SVGIcons.Palette,
   Notifications: SVGIcons.BellOutline,
   Mail: SVGIcons.EnvelopeOutline,
@@ -26,6 +25,7 @@ const ICONS_BY_TAB_ID = {
   MCP: SVGIcons.Plug,
   Signatures: SVGIcons.Signature,
   Templates: SVGIcons.Template,
+  Help: SVGIcons.Help,
 };
 
 interface PreferencesSidebarProps {

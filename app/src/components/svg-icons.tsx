@@ -128,6 +128,7 @@ export const Location = symbolIcon('Location', D_LOCATION_ON);
 export const More = symbolIcon('More', D_MORE_HORIZ);
 export const AlertTriangle = symbolIcon('AlertTriangle', D_WARNING);
 export const InfoCircle = symbolIcon('InfoCircle', D_INFO);
+export const Help = symbolIcon('Help', D_QUESTION_MARK);
 export const ArrowUp = symbolIcon('ArrowUp', D_ARROW_UPWARD);
 export const ArrowDown = symbolIcon('ArrowDown', D_ARROW_DOWNWARD);
 export const ArrowLeft = symbolIcon('ArrowLeft', D_ARROW_BACK);

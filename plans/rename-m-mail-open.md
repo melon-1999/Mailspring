@@ -122,7 +122,8 @@ listed under step 3.
 ## Step 4: website calls (analysis section 2)
 
 Done:
-- Help menu opens this repo's README; "Getting Started Guide" and "Community" are gone.
+- Help menu opens the help page inside the app (plugin `app/internal_packages/help`, a tab
+  in Preferences); "Getting Started Guide" and "Community" are gone.
 - Docs links in dialogs and onboarding point to the provider's own help page (Google,
   Microsoft, Yahoo) or are removed (search tips, templates guide, password error, crash
   dialog, default mail client on Linux).
@@ -150,7 +151,10 @@ Open:
   social icons still load from getmailspring.com for whoever opens the mail. Saving the
   signature again from the editor replaces them.
 - Social links as words is a stopgap; icons shipped with the app need own artwork.
-- README still is upstream's and links to getmailspring.com; the Help menu now opens it.
+- README still is upstream's and links to getmailspring.com.
+- The help page's texts exist in English and German only; other languages see English.
+  Its texts live in `app/internal_packages/help/lib/help-content.ts` and must follow the
+  app when a feature changes.
 - The sign-in complete page and two other new texts exist in English and German only.
 - Not tested in the app: adding an account (the new sign-in complete page), onboarding from
   an empty data folder.

@@ -34,6 +34,13 @@ const settingsMenuTemplate = (): Electron.MenuItemConstructorOptions[] => [
     click: () => Actions.openPreferences(),
   },
   {
+    label: localized('Help'),
+    click: () => {
+      Actions.openPreferences();
+      Actions.switchPreferencesTab('Help');
+    },
+  },
+  {
     label: `${localized('Change Theme')}...`,
     click: () => AppEnv.commands.dispatch('window:launch-theme-picker'),
   },

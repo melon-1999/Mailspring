@@ -26,7 +26,6 @@ import FileListCache from './file-list-cache';
 import ConfigMigrator from './config-migrator';
 import ApplicationMenu from './application-menu';
 import AutoUpdateManager from './autoupdate-manager';
-import { REPO_URL } from '../update-source';
 import SystemAccentWatcher from './system-accent-watcher';
 import SystemTrayManager from './system-tray-manager';
 import { DefaultClientHelper } from '../default-client-helper';
@@ -516,7 +515,10 @@ export default class Application extends EventEmitter {
     });
 
     this.on('application:view-help', () => {
-      shell.openExternal(`${REPO_URL}#readme`);
+      const main = this.windowManager.get(WindowManager.MAIN_WINDOW);
+      if (main) {
+        main.sendMessage('open-help');
+      }
     });
 
     this.on('application:open-preferences', () => {

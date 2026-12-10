@@ -1,0 +1,102 @@
+@import 'ui-variables';
+
+.container-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  width: 100%;
+  max-width: 920px;
+
+  .help-topics {
+    flex: 0 0 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+  }
+
+  .help-search {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border: 1px solid @border-color-divider;
+    border-radius: 6px;
+    background: @background-primary;
+    color: @text-color;
+  }
+
+  .help-topic {
+    text-align: left;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: @text-color;
+    cursor: default;
+
+    &:hover {
+      background: fadeout(@text-color, 94%);
+    }
+    &.selected {
+      // The accent can be a CSS variable, which Less cannot fade.
+      background: color-mix(in srgb, @accent-primary 15%, transparent);
+      font-weight: 500;
+    }
+    &:focus-visible {
+      outline: 2px solid @accent-primary;
+      outline-offset: -2px;
+    }
+  }
+
+  .help-article {
+    flex: 1;
+    min-width: 0;
+    max-width: 62ch;
+    line-height: 1.55;
+    color: @text-color;
+    user-select: text;
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.5em;
+      font-weight: 500;
+      color: @text-color-heading;
+    }
+    h3 {
+      margin: 22px 0 6px;
+      font-size: 1.05em;
+      font-weight: 600;
+      color: @text-color-heading;
+    }
+    p {
+      margin: 0 0 10px;
+    }
+    ol,
+    ul {
+      margin: 0 0 12px;
+      padding-left: 22px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 4px 14px;
+      margin: 0 0 12px;
+    }
+    dd {
+      margin: 0;
+    }
+    code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: fadeout(@text-color, 92%);
+      font-size: 0.92em;
+    }
+  }
+
+  .help-empty {
+    color: @text-color-subtle;
+  }
+}
