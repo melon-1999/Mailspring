@@ -2,6 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import { ipcRenderer } from 'electron';
 import { localized } from '../intl';
+import { PRODUCT_NAME } from '../product-name';
 import _ from 'underscore';
 
 import { Task } from './tasks/task';
@@ -188,9 +189,9 @@ export default class MailsyncBridge {
       phrase = 'enabled';
       message =
         `Verbose logging will be enabled for the next thirty minutes. This records ` +
-        `all network traffic to your mail providers and will be quite slow. Restart Mailspring ` +
+        `all network traffic to your mail providers and will be quite slow. Restart ${PRODUCT_NAME} ` +
         `and wait for your problem to occur, and then submit mailsync-***.log files located ` +
-        `in the directory: \n\n${configDirPath}.\n\nMailspring will now restart.`;
+        `in the directory: \n\n${configDirPath}.\n\n${PRODUCT_NAME} will now restart.`;
     }
     AppEnv.showErrorDialog({
       title: localized(`Verbose logging is now %@`, phrase),

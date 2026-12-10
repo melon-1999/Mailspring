@@ -8,6 +8,7 @@ import { BrowserWindow, Menu, app } from 'electron';
 import { developerToolsAvailable } from '../developer-tools';
 const Utils = require('../flux/models/utils');
 const { localized } = require('../intl');
+const { PRODUCT_NAME } = require('../product-name');
 
 // Used to manage the global application menu.
 //
@@ -235,7 +236,7 @@ export default class ApplicationMenu {
   getDefaultTemplate() {
     return [
       {
-        label: 'Mailspring',
+        label: PRODUCT_NAME,
         submenu: [
           { label: localized('Check for Updates'), metadata: { autoUpdate: true } },
           {

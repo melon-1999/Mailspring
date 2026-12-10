@@ -1,11 +1,12 @@
 const { localized } = require('../src/intl');
+const { PRODUCT_NAME } = require('../src/product-name');
 const { developerToolsAvailable } = require('../src/developer-tools');
 
 module.exports = {
   menu: [
     {
       id: 'Mailspring',
-      label: 'Mailspring',
+      label: PRODUCT_NAME,
       submenu: [
         { label: localized('About Mailspring'), command: 'application:about' },
         { label: localized('View License'), command: 'application:view-license' },

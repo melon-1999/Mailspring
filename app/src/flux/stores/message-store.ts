@@ -10,6 +10,7 @@ import FocusedPerspectiveStore from './focused-perspective-store';
 import FocusedContentStore from './focused-content-store';
 import * as ExtensionRegistry from '../../registries/extension-registry';
 import electron from 'electron';
+import { PRODUCT_NAME } from '../../product-name';
 import { MessageViewExtension } from 'mailspring-exports';
 import { DatabaseChangeRecord } from './database-change-record';
 
@@ -224,7 +225,7 @@ class _MessageStore extends MailspringStore {
   }
 
   _setWindowTitle() {
-    const title = 'Mailspring' + (this._thread ? ' · ' + this._thread.subject : '');
+    const title = PRODUCT_NAME + (this._thread ? ' · ' + this._thread.subject : '');
     require('@electron/remote').getCurrentWindow().setTitle(title);
   }
 

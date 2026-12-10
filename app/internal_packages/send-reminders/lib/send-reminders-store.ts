@@ -10,6 +10,7 @@ import {
 import MailspringStore from 'mailspring-store';
 
 import { PLUGIN_ID } from './send-reminders-constants';
+import { PRODUCT_NAME } from '../../../src/product-name';
 import { updateReminderMetadata } from './send-reminders-utils';
 
 class SendRemindersStore extends MailspringStore {
@@ -29,9 +30,8 @@ class SendRemindersStore extends MailspringStore {
 
   _sendReminderEmail = async (thread: Thread, sentHeaderMessageId: string) => {
     const body = `
-      <strong>Mailspring Reminder:</strong> This thread has been moved to the top of
-      your inbox by Mailspring because no one has replied to your message.</p>
-      <p>--The Mailspring Team</p>`;
+      <strong>${PRODUCT_NAME} Reminder:</strong> This thread has been moved to the top of
+      your inbox by ${PRODUCT_NAME} because no one has replied to your message.</p>`;
 
     const draft = await DraftFactory.createDraftForResurfacing(thread, sentHeaderMessageId, body);
     Actions.queueTask(SendDraftTask.forSending(draft, { silent: true }));

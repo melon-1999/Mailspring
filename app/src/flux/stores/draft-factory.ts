@@ -6,6 +6,7 @@ import AttachmentStore from './attachment-store';
 import FocusedPerspectiveStore from './focused-perspective-store';
 import FocusedContentStore from './focused-content-store';
 import { localized } from '../../intl';
+import { PRODUCT_NAME } from '../../product-name';
 import { Contact } from '../models/contact';
 import { Message } from '../models/message';
 import MessageUtils from '../models/message-utils';
@@ -307,7 +308,9 @@ class DraftFactory {
     }
 
     return this.createDraft({
-      from: [new Contact({ email: account.emailAddress, name: `${account.name} via Mailspring` })],
+      from: [
+        new Contact({ email: account.emailAddress, name: `${account.name} via ${PRODUCT_NAME}` }),
+      ],
       to: [account.defaultMe()],
       cc: [],
       pristine: false,

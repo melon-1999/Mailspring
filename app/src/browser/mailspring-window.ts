@@ -6,6 +6,7 @@ import { EventEmitter } from 'events';
 import { isWaylandSession } from './is-wayland';
 import { developerToolsAvailable } from '../developer-tools';
 import { localized } from '../intl';
+import { PRODUCT_NAME } from '../product-name';
 import { XDG_DATA_PATHS, getFirstExistingPath } from '../utils/xdg-paths';
 import { prepareViewWebview, guardViewGuest } from './view-sessions';
 
@@ -118,7 +119,7 @@ export default class MailspringWindow extends EventEmitter {
     type GetConstructorArgs<T> = T extends new (options: infer U) => any ? U : never;
     const browserWindowOptions: GetConstructorArgs<typeof BrowserWindow> = {
       show: false,
-      title: title || 'Mailspring',
+      title: title || PRODUCT_NAME,
       frame,
       width,
       height,

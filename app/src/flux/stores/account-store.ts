@@ -4,6 +4,7 @@ import _ from 'underscore';
 
 import MailspringStore from 'mailspring-store';
 import KeyManager from '../../key-manager';
+import { PRODUCT_NAME } from '../../product-name';
 import { revokeOAuthGrant } from '../../oauth-revocation';
 import * as Actions from '../actions';
 import { Account } from '../models/account';
@@ -128,7 +129,7 @@ class _AccountStore extends MailspringStore {
 
     if (message && AppEnv.isMainWindow()) {
       AppEnv.showErrorDialog(
-        `Mailspring was unable to load your account preferences.\n\n${message}`
+        `${PRODUCT_NAME} was unable to load your account preferences.\n\n${message}`
       );
     }
   };

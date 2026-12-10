@@ -1,4 +1,5 @@
 import { completeAnswer, splitChatPrompt } from './local-model-provider';
+import { PRODUCT_NAME } from '../product-name';
 
 /**
  * OpenRouter's OpenAI-compatible Chat Completions API, the remote engine behind the AI service
@@ -11,7 +12,7 @@ import { completeAnswer, splitChatPrompt } from './local-model-provider';
 
 const BASE_URL = 'https://openrouter.ai/api/v1';
 // OpenRouter's app attribution headers (https://openrouter.ai/docs/api-reference/overview).
-const ATTRIBUTION = { 'HTTP-Referer': 'https://getmailspring.com', 'X-Title': 'Mailspring' };
+const ATTRIBUTION = { 'X-Title': PRODUCT_NAME };
 const RETRYABLE = new Set([408, 429, 500, 502, 503, 504]);
 const MAX_RETRIES = 2;
 // A hung request would hold one of the service's few remote slots, and enough of them stall

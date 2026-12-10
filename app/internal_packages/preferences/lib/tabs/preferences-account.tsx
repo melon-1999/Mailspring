@@ -26,6 +26,7 @@ import { developerToolsAvailable } from '../../../../src/developer-tools';
 import { AccountIcon } from '../account-icon';
 import { accountStatus } from '../account-status';
 import { confirm } from './confirm';
+import { PRODUCT_NAME } from '../../../../src/product-name';
 import { FolderMappingSection } from './folder-mapping-section';
 import { SignaturesSection } from './signatures-section';
 
@@ -239,7 +240,7 @@ export class PreferencesAccount extends Component<
     try {
       const logs = await AppEnv.mailsyncBridge.tailClientLog(id);
       const result = [
-        `Mailspring Version: ${AppEnv.getVersion()}`,
+        `${PRODUCT_NAME} Version: ${AppEnv.getVersion()}`,
         `Platform: ${process.platform}`,
         `Account State: ${syncState}`,
         `Account Provider: ${provider}`,
