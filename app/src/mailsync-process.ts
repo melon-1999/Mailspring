@@ -368,7 +368,7 @@ export class MailsyncProcess extends EventEmitter {
             // mailsync error codes, etc.) into a single unactionable issue keyed
             // off whichever message happened to report first. Group by the raw
             // mailsync error code instead, which is what actually distinguishes
-            // one failure mode from another (see error-logger-extensions/sentry-error-reporter.js).
+            // one failure mode from another.
             (error as any).fingerprint = [
               'mailsync-classified-error',
               response.error || 'unrecognized',

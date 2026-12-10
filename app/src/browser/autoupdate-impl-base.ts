@@ -2,8 +2,7 @@ import { EventEmitter } from 'events';
 import https from 'https';
 import { shell } from 'electron';
 import url from 'url';
-
-const FALLBACK_DOWNLOAD_URL = 'https://getmailspring.com/download';
+import { RELEASES_PAGE_URL } from '../update-source';
 
 function safeHttpUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -113,6 +112,6 @@ export default class AutoupdateImplBase extends EventEmitter {
 
   /* Public: Install the update. */
   quitAndInstall() {
-    shell.openExternal(safeHttpUrl(this.lastRetrievedUpdateURL) ?? FALLBACK_DOWNLOAD_URL);
+    shell.openExternal(safeHttpUrl(this.lastRetrievedUpdateURL) ?? RELEASES_PAGE_URL);
   }
 }

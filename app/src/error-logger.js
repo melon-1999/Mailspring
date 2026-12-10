@@ -9,7 +9,6 @@ if (process.type === 'renderer') {
 }
 
 var appVersion = app.getVersion();
-var SentryErrorReporter = require('./error-logger-extensions/sentry-error-reporter');
 
 // A globally available ErrorLogger that can report errors to various
 // sources and enhance error functionality.
@@ -39,13 +38,7 @@ module.exports = ErrorLogger = (function () {
 
     this._extendNativeConsole();
 
-    this.extensions = [
-      new SentryErrorReporter({
-        inSpecMode: args.inSpecMode,
-        inDevMode: args.inDevMode,
-        resourcePath: args.resourcePath,
-      }),
-    ];
+    this.extensions = [];
 
     if (this.inSpecMode) {
       return;
@@ -162,9 +155,8 @@ module.exports = ErrorLogger = (function () {
     require('electron').crashReporter.start({
       productName: 'Mailspring',
       companyName: 'Mailspring',
-      submitURL: `https://id.getmailspring.com/report-crash?ver=${appVersion}&platform=${process.platform}`,
-      uploadToServer: true,
-      autoSubmit: true,
+      // Crash dumps stay on this machine; there is no server of ours to receive them.
+      uploadToServer: false,
       extra: {
         ver: appVersion,
         platform: process.platform,

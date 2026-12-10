@@ -2,9 +2,9 @@
 import { dialog, nativeImage } from 'electron';
 import { EventEmitter } from 'events';
 import path from 'path';
-import os from 'os';
 import fs from 'fs';
 import { localized } from '../intl';
+import { UPDATE_FEED_URL } from '../update-source';
 
 let autoUpdater = null;
 
@@ -15,14 +15,12 @@ const UpdateAvailableState = 'update-available';
 const NoUpdateAvailableState = 'no-update-available';
 const UnsupportedState = 'unsupported';
 const ErrorState = 'error';
-const preferredChannel = 'stable';
 
 export default class AutoUpdateManager extends EventEmitter {
   state = IdleState;
   version: string;
   config: import('../config').default;
   specMode: boolean;
-  preferredChannel: string;
   feedURL: string;
   releaseNotes: string;
   releaseVersion: string;
@@ -33,57 +31,22 @@ export default class AutoUpdateManager extends EventEmitter {
     this.version = version;
     this.config = config;
     this.specMode = specMode;
-    this.preferredChannel = preferredChannel;
 
     this.updateFeedURL();
-    this.config.onDidChange('identity.id', this.updateFeedURL);
 
     setTimeout(() => this.setupAutoUpdater(), 0);
   }
 
   updateFeedURL = () => {
-    const params = {
-      platform: process.platform,
-      arch: process.arch,
-      version: this.version,
-      id: this.config.get('identity.id') || 'anonymous',
-      channel: this.preferredChannel,
-    };
-
-    // If we're on the x64 Mac build, but the machine has an Apple-branded
-    // processor, switch the user to the arm64 build.
-    if (params.platform === 'darwin' && process.arch === 'x64') {
-      const cpus = os.cpus();
-      if (cpus.length && cpus[0].model.startsWith('Apple ')) {
-        params.arch = 'arm64';
-      }
-    }
-
-    let host = `updates.getmailspring.com`;
-    if (this.config.get('env') === 'staging') {
-      host = `updates-staging.getmailspring.com`;
-    }
-
-    // osVersion lets the server hold back releases this OS can't run (#3074). Squirrel.Windows
-    // can't take query params (Squirrel/Squirrel.Windows#132), but Update.exe is only ever
-    // handed the release directory from the response, never this URL.
-    const osVersion = encodeURIComponent(process.getSystemVersion());
-    this.feedURL = `https://${host}/check/${params.platform}/${params.arch}/${params.version}/${params.id}/${params.channel}?osVersion=${osVersion}`;
+    this.feedURL = UPDATE_FEED_URL;
     if (autoUpdater) {
       autoUpdater.setFeedURL(this.feedURL);
     }
   };
 
   setupAutoUpdater() {
-    if (process.platform === 'win32') {
-      const Impl = require('./autoupdate-impl-win32').default;
-      autoUpdater = new Impl();
-    } else if (process.platform === 'linux') {
-      const Impl = require('./autoupdate-impl-base').default;
-      autoUpdater = new Impl();
-    } else {
-      autoUpdater = require('electron').autoUpdater;
-    }
+    const Impl = require('./autoupdate-impl-github').default;
+    autoUpdater = new Impl(this.version);
 
     autoUpdater.on('error', (error) => {
       if (this.specMode) return;
