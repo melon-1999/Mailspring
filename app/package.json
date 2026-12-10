@@ -1,6 +1,7 @@
 {
   "name": "mailspring",
   "productName": "Mailspring",
+  "appBundleId": "com.melondevsolutions.mmail",
   "desktopName": "Mailspring.desktop",
   "version": "2.0.1",
   "repository": {

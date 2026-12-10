@@ -9,6 +9,7 @@ Section numbers refer to the analysis.
   Sentry reporter removed.
 - Step 2: the visible name in texts, window titles and menus (see "Left over from step 2"
   for what it deliberately does not touch).
+- Step 3: data folder, bundle id, Mac app name, Message-ID domain (details below).
 
 ## Left over from step 1 (updates)
 
@@ -27,9 +28,6 @@ Section numbers refer to the analysis.
 
 - Icon: app icon, tray icons, DMG background, Windows and Linux icons are still Mailspring
   artwork. Needs an M-Mail icon first.
-- `productName` in `app/package.json`, `app.setName`, the `.app` bundle name and the Dock
-  and menu-bar name of a packaged build still say Mailspring. On macOS the keychain entry
-  for saved passwords is named after the app name, so this moves to step 3.
 - About window, licence page (`app/static/all_licenses*.html`), README, CONTRIBUTING,
   issue templates.
 - Texts that become untrue rather than just renamed, for example "Crash reports have been
@@ -39,15 +37,32 @@ Section numbers refer to the analysis.
 
 ## Step 3: data folder, bundle id, keychain (analysis 1c)
 
-- Data folder `Mailspring` / `Mailspring-dev` / `Mailspring-spec` to `M-Mail...`, with a
-  one-time copy of the old folder.
-- Bundle id `com.mailspring.mailspring` to an own one.
-- `productName` and app name to `M-Mail`. Test first whether saved account passwords stay
-  readable; if not, they must be typed once more.
-- `Message-ID` domain `@getmailspring.com` in sent mail (`draft-factory.ts:69`): use the
-  sender's domain.
+Done:
+- Data folder is `M-Mail` / `M-Mail-dev` / `M-Mail-spec`. The first start copies the old
+  `Mailspring...` folder (without caches) and leaves it in place
+  (`app/src/browser/data-folder.js`). Seen working in the dev app: both accounts sync from
+  the new folder, saved passwords readable.
+- Bundle id is `com.melondevsolutions.mmail` (`appBundleId` in `app/package.json`). The id
+  is a choice made here; change it before the first release if another is wanted.
+- The Mac app is built as `M-Mail.app` (`MAC_APP_NAME` in `app/build/build.js`), which sets
+  the Dock and menu-bar name.
+- `Message-ID` of new mail ends in the sender's own domain.
+
+Decided: `productName` in `app/package.json` stays `Mailspring`. Electron names the keychain
+entry after it ("Mailspring Safe Storage"), and that entry holds the key for every saved
+account password. Renaming it would make all accounts ask for their password again. The
+name is only visible in Keychain Access and in the one keychain prompt macOS shows.
+
+Open:
+- No packaged build has been made. Not verified: bundle name and id in a real build, and
+  that macOS asks once for access to "Mailspring Safe Storage" and then reads the passwords.
+- The old data folder is never deleted. Remove `Mailspring-dev` by hand once M-Mail has
+  run fine for a while.
 - `X-Mailer` / `User-Agent` of sent mail: set by the sync engine, not checked.
-- Windows-only names: `Mailspring.lnk`, `registeredAppUser=Mailspring`, registry files.
+- Windows and Linux still build as Mailspring: `Mailspring.exe`, `Mailspring.lnk`,
+  `registeredAppUser=Mailspring`, `com.squirrel.mailspring.mailspring`, `.desktop` file.
+- `app/build/resources/mac/entitlements.plist` carries upstream's team id and bundle id;
+  it only matters once builds are signed.
 
 ## Step 4: website calls (analysis section 2)
 

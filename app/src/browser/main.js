@@ -37,22 +37,27 @@ const { app, session, protocol } = require('electron');
 const path = require('path');
 const { developerToolsAvailable } = require('../developer-tools');
 const { claimSingleInstance } = require('./single-instance');
+const { folderNamesFor, adoptPreviousDataFolder } = require('./data-folder');
 
 if (typeof process.setFdLimit === 'function') {
   process.setFdLimit(1024);
 }
 
 const setupConfigDir = args => {
-  let dirname = 'Mailspring';
-  if (args.devMode) {
-    dirname = 'Mailspring-dev';
-  }
-  if (args.specMode) {
-    dirname = 'Mailspring-spec';
+  const folderNames = folderNamesFor(args);
+  const usesDefaultFolder = !args.configDirPath && !(process.platform === 'linux' && process.env.SNAP);
+  if (usesDefaultFolder) {
+    try {
+      adoptPreviousDataFolder(app.getPath('appData'), folderNames);
+    } catch (err) {
+      // Starting empty is better than not starting; the old folder is untouched.
+      console.error('Could not copy the previous data folder:', err);
+    }
   }
 
   // Check if a custom config dir was provided via --config-dir-path
-  let configDirPath = args.configDirPath || path.join(app.getPath('appData'), dirname);
+  let configDirPath =
+    args.configDirPath || path.join(app.getPath('appData'), folderNames.current);
 
   if (process.platform === 'linux' && process.env.SNAP) {
     // for linux snap, use the sandbox directory that is persisted between snap revisions

@@ -24,6 +24,13 @@ import {
 
 let DraftStore: typeof import('./draft-store').default = null;
 
+// A Message-ID is "<unique>@<domain>"; the sender's own domain is what mail servers and
+// spam filters expect there.
+function messageIdDomain(account: { emailAddress?: string }) {
+  const address = (account && account.emailAddress) || '';
+  return address.includes('@') ? address.split('@').pop() : 'localhost';
+}
+
 export type ReplyType = 'reply' | 'reply-all';
 export type ReplyBehavior = 'prefer-existing' | 'prefer-existing-if-pristine';
 
@@ -67,7 +74,7 @@ class DraftFactory {
       version: 0,
       unread: false,
       starred: false,
-      headerMessageId: `${crypto.randomUUID().toUpperCase()}@getmailspring.com`,
+      headerMessageId: `${crypto.randomUUID().toUpperCase()}@${messageIdDomain(account)}`,
       from: [account.defaultMe()],
       date: new Date(),
       draft: true,

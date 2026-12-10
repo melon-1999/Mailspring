@@ -26,6 +26,9 @@ const buildDir = path.join(appDir, 'build');
 const outputDir = path.join(appDir, 'dist');
 const tmpdir = path.resolve(os.tmpdir(), 'nylas-build');
 const packageJSON = require(path.join(appDir, 'package.json'));
+// Name of the bundle, and with it the Dock and menu-bar name. `productName` in package.json
+// stays as it is: Electron names the keychain entry that protects saved passwords after it.
+const MAC_APP_NAME = 'M-Mail';
 const { compilerOptions } = require(path.join(appDir, 'tsconfig.json'));
 
 /**
@@ -267,7 +270,7 @@ function buildPackagerOptions() {
     appVersion: packageJSON.version,
     platform,
     protocols: [
-      { name: 'Mailspring Protocol', schemes: ['mailspring'] },
+      { name: `${MAC_APP_NAME} Protocol`, schemes: ['mailspring'] },
       { name: 'Mailto Protocol', schemes: ['mailto'] },
     ],
     dir: appDir,
@@ -279,7 +282,7 @@ function buildPackagerOptions() {
       win32: path.resolve(appDir, 'build', 'resources', 'win', 'mailspring-square.ico'),
       linux: undefined,
     }[platform],
-    name: { darwin: 'Mailspring', win32: 'Mailspring', linux: 'mailspring' }[platform],
+    name: { darwin: MAC_APP_NAME, win32: 'Mailspring', linux: 'mailspring' }[platform],
     appCopyright: `Copyright (C) 2014-${new Date().getFullYear()} Foundry 376, LLC. All rights reserved.`,
     derefSymlinks: false,
     asar: {
@@ -377,7 +380,7 @@ function buildPackagerOptions() {
             // cannot match to a profile scoped to that binary.
             // Note: electron-osx-sign passes the .app bundle path (not the
             // inner executable path) when signing the top-level app bundle.
-            const isMainExecutable = filePath.endsWith('/Mailspring.app');
+            const isMainExecutable = filePath.endsWith(`/${MAC_APP_NAME}.app`);
             return {
               hardenedRuntime: true,
               entitlements: path.resolve(
@@ -415,7 +418,7 @@ function buildPackagerOptions() {
         ? [path.resolve(appDir, 'build', 'resources', 'mac', 'new-mail.mp3'), fmHelperPath]
             .filter(Boolean)
         : undefined,
-    appBundleId: 'com.mailspring.mailspring',
+    appBundleId: packageJSON.appBundleId,
     afterCopy: [
       runCopyPlatformSpecificResources,
       runWriteCommitHashIntoPackage,
@@ -450,14 +453,14 @@ async function runPackager() {
 }
 
 async function createMacZip() {
-  const zipPath = path.join(outputDir, 'Mailspring.zip');
+  const zipPath = path.join(outputDir, `${MAC_APP_NAME}.zip`);
   if (fs.existsSync(zipPath)) {
     fs.unlinkSync(zipPath);
   }
-  const cwd = path.join(outputDir, `Mailspring-darwin-${arch}`);
+  const cwd = path.join(outputDir, `${MAC_APP_NAME}-darwin-${arch}`);
   await spawn({
     cmd: 'zip',
-    args: ['-9', '-y', '-r', '-9', '-X', zipPath, 'Mailspring.app'],
+    args: ['-9', '-y', '-r', '-9', '-X', zipPath, `${MAC_APP_NAME}.app`],
     opts: { cwd },
   });
   console.log(`>> Created ${zipPath}`);

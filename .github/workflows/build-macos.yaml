@@ -74,7 +74,7 @@ jobs:
       - name: Rename artifacts
         if: matrix.arch == 'arm64'
         run: |
-          mv app/dist/Mailspring.zip app/dist/Mailspring-AppleSilicon.zip
+          mv app/dist/M-Mail.zip app/dist/M-Mail-AppleSilicon.zip
 
       - name: Sync artifacts to S3 bucket
         run: |

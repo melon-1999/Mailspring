@@ -4,7 +4,7 @@ import { shell } from 'electron';
 import { localized } from './intl';
 import pkg from './utils/package';
 
-const bundleIdentifier = 'com.mailspring.mailspring';
+const bundleIdentifier = pkg.appBundleId;
 
 interface DCH {
   available(): boolean;
