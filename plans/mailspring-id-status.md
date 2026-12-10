@@ -80,7 +80,6 @@ how it was built, what was skipped, and what is still missing. Background on eac
 - **Commit.** `fe696b3e3`.
 - **Tested.** The dialog and the way to the preferences in the app. A wrong key is rejected
   when saving, checked against DeepL with an invalid key.
-- **Not tested.** A real translation: no valid key was available.
 - **Limits.** DeepL knows about 30 languages, fewer than the list in
   `translation/lib/service.ts`; for the others DeepL answers with an error. The free plan
   allows 500,000 characters a month. Translated mail is sent to DeepL.
@@ -174,7 +173,10 @@ All five features were seen working end to end on 2026-12-09, in the dev app wit
   typing pause. The test found that the last characters typed before a pause were never
   checked; `grammar-check-plugins.tsx` now diffs the document again when the debounce timer
   fires.
-- **Translation with a DeepL key.** A Turkish mail was translated to German from the banner.
+- **Translation with a DeepL key.** A Turkish mail was translated to German from the banner,
+  and "Show original" brought the Turkish text back with the offer to translate again
+  (2026-12-10). In the composer, the translate button turned a German draft into English; the
+  saved draft holds the English text.
 - **Address book fields in the contact card.** A Google contact with company, title and phone
   shows all three and its picture. Contacts are fetched when the app starts, so a new contact
   appears after a relaunch.
