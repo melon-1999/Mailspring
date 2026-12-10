@@ -146,8 +146,15 @@ export class SyncbackEventTask extends Task {
 
   constructor(data: AttributeValues<typeof SyncbackEventTask.attributes> = {}) {
     super(data);
-    // canBeUndone is computed from undoData presence
     this.canBeUndone = !!this.undoData;
+  }
+
+  // A task sent to another window is rebuilt as `new Task()` followed by fromJSON, so the
+  // constructor sees no undoData.
+  fromJSON(json: any) {
+    super.fromJSON(json);
+    this.canBeUndone = !!this.undoData;
+    return this;
   }
 
   description(): string {

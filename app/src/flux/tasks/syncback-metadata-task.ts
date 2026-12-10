@@ -75,8 +75,16 @@ export class SyncbackMetadataTask extends Task {
 
   constructor(data: AttributeValues<typeof SyncbackMetadataTask.attributes> = {}) {
     super(data);
-    // canBeUndone is computed from undoValue presence
     this.canBeUndone = !!this.undoValue;
+  }
+
+  // A task sent to another window is rebuilt as `new Task()` followed by fromJSON, so the
+  // constructor sees no undoValue. Without this, Undo Send from a popout composer never
+  // reaches the main window's undo stack and shows no toast.
+  fromJSON(json: any) {
+    super.fromJSON(json);
+    this.canBeUndone = !!this.undoValue;
+    return this;
   }
 
   description() {
