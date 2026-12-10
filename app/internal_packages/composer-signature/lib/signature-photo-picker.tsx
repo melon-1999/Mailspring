@@ -41,10 +41,7 @@ const lookupURLs = (data: Record<string, string>) => ({
   gravatar: data.email
     ? `${ResolveSignatureData({ email: data.email, photoURL: 'gravatar' }).photoURL}&d=404`
     : null,
-  company:
-    data.email || data.websiteURL
-      ? ResolveSignatureData({ ...data, photoURL: 'company' }).photoURL
-      : null,
+  company: null,
 });
 
 interface SignaturePhotoPickerProps {

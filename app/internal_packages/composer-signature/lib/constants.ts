@@ -1,5 +1,4 @@
 import crypto from 'crypto';
-import URL from 'url';
 import { localized } from 'mailspring-exports';
 import ReactDOMServer from 'react-dom/server';
 import Templates from './templates';
@@ -121,10 +120,8 @@ export const ResolveSignatureData = (data: Record<string, string>) => {
   }
 
   if (data.photoURL === 'company') {
-    const domain =
-      (data.websiteURL && URL.parse(data.websiteURL).hostname) ||
-      (data.email && data.email.split('@').pop());
-    data.photoURL = `https://logo.getmailspring.com/company-logo/${domain}?msw=128&msh=128`;
+    // A choice older signatures may still hold; no logo service is asked anymore.
+    data.photoURL = '';
   }
 
   if (data.photoURL === 'custom') {

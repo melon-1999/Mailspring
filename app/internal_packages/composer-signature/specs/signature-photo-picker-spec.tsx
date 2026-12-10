@@ -21,8 +21,7 @@ describe('SignaturePhotoPicker', function () {
     view = null;
     onChange = jasmine.createSpy('onChange');
     spyOn(IdentityStore, 'identity').andReturn(null);
-    // Ada has no Gravatar, so it serves its generic picture unless asked for a 404. example.com
-    // has a logo.
+    // Ada has no Gravatar, so it serves its generic picture unless asked for a 404.
     spyOn(window, 'Image').andCallFake(() => {
       const img: any = {};
       Object.defineProperty(img, 'src', {
@@ -34,12 +33,12 @@ describe('SignaturePhotoPicker', function () {
 
   afterEach(cleanup);
 
-  it('offers Gravatar and the company logo only when they exist', async () => {
+  it('offers Gravatar only when it exists, and never looks up a company logo', async () => {
     show({ email: 'ada@example.com' });
     for (let i = 0; i < 10; i++) await Promise.resolve();
 
     expect(choices()).not.toContain('Gravatar Profile Photo');
-    expect(choices()).toContain('Company / Domain Logo');
+    expect(choices()).not.toContain('Company / Domain Logo');
   });
 
   it('keeps Image URL chosen while its field is emptied to retype it', () => {

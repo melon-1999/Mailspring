@@ -18,7 +18,7 @@ const AccountProviders = [
           "Office 365 accounts require IMAP and Authenticated SMTP to be enabled. Your organization's admin may need to enable these in the Microsoft 365 Admin Center. %@",
           <a
             style={{ fontWeight: 600 }}
-            href="https://getmailspring.com/docs/connecting-mailspring-to-microsoft-office-365-and-outlook-com"
+            href="https://learn.microsoft.com/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission"
           >
             {localized('Learn more')}
           </a>
@@ -61,7 +61,7 @@ const AccountProviders = [
           'If you have trouble connecting, you may need to enable IMAP and SMTP access in your Microsoft account settings. %@',
           <a
             style={{ fontWeight: 600 }}
-            href="https://getmailspring.com/docs/connecting-mailspring-to-microsoft-office-365-and-outlook-com"
+            href="https://support.microsoft.com/office/pop-imap-and-smtp-settings-for-outlook-com-d088b986-291d-42b8-9564-9c414e2aa040"
           >
             {localized('Learn more')}
           </a>

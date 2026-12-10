@@ -1,6 +1,5 @@
 import React from 'react';
 import { localized, DefaultClientHelper, SystemStartService } from 'mailspring-exports';
-import { shell } from 'electron';
 import { SettingsGroup, SettingsRow, Switch } from 'mailspring-component-kit';
 
 import ConfigSchemaItem from './config-schema-item';
@@ -56,13 +55,7 @@ class DefaultMailClientItem extends React.Component<
           <div
             className="btn btn-small"
             onClick={() => {
-              if (process.platform === 'win32') {
-                helper.registerForURLScheme('mailto');
-              } else {
-                shell.openExternal(
-                  'https://getmailspring.com/docs/choose-mailspring-as-the-default-mail-client-on-linux'
-                );
-              }
+              helper.registerForURLScheme('mailto');
             }}
           >
             {localized('Use Mailspring as default mail client')}

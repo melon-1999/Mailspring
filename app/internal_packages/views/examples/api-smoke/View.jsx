@@ -335,7 +335,7 @@ export default function ApiSmoke() {
             <button className="text-ms-accent" onClick={() => ui.search('from:linkedin.com')}>ui.search</button>
             <button className="text-ms-accent" onClick={() => ui.compose({ to: ['test@example.com'], subject: 'From a View', body: 'Hello\nfrom the smoke test' })}>ui.compose</button>
             <button className="text-ms-accent" onClick={() => linkedin.data[0] && ui.reply(linkedin.data[0].id)}>ui.reply</button>
-            <button className="text-ms-accent" onClick={() => ui.openExternal('https://getmailspring.com')}>ui.openExternal</button>
+            <button className="text-ms-accent" onClick={() => ui.openExternal('https://example.com')}>ui.openExternal</button>
           </>
         )}
       </div>

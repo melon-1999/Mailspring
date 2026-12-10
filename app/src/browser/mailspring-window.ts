@@ -450,7 +450,6 @@ export default class MailspringWindow extends EventEmitter {
           type: 'warning',
           buttons: [localized('Close Window'), localized('Reload'), localized('Keep It Open')],
           message: localized('Mailspring has crashed'),
-          detail: localized('Please report this issue to us at support@getmailspring.com.'),
         });
         if (chosen === 0) {
           this.browserWindow.destroy();

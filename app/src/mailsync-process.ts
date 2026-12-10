@@ -32,7 +32,7 @@ export const LocalizedErrorStrings = {
   ),
   ErrorInvalidAccount: localized(
     'This account is invalid or Mailspring could not find the Inbox or All Mail folder. %@',
-    'https://getmailspring.com/docs/enable-all-mail-folder-for-gmail'
+    'https://support.google.com/mail/answer/7126229'
   ),
   ErrorTLSNotAvailable: localized('TLS Not Available'),
   ErrorParse: localized('Parsing Error'),
@@ -79,7 +79,7 @@ export const LocalizedErrorStrings = {
   ),
   ErrorIdentityMissingFields: localized(
     'Your Mailspring ID is missing required fields - you may need to reset Mailspring. %@',
-    'https://getmailspring.com/docs/your-mailspring-id-is-missing-required-fields'
+    ''
   ),
 };
 

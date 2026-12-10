@@ -276,10 +276,10 @@ const CreatePageForForm = (FormComponent: React.ComponentType<any> & Record<stri
       let articleURL;
       if (account.emailAddress.includes('@yahoo.com')) {
         message = localized('Have you enabled access through Yahoo?');
-        articleURL = 'https://getmailspring.com/docs/adding-a-yahoo-account';
+        articleURL = 'https://help.yahoo.com/kb/SLN15241.html';
       } else {
         message = localized('Some providers require an app password.');
-        articleURL = 'https://getmailspring.com/docs/two-factor-authentication-app-passwords';
+        articleURL = 'https://support.google.com/accounts/answer/185833';
       }
       // We don't use a FormErrorMessage component because the content
       // we need to display has HTML.

@@ -218,21 +218,11 @@ class KeyManager {
     }
     this._fatalErrorReported = true;
 
-    const clickedButton = require('@electron/remote').dialog.showMessageBoxSync({
+    require('@electron/remote').dialog.showMessageBoxSync({
       type: 'error',
-      buttons: [localized('Mailspring Help'), localized('Quit')],
-      message:
-        err.message ||
-        localized(
-          `Mailspring could not store your password securely. For more information, visit %@`,
-          'https://getmailspring.com/docs/password-management-error'
-        ),
+      buttons: [localized('Quit')],
+      message: err.message || localized('Mailspring could not store your password securely.'),
     });
-
-    if (clickedButton == 0) {
-      const shell = require('electron').shell;
-      shell.openExternal('https://getmailspring.com/docs/password-management-error');
-    }
 
     // tell the app to exit and rethrow the error to ensure code relying
     // on the passwords being saved never runs (saving identity for example).

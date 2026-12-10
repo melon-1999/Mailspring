@@ -17,7 +17,6 @@ import SearchStore from './search-store';
 import TokenizingContenteditable from './tokenizing-contenteditable';
 
 import {
-  LearnMoreURL,
   TokenSuggestions,
   TokenSuggestionsForEmpty,
   TokenAndTermRegexp,
@@ -404,18 +403,7 @@ class ThreadSearchBar extends Component<ThreadSearchBarProps, ThreadSearchBarSta
               <div className="footer">
                 {localized(
                   'Pro tip: Combine search terms with AND and OR to create complex queries.'
-                )}{' '}
-                <a
-                  onMouseDown={(e) => {
-                    AppEnv.windowEventHandler.openLink({
-                      href: LearnMoreURL,
-                      metaKey: e.metaKey,
-                    });
-                    e.preventDefault();
-                  }}
-                >
-                  {localized('Learn more')} &gt;
-                </a>
+                )}
               </div>
             )}
           </div>

@@ -11,7 +11,7 @@ import {
   SettingsRow,
   TextField,
 } from 'mailspring-component-kit';
-import { Actions, localized, localizedReactFragment } from 'mailspring-exports';
+import { Actions, localized } from 'mailspring-exports';
 import { Value } from 'slate';
 
 import { confirm } from '../../preferences/lib/tabs/confirm';
@@ -118,12 +118,7 @@ class TemplateEditor extends React.Component<
               {localized(
                 'The subject is filled into your draft when you use the template. Leave it blank to keep the subject you already have.'
               )}{' '}
-              {localizedReactFragment(
-                'Changes are saved automatically. View the %@ for tips and tricks.',
-                <a href="https://getmailspring.com/docs/reply-faster-with-email-templates">
-                  {localized('Templates Guide')}
-                </a>
-              )}
+              {localized('Changes are saved automatically.')}
             </>
           }
         >

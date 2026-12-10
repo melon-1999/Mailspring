@@ -16,9 +16,6 @@ import {
 export const TokenAndTermRegexp = () =>
   /(^|\s)(i[ns]?|s[iu]?[nb]?[cj]?e?c?t?|fr?o?m?|to?|ha?s?|be?f?o?r?e?|af?t?e?r?)(?::? ?$|: ?("[^"]*"?|[^\s]+))/gi;
 
-export const LearnMoreURL =
-  'https://getmailspring.com/docs/search-with-advanced-gmail-style-queries';
-
 export const rankOfRole = (role: string) => {
   const rank = ['inbox', 'important', 'snoozed', 'sent', 'all', 'spam', 'trash'].indexOf(role);
   return rank !== -1 ? 20 - rank : -1000;

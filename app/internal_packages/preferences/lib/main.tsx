@@ -76,14 +76,6 @@ export function activate() {
   );
   PreferencesUIStore.registerPreferencesTab(
     new PreferencesUIStore.TabItem({
-      tabId: 'Subscription',
-      displayName: localized('Subscription'),
-      componentClassFn: () => require('./tabs/preferences-identity').default,
-      order: 9,
-    })
-  );
-  PreferencesUIStore.registerPreferencesTab(
-    new PreferencesUIStore.TabItem({
       tabId: 'Appearance',
       displayName: localized('Appearance'),
       componentClassFn: () => require('./tabs/preferences-appearance').default,

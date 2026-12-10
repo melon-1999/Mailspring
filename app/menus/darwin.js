@@ -278,9 +278,6 @@ module.exports = {
       label: localized('Help'),
       submenu: [
         { label: localized('Mailspring Help'), command: 'application:view-help' },
-        { type: 'separator' },
-        { label: localized('Getting Started Guide'), command: 'application:view-getting-started' },
-        { label: localized('Mailspring Community'), command: 'application:view-community' },
       ],
     },
   ],

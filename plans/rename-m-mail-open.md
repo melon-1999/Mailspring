@@ -10,6 +10,7 @@ Section numbers refer to the analysis.
 - Step 2: the visible name in texts, window titles and menus (see "Left over from step 2"
   for what it deliberately does not touch).
 - Step 3: data folder, bundle id, Mac app name, Message-ID domain (details below).
+- Step 4: links to the Mailspring website and the ways into a Mailspring ID (details below).
 
 ## Left over from step 1 (updates)
 
@@ -120,18 +121,40 @@ listed under step 3.
 
 ## Step 4: website calls (analysis section 2)
 
-Automatic calls still in the app:
-- `id.getmailspring.com` through `mailspring-api-request.ts`: identity refresh,
-  feature-usage events, and `IDENTITY_SERVER` handed to the sync engine.
-- `logo.getmailspring.com` company logo in the signature editor.
-- `www.getmailspring.com/signature-assets/*.gif` social icons in signature templates.
+Done:
+- Help menu opens this repo's README; "Getting Started Guide" and "Community" are gone.
+- Docs links in dialogs and onboarding point to the provider's own help page (Google,
+  Microsoft, Yahoo) or are removed (search tips, templates guide, password error, crash
+  dialog, default mail client on Linux).
+- After a Google or Microsoft sign-in the browser shows a local "You are signed in" text
+  instead of being sent to `id.getmailspring.com/oauth/finished`.
+- Onboarding no longer has the Mailspring ID sign-in page, the newsletter box or the
+  "Mailspring Pro" page. Preferences no longer has the Subscription tab. With that there is
+  no way left to sign in to a Mailspring ID from the app.
+- The signature editor no longer asks `logo.getmailspring.com` for a company logo, and
+  social links in signature templates are words instead of icons loaded from
+  `www.getmailspring.com`.
 
-Links and features:
-- Help menu, docs links in dialogs, onboarding help links, forum button on account errors,
-  `support@getmailspring.com` in two error texts (analysis 2b, one proposal per place).
-- Mailspring ID and Pro block: preferences tab, upgrade modal, ID sign-in and newsletter in
-  onboarding, link and open tracking, thread sharing, activity share button, Views sharing
-  and authoring proxy (analysis 2c).
+Open:
+- Code for the ID server is still there and only unreachable: `mailspring-api-request.ts`
+  refuses every request without an identity, and nothing can create one anymore. A config
+  copied from an upstream install that already holds an identity would keep the ID
+  features alive and call `id.getmailspring.com`. Closing that means making
+  `IdentityStore` ignore a stored identity.
+- The sync engine is still handed `IDENTITY_SERVER`; what it calls by itself is not checked.
+- Plugins that only load with an identity are still in the tree: `link-tracking`,
+  `open-tracking`, `thread-sharing`, `activity`. Also `feature-used-up-modal.tsx`,
+  `please-subscribe-notif.tsx`, the ID webview code and the Views authoring and sharing
+  clients. Decide: delete, or keep for an own server.
+- Signatures saved earlier keep what they contain: an old company logo URL or the old
+  social icons still load from getmailspring.com for whoever opens the mail. Saving the
+  signature again from the editor replaces them.
+- Social links as words is a stopgap; icons shipped with the app need own artwork.
+- README still is upstream's and links to getmailspring.com; the Help menu now opens it.
+- The sign-in complete page and two other new texts exist in English and German only.
+- Not tested in the app: adding an account (the new sign-in complete page), onboarding from
+  an empty data folder.
+- `scripts/postinstall.js` still downloads the sync engine from upstream's S3 bucket.
 
 ## Later, optional
 

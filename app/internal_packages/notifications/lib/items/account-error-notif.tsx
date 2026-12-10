@@ -1,4 +1,4 @@
-import { shell, ipcRenderer } from 'electron';
+import { ipcRenderer } from 'electron';
 import React from 'react';
 import { localized, Account, AccountStore, Actions, KeyManager } from 'mailspring-exports';
 import { Notification } from 'mailspring-component-kit';
@@ -32,22 +32,6 @@ export default class AccountErrorNotification extends React.Component<
   componentWillUnmount() {
     this.unlisten();
   }
-
-  _onContactSupport = (erroredAccount: Account) => {
-    // Pre-fill a new topic in the community forum's Sync Issues category.
-    let url = 'https://community.getmailspring.com/new-topic?category=sync';
-    if (erroredAccount) {
-      const { syncError } = erroredAccount;
-      if (syncError != null) {
-        url += `&title=${encodeURIComponent('Sync Error')}`;
-        const body = encodeURIComponent(
-          `Sync Error:\n\`\`\`\n${JSON.stringify(syncError, null, 2)}\n\`\`\``
-        );
-        url += `&body=${body}`;
-      }
-    }
-    shell.openExternal(url);
-  };
 
   _onReconnect = async (account: Account) => {
     ipcRenderer.send('command', 'application:add-account', {
