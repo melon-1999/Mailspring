@@ -1,6 +1,7 @@
 import { localized, Actions, AccountStore } from 'mailspring-exports';
 import MailspringStore from 'mailspring-store';
 import _ from 'underscore';
+import { deleteDroppedSignatureImages } from '../../signature-images';
 
 export interface IDefaultSignatures {
   [accountId: string]: string;
@@ -86,15 +87,25 @@ class _SignatureStore extends MailspringStore {
     AppEnv.config.set(`defaultSignatures`, this.defaultSignatures);
   }
 
+  /** Every signature's HTML, to tell whether a stored picture is still shown somewhere. */
+  _allBodies() {
+    return Object.values(this.signatures)
+      .map((s) => s.body)
+      .join(' ');
+  }
+
   _onRemoveSignature = (signatureToDelete: ISignature) => {
     this.signatures = Object.assign({}, this.signatures);
     delete this.signatures[signatureToDelete.id];
+    deleteDroppedSignatureImages(signatureToDelete.body, this._allBodies());
     this.trigger();
     this._saveSignatures();
   };
 
   _onUpsertSignature = (signature: ISignature, id: string) => {
+    const previous = this.signatures[id];
     this.signatures[id] = signature;
+    if (previous) deleteDroppedSignatureImages(previous.body, this._allBodies());
     this.trigger();
     this._saveSignatures();
   };

@@ -11,7 +11,6 @@ import {
 import { HasTutorialTip } from 'mailspring-component-kit';
 
 import SendLaterButton from './send-later-button';
-import SendLaterStatus from './send-later-status';
 import { PLUGIN_ID } from './send-later-constants';
 
 let unlisten = null;
@@ -64,7 +63,6 @@ function handleMetadataExpiration(change) {
 
 export function activate() {
   ComponentRegistry.register(SendLaterButtonWithTip, { role: 'Composer:ActionButton' });
-  ComponentRegistry.register(SendLaterStatus, { role: 'DraftList:DraftStatus' });
 
   if (AppEnv.isMainWindow()) {
     unlisten = DatabaseStore.listen(handleMetadataExpiration);
@@ -73,7 +71,6 @@ export function activate() {
 
 export function deactivate() {
   ComponentRegistry.unregister(SendLaterButtonWithTip);
-  ComponentRegistry.unregister(SendLaterStatus);
   if (unlisten) {
     unlisten();
   }

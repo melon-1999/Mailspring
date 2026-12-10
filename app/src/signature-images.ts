@@ -24,6 +24,10 @@ export async function saveSignatureImage(filename: string, bytes: Buffer): Promi
   return pathToFileURL(target).href;
 }
 
+// Set on an embedded picture's <img> so a draft that comes back from Undo Send can show the
+// stored picture again; its `cid:` URL means nothing to the signature block in the editor.
+const STORED_NAME_ATTR = 'data-signature-image';
+
 export function isSignatureImageURL(url: string) {
   return localPathForImageURL(url) !== null;
 }
@@ -77,8 +81,49 @@ export async function embedSignatureImages(
       contentIdByPath.set(filePath, file.contentId);
     }
     img.setAttribute('src', `cid:${contentIdByPath.get(filePath)}`);
+    img.setAttribute(STORED_NAME_ATTR, path.basename(filePath));
   }
 
   if (added.length === 0) return null;
   return { body: root.innerHTML, files: [...draft.files, ...added] };
+}
+
+/**
+ * Undoes embedSignatureImages in a piece of HTML: an embedded picture that is still stored
+ * here points at its file again. Sending embeds it anew.
+ */
+export function restoreSignatureImageURLs(html: string): string {
+  if (!html.includes(STORED_NAME_ATTR)) return html;
+
+  const root = document.implementation.createHTMLDocument('').createElement('root');
+  root.innerHTML = html;
+  for (const img of Array.from(root.querySelectorAll(`img[${STORED_NAME_ATTR}]`))) {
+    const stored = path.join(
+      signatureImagesDir(),
+      path.basename(img.getAttribute(STORED_NAME_ATTR))
+    );
+    img.removeAttribute(STORED_NAME_ATTR);
+    if (fs.existsSync(stored)) {
+      img.setAttribute('src', pathToFileURL(stored).href);
+    }
+  }
+  return root.innerHTML;
+}
+
+/**
+ * Deletes the stored pictures that `before` shows and `after` no longer does. `before` is a
+ * signature that was deleted or changed, `after` the HTML of every signature that remains.
+ */
+export function deleteDroppedSignatureImages(before: string, after: string) {
+  const kept = new Set(storedPicturesIn(after));
+  for (const filePath of storedPicturesIn(before)) {
+    if (!kept.has(filePath)) {
+      fs.promises.unlink(filePath).catch(() => {});
+    }
+  }
+}
+
+function storedPicturesIn(html: string): string[] {
+  const urls = (html || '').match(/file:[^"'\s)>]+/g) || [];
+  return urls.map(localPathForImageURL).filter(Boolean);
 }

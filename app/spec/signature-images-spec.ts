@@ -6,8 +6,10 @@ import { Message } from '../src/flux/models/message';
 import { File } from '../src/flux/models/file';
 import AttachmentStore from '../src/flux/stores/attachment-store';
 import {
+  deleteDroppedSignatureImages,
   embedSignatureImages,
   isSignatureImageURL,
+  restoreSignatureImageURLs,
   saveSignatureImage,
 } from '../src/signature-images';
 import SanitizeTransformer from '../src/services/sanitize-transformer';
@@ -84,5 +86,48 @@ describe('signature-images', function () {
     expect(kept).not.toContain('/etc/passwd');
 
     expect(SanitizeTransformer.runSync(html)).not.toContain('file:');
+  });
+
+  it('points an embedded picture back at its stored file', async function () {
+    const url = await saveSignatureImage('sig-a.png', Buffer.from('png-bytes'));
+    const draft = new Message({ body: `<signature><img src="${url}"></signature>`, files: [] });
+    const sent = (await embedSignatureImages(draft)).body;
+
+    const restored = restoreSignatureImageURLs(sent);
+
+    expect(restored).toContain(`src="${url}"`);
+    expect(restored).not.toContain('cid:');
+    expect(restored).not.toContain('data-signature-image');
+
+    const resent = await embedSignatureImages(new Message({ body: restored, files: [] }));
+    expect(resent.body).toContain('src="cid:');
+  });
+
+  it('leaves an embedded picture alone once its stored file is gone', async function () {
+    const url = await saveSignatureImage('sig-a.png', Buffer.from('png-bytes'));
+    const draft = new Message({ body: `<img src="${url}">`, files: [] });
+    const sent = (await embedSignatureImages(draft)).body;
+    fs.unlinkSync(path.join(configDir, 'signature-images', 'sig-a.png'));
+
+    expect(restoreSignatureImageURLs(sent)).toContain('src="cid:');
+  });
+
+  it('deletes a stored picture no signature shows any more', async function () {
+    const dropped = await saveSignatureImage('old.png', Buffer.from('a'));
+    const shared = await saveSignatureImage('shared.png', Buffer.from('b'));
+    const outside = path.join(configDir, 'config.json');
+    fs.writeFileSync(outside, '{}');
+    const before = `<img src="${dropped}?t=1"><img src="${shared}?t=1"><img src="${
+      pathToFileURL(outside).href
+    }">`;
+
+    deleteDroppedSignatureImages(before, `<img src="${shared}?t=2">`);
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+
+    const dir = path.join(configDir, 'signature-images');
+    expect(fs.existsSync(path.join(dir, 'old.png'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, 'shared.png'))).toBe(true);
+    expect(fs.existsSync(outside)).toBe(true);
   });
 });

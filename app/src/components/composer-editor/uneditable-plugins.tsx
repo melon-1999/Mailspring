@@ -17,9 +17,12 @@ const sanitizeCache = new Map<string, string>();
 const SANITIZE_CACHE_MAX = 100;
 
 // A signature block shows its locally stored picture until the draft is sent, when
-// embedSignatureImages turns the `file:` URL into an inline attachment.
+// embedSignatureImages turns the `file:` URL into an inline attachment. A draft that comes
+// back from Undo Send holds the attachment's URL, so that is turned back first.
 function sanitize(raw: string): string {
-  return SanitizeTransformer.runSync(raw, { keepImageURL: SignatureImages.isSignatureImageURL });
+  return SanitizeTransformer.runSync(SignatureImages.restoreSignatureImageURLs(raw), {
+    keepImageURL: SignatureImages.isSignatureImageURL,
+  });
 }
 
 function sanitizeUneditableHtml(raw: string): string {
