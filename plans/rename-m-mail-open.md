@@ -48,10 +48,8 @@ Done:
   the Dock and menu-bar name.
 - `Message-ID` of new mail ends in the sender's own domain.
 
-Decided: `productName` in `app/package.json` stays `Mailspring`. Electron names the keychain
-entry after it ("Mailspring Safe Storage"), and that entry holds the key for every saved
-account password. Renaming it would make all accounts ask for their password again. The
-name is only visible in Keychain Access and in the one keychain prompt macOS shows.
+`productName` in `app/package.json` stays `Mailspring` for now; see "To look at again:
+productName" below.
 
 Open:
 - No packaged build has been made. Not verified: bundle name and id in a real build, and
@@ -63,6 +61,62 @@ Open:
   `registeredAppUser=Mailspring`, `com.squirrel.mailspring.mailspring`, `.desktop` file.
 - `app/build/resources/mac/entitlements.plist` carries upstream's team id and bundle id;
   it only matters once builds are signed.
+
+## To look at again: productName
+
+State: `"productName": "Mailspring"` in `app/package.json` was left unchanged on purpose.
+
+Why: Electron takes the app's runtime name from it, and names the macOS keychain entry
+after that name: service "Mailspring Safe Storage", account "Mailspring Key" (checked on
+this Mac, the entry exists and is the one the dev app uses). The key in that entry encrypts
+the `credentials` blob in `config.json`, which holds every account's password and OAuth
+token. With another name Electron looks for "M-Mail Safe Storage", finds nothing, cannot
+decrypt the blob, and the app stops with "could not read your saved passwords and cannot
+continue" (`app/src/key-manager.ts`).
+
+What still shows the old name because of this:
+- Keychain Access lists "Mailspring Safe Storage".
+- A packaged M-Mail asks once: "M-Mail wants to use ... Mailspring Safe Storage".
+- M-Mail and an upstream Mailspring on the same Mac share that entry. Harmless, but each
+  can decrypt the other's saved passwords.
+- Anything Electron derives from the runtime name on Windows and Linux (dialog titles,
+  tray id). Not looked at; only macOS is in use.
+
+Options when we come back to it:
+1. Leave it. Nothing to do, no user ever re-enters a password.
+2. Rename and re-enter. Set `productName` to `M-Mail`; every account must be signed in
+   again once (Gmail accounts through Google's sign-in). The mail cache stays. Before that,
+   key-manager's hard stop needs a "sign in again" path instead of "cannot continue".
+3. Rename and carry the key over. Copy the secret of "Mailspring Safe Storage" into a new
+   entry "M-Mail Safe Storage" / "M-Mail Key"; the existing blob then decrypts unchanged.
+   Needs a one-time step that reads a keychain secret (macOS asks for the login password),
+   either a command the user runs or a migration inside the app. Not tried.
+
+Also tied to the same name, to decide together: `app.setName('Mailspring')` on Linux
+(`main.js`), the crash reporter's `productName` (`error-logger.js`), and the Windows names
+listed under step 3.
+
+## Choices made along the way, to confirm
+
+- Bundle id `com.melondevsolutions.mmail`.
+- Version scheme `2.0.1-m.1`: upstream's version plus our counter. The update check only
+  understands this form (`autoupdate-impl-github.ts`).
+- "Mailspring ID", "Mailspring Pro" and "Mailspring Basic" keep their name in texts until
+  step 4 removes them (`app/src/product-name.ts`).
+- The repository is still called `melon-1999/Mailspring`. Renaming it means changing
+  `app/src/update-source.ts`; GitHub redirects the old URL.
+- The reminder mail no longer ends with "--The Mailspring Team".
+- OpenRouter no longer gets a referer URL, only `X-Title: M-Mail`.
+
+## Still says Mailspring on purpose
+
+- Default container folder for new accounts on plain IMAP servers is the IMAP folder
+  `Mailspring` (`containerFolderDefault`, placeholder in Preferences > Mail). Existing
+  accounts have their folders under that name on the server, so a new default must not
+  touch them. The sidebar shows this folder under each account.
+- URL scheme `mailspring://`, module names, class names, file names, `edgehill.db`.
+- Screenshot mode's window title (`internal_packages/screenshot-mode`).
+- The menu bar in dev mode shows "Electron"; only a packaged build shows the app's name.
 
 ## Step 4: website calls (analysis section 2)
 
@@ -93,3 +147,5 @@ Links and features:
 - Link and open tracking: remove, or keep until an own server exists?
 - Icon for M-Mail.
 - "M-Mail" has not been checked for existing products or trademarks.
+- productName: option 1, 2 or 3 above?
+- Is the bundle id `com.melondevsolutions.mmail` right?
