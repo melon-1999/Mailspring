@@ -9,6 +9,7 @@ import { SyncbackDraftTask } from '../tasks/syncback-draft-task';
 import { SyncbackMetadataTask } from '../tasks/syncback-metadata-task';
 import { SendDraftTask } from '../tasks/send-draft-task';
 import { DestroyDraftTask } from '../tasks/destroy-draft-task';
+import { Task } from '../tasks/task';
 import { Thread } from '../models/thread';
 import { Contact } from '../models/contact';
 import { Message } from '../models/message';
@@ -42,6 +43,18 @@ Remember that a "Draft" is actually just a "Message" with `draft: true`.
 
 Section: Drafts
 */
+// The task UndoRedoStore queues when the user takes back a send: it clears the send-later
+// expiration that _onSendDraft set.
+function isUndoSendTask(task: Task): task is SyncbackMetadataTask {
+  return (
+    task instanceof SyncbackMetadataTask &&
+    task.pluginId === 'send-later' &&
+    !!task.value &&
+    task.value.isUndoSend &&
+    !task.value.expiration
+  );
+}
+
 class DraftStore extends MailspringStore {
   _draftSessions: { [headerMessageId: string]: DraftEditingSession } = {};
   _draftsSending: { [headerMessageId: string]: boolean } = {};
@@ -70,6 +83,7 @@ class DraftStore extends MailspringStore {
       ipcRenderer.on('new-message', () => {
         Actions.composeNewBlankDraft();
       });
+      this.listenTo(Actions.queueTasks, this._onTasksQueued);
     }
 
     // Remember that these two actions only fire in the current window and
@@ -771,6 +785,23 @@ class DraftStore extends MailspringStore {
     // Pass diagnostics as `extra` — that's what buildEvent() in sentry-error-reporter.js
     // reads and puts into event.extra. Own properties on the error object are not forwarded.
     AppEnv.reportError(err, { headerMessageId, ...diagnostics });
+  };
+
+  // Sending closes a popout composer and unmounts an inline one, so after Undo Send the
+  // draft would only be reachable through the Drafts folder. An inline composer comes back
+  // by itself when its thread is still open; every other draft gets a composer window. The
+  // wait matters: a composer opened while the metadata still holds the expiration could
+  // save it back and send the draft after all.
+  _onTasksQueued = async (tasks: Task[]) => {
+    for (const task of tasks) {
+      if (!isUndoSendTask(task)) continue;
+      await TaskQueue.waitForPerformLocal(task);
+      const draft = await DatabaseStore.find<Message>(Message, task.modelId);
+      if (!draft || !draft.draft) continue;
+      const focusedThread = FocusedContentStore.focused('thread');
+      if (draft.threadId && focusedThread && focusedThread.id === draft.threadId) continue;
+      Actions.composePopoutDraft(draft.headerMessageId);
+    }
   };
 
   _onSendDraftSuccess = ({ headerMessageId }) => {
