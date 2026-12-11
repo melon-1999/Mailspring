@@ -169,6 +169,23 @@ To do:
 - The first signed build still has to be installed by hand. From then on there is no
   "Open Anyway" and no keychain prompt after an update.
 
+## Later: own sign-in name at Google and Microsoft
+
+Left as it is for now. Google's sign-in page says "Mailspring" because the name belongs to
+the OAuth client, not to any text in this repo. The client ids are upstream's:
+`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `O365_CLIENT_ID` in
+`app/internal_packages/onboarding/lib/onboarding-constants.ts`.
+
+To show "M-Mail":
+- Google: own Cloud project with the Gmail API, a consent screen named M-Mail, an OAuth
+  client of type "Desktop app"; put its id and secret into the constants.
+- IMAP access needs the scope `https://mail.google.com/`, which Google treats as
+  restricted. Unverified, the project is limited to 100 users and shows "Google hasn't
+  verified this app"; in testing mode the sign-in also expires every 7 days. Open to
+  everyone needs Google's verification and a yearly security assessment (CASA).
+- Microsoft: own app registration in Azure, without such an assessment.
+- Accounts signed in with upstream's client must sign in again after the switch.
+
 ## Later, optional
 
 - Own build of the sync engine (fork of `Foundry376/Mailspring-Sync`): removes the download
