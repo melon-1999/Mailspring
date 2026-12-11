@@ -216,6 +216,11 @@ export class MailsyncProcess extends EventEmitter {
       GMAIL_CLIENT_SECRET: GMAIL_CLIENT_SECRET,
       IDENTITY_SERVER: 'unknown',
     });
+    // The engine refuses to start without IDENTITY_SERVER, so it always gets a value. With a
+    // real address it would also post each plain IMAP account's mail domain and IMAP host to
+    // `/api/resolve-dav-hosts` there, signed in or not, to find the CardDAV and CalDAV servers
+    // (Mailspring-Sync, MailSync/DAVWorker.cpp). The placeholder makes that request fail, so
+    // those accounts get no contact and calendar discovery; Gmail accounts do not use it.
     if (MAILSPRING_ID_ENABLED && process.type === 'renderer') {
       const rootURLForServer = require('./flux/mailspring-api-request').rootURLForServer;
       env.IDENTITY_SERVER = rootURLForServer('identity');

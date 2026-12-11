@@ -283,7 +283,8 @@ function buildPackagerOptions() {
       linux: undefined,
     }[platform],
     name: { darwin: MAC_APP_NAME, win32: 'Mailspring', linux: 'mailspring' }[platform],
-    appCopyright: `Copyright (C) 2014-${new Date().getFullYear()} Foundry 376, LLC. All rights reserved.`,
+    // Shown in the About window. Upstream's notice stays: the GPL requires keeping it.
+    appCopyright: `Mailspring: Copyright (C) 2014-${new Date().getFullYear()} Foundry 376, LLC. Changes for M-Mail: Copyright (C) ${new Date().getFullYear()} MelonDevSolutions.`,
     derefSymlinks: false,
     asar: {
       unpack:

@@ -1,9 +1,15 @@
 # Security
 
-Mailspring takes the privacy of your data seriously. When you connect email accounts to the app, your email credentials are stored securely in your system keychain. Mailspring does not transmit, store or process your mail in the cloud. For more information about how we protect and handle your data, take a look at the [Privacy Policy](https://getmailspring.com/privacy-policy). We've written up a detailed [breakdown of the information](https://getmailspring.com/docs/mailspring-data-collection) that Mailspring stores in the cloud, and we allow you to [delete it all](https://getmailspring.com/docs/delete-mailspring-id-and-data-gdpr) in compliance with GDPR.
+M-Mail keeps your mail on your computer. The passwords and sign-in tokens of your email
+accounts are encrypted with a key in the system keychain. M-Mail has no server of its own:
+it talks to your mail providers, to GitHub when it checks for an update, and to an AI
+provider only if you set one up in Preferences.
 
-When you set up the app you can also choose to skip "Mailspring ID" setup, which opts you out of our cloud features and prevents your data from being transmitted off your machine entirely.
+## Reporting a vulnerability
 
-## Responsible Disclosure
-
-If you have reason to believe that Mailspring is subject to a security vulnerability or breach, or believe a third-party or unofficial download site is hosting malware under the Mailspring name, please email our team at [security@foundry376.com](mailto:security@foundry376.com) with as much information as you can provide. You can expect a response within a day.
+Please report it privately through
+[GitHub's security advisories](https://github.com/melon-1999/Mailspring/security/advisories/new)
+for this repository, with as much detail as you can give. If the problem is also present
+in Mailspring, the project M-Mail is based on, Mailspring's own
+[security policy](https://github.com/Foundry376/Mailspring/blob/master/SECURITY.md) says
+how to reach its maintainers.

@@ -29,8 +29,9 @@ Section numbers refer to the analysis.
 
 - Icon: app icon, tray icons, DMG background, Windows and Linux icons are still Mailspring
   artwork. Needs an M-Mail icon first.
-- About window, licence page (`app/static/all_licenses*.html`), README, CONTRIBUTING,
-  issue templates.
+- About window copyright, licence page, README, CONTRIBUTING, SECURITY, issue templates:
+  done. The owner is named "MelonDevSolutions"; Mailspring's copyright notice stays, as
+  the GPL requires.
 - Texts that become untrue rather than just renamed, for example "Crash reports have been
   sent to the Mailspring team". They go with step 4.
 - Linux packaging metadata (`app/build/resources/linux/*`) and Windows resources: only if
@@ -60,7 +61,6 @@ Open:
   password before M-Mail may read "M-Mail Safe Storage". A Developer ID signature ends that.
 - The old data folder is never deleted. Remove `Mailspring-dev` by hand once M-Mail has
   run fine for a while.
-- `X-Mailer` / `User-Agent` of sent mail: set by the sync engine, not checked.
 - Windows and Linux still build as Mailspring: `Mailspring.exe`, `Mailspring.lnk`,
   `registeredAppUser=Mailspring`, `com.squirrel.mailspring.mailspring`, `.desktop` file.
 - `app/build/resources/mac/entitlements.plist` carries upstream's team id and bundle id;
@@ -136,7 +136,6 @@ Open:
   social icons still load from getmailspring.com for whoever opens the mail. Saving the
   signature again from the editor replaces them.
 - Social links as words is a stopgap; icons shipped with the app need own artwork.
-- README still is upstream's and links to getmailspring.com.
 - The help page's texts exist in English and German only; other languages see English.
   Its texts live in `app/internal_packages/help/lib/help-content.ts` and must follow the
   app when a feature changes.
@@ -185,6 +184,40 @@ To show "M-Mail":
   everyone needs Google's verification and a yearly security assessment (CASA).
 - Microsoft: own app registration in Azure, without such an assessment.
 - Accounts signed in with upstream's client must sign in again after the switch.
+
+## Sync engine (Mailspring-Sync): what it carries of Mailspring
+
+Read from the source of `Foundry376/Mailspring-Sync` (GPL-3.0), which the `mailsync`
+submodule pins. None of this can change without an own build of the engine.
+
+- `X-Mailer: Mailspring` on every sent mail and on calendar invitations
+  (`MailSync/TaskProcessor.cpp`, `setUserAgent`). Invitations also use the MIME boundary
+  `----=_Mailspring_...`.
+- IMAP ID (RFC 2971): name "Mailspring", vendor "Foundry 376", support address
+  `support@getmailspring.com` (`MailSync/MailUtils.cpp`). MailCore sends it only to
+  Coremail servers.
+- `IDENTITY_SERVER` must be set or the engine exits. M-Mail passes the placeholder
+  `unknown`. Calls that used it:
+  - `/api/resolve-dav-hosts` with the mail domain and IMAP host of each plain IMAP account,
+    also without a Mailspring ID (`MailSync/DAVWorker.cpp`). It now fails, so such accounts
+    get no CardDAV and CalDAV discovery. Gmail accounts are not affected. To get discovery
+    back without Mailspring: answer that one request from inside the app (DNS SRV lookup
+    with Node) and point `IDENTITY_SERVER` at it, or build the engine with a local lookup.
+  - Metadata sync and feature usage: only with an identity, so never.
+  - `--mode install-check` pings `IDENTITY_SERVER/ping` and connects to `imap.gmail.com`
+    and `smtp.gmail.com`. The app never starts the engine in that mode.
+- The engine's binary comes from `mailspring-builds.s3.amazonaws.com` at `npm install`
+  (`scripts/postinstall.js`).
+
+## Links to upstream that stay
+
+- Preferences > Appearance "Create a Theme" and the plugin dialog's "Create a Plugin" open
+  `github.com/Foundry376/Mailspring-Theme-Starter` and `...-Plugin-Starter`. They are
+  upstream's templates and still fit; opened only on a click.
+- The licence page links to Mailspring-Sync's licence.
+- Code that is switched off with Mailspring ID still names `getmailspring.com`.
+- `remove-tracking-pixels` and the signature picker match `getmailspring.com` in mail they
+  read; they do not call it.
 
 ## Later, optional
 
