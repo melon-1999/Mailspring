@@ -145,6 +145,30 @@ Open:
   an empty data folder.
 - `scripts/postinstall.js` still downloads the sync engine from upstream's S3 bucket.
 
+## Later: silent updates like Mailspring's
+
+Wanted, not started. Upstream asks its own server (`updates.getmailspring.com`), which
+answers with the address of a zip on S3; Electron's updater (Squirrel.Mac) downloads it,
+checks that it carries the same Developer ID signature as the running app, and swaps the
+app on restart. Squirrel refuses any update without that signature, so signing comes first.
+
+No server is needed: Squirrel can read a static JSON feed (`serverType: 'json'` in
+`autoUpdater.setFeedURL`), and both that file and the zip can be assets of a GitHub release.
+
+To do:
+- Sign and notarise the build. `build.js` already does both with `SIGN_BUILD=true` and the
+  `APPLE_*` variables. Needed on the build Mac: the "Developer ID Application" certificate
+  in the keychain, the team id, and an app-specific password for notarisation, set by the
+  owner as an environment variable.
+- `app/build/resources/mac/entitlements.plist`: own team id and bundle id. The provisioning
+  profile upstream uses for its restricted entitlements needs an own one, or those
+  entitlements go.
+- Updater: keep the GitHub check, hand download and install to Squirrel
+  (`autoupdate-impl-github.ts`, `autoupdate-manager.ts`).
+- Build writes the JSON feed next to the zip; a release carries both.
+- The first signed build still has to be installed by hand. From then on there is no
+  "Open Anyway" and no keychain prompt after an update.
+
 ## Later, optional
 
 - Own build of the sync engine (fork of `Foundry376/Mailspring-Sync`): removes the download
