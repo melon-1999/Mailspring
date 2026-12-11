@@ -151,11 +151,15 @@ class KeyManager {
         // would let the next read-modify-write mutator persist it, erasing every account's
         // password over a locked keyring or a secret service that has not started yet.
         console.error('Mailspring could not read saved passwords.', asyncErr, syncErr);
+        if (this._userChoseToSignInAgain()) {
+          return {} as KeySet;
+        }
         this._reportFatalError(
           new Error(
             localized('Mailspring could not read your saved passwords and cannot continue.') +
               this._encryptionUnavailableHint()
-          )
+          ),
+          { dialogShown: true }
         );
       }
     }
@@ -184,6 +188,34 @@ class KeyManager {
     return keys;
   }
 
+  /**
+   * The key that encrypts saved passwords lives in a keychain entry named after the app, so
+   * a blob written under another app name, or one whose entry was deleted, never becomes
+   * readable again. Dropping it is the only way on, and only the user can tell that case
+   * from a keyring that is merely locked, so this asks and defaults to quitting.
+   */
+  _userChoseToSignInAgain() {
+    // A caller that failed alongside the one that asked finds the blob already dropped.
+    if (!AppEnv.config.get(configCredentialsKey)) return true;
+    if (this._fatalErrorReported) return false;
+
+    const SIGN_IN_AGAIN = 1;
+    const choice = require('@electron/remote').dialog.showMessageBoxSync({
+      type: 'error',
+      buttons: [localized('Quit'), localized('Sign In Again')],
+      defaultId: 0,
+      cancelId: 0,
+      message: localized('Mailspring could not read your saved passwords.'),
+      detail:
+        localized(
+          'This happens when another app saved them or their keychain entry is gone. You can discard the saved passwords and sign in to each account again; your mail stays on this computer. If your keychain is only locked, quit and unlock it instead.'
+        ) + this._encryptionUnavailableHint(),
+    });
+    if (choice !== SIGN_IN_AGAIN) return false;
+    AppEnv.config.set(configCredentialsKey, null);
+    return true;
+  }
+
   _encryptionUnavailableHint() {
     return process.platform === 'linux'
       ? localized(
@@ -209,7 +241,7 @@ class KeyManager {
     AppEnv.config.set(configCredentialsKey, encryptedCredentials);
   }
 
-  _reportFatalError(err: Error): never {
+  _reportFatalError(err: Error, { dialogShown = false } = {}): never {
     // ensureClients is throttled rather than serialized, and _getKeyHash's callers report its
     // throw a second time, so only the first failure gets a dialog. The rest still propagate.
     if (this._fatalErrorReported) {
@@ -218,11 +250,13 @@ class KeyManager {
     }
     this._fatalErrorReported = true;
 
-    require('@electron/remote').dialog.showMessageBoxSync({
-      type: 'error',
-      buttons: [localized('Quit')],
-      message: err.message || localized('Mailspring could not store your password securely.'),
-    });
+    if (!dialogShown) {
+      require('@electron/remote').dialog.showMessageBoxSync({
+        type: 'error',
+        buttons: [localized('Quit')],
+        message: err.message || localized('Mailspring could not store your password securely.'),
+      });
+    }
 
     // tell the app to exit and rethrow the error to ensure code relying
     // on the passwords being saved never runs (saving identity for example).

@@ -54,6 +54,13 @@ function convertDeltaModels(modelJSONs: any[], modelClass: string) {
   return { models, rawJSONs };
 }
 
+// An account whose secrets are gone from the key store (the user chose to sign in again after
+// the store became unreadable) cannot sync. Starting the engine would only crash it until the
+// account lands in the generic error state, which offers no way to reconnect.
+export function hasSavedSecret({ settings }: { settings?: { [key: string]: any } }) {
+  return !!(settings && (settings.imap_password || settings.refresh_token));
+}
+
 export function isAuthFailureExit({ error }: Pick<MailsyncProcessExit, 'error'>) {
   return (
     `${error}`.includes('Response Code: 401') || // mailspring services
@@ -389,6 +396,15 @@ export default class MailsyncBridge {
     this._clients[account.id] = client; // set this synchornously so we never spawn two
 
     const fullAccountJSON = (await KeyManager.insertAccountSecrets(account, keys)).toJSON();
+
+    if (!hasSavedSecret(fullAccountJSON)) {
+      delete this._clients[account.id];
+      // Updating the account runs ensureClients again, so only do it on the first pass.
+      if (account.syncState !== Account.SYNC_STATE_AUTH_FAILED) {
+        Actions.updateAccount(account.id, { syncState: Account.SYNC_STATE_AUTH_FAILED });
+      }
+      return;
+    }
 
     if (force) {
       this._crashTracker.forgetCrashes(fullAccountJSON);

@@ -153,8 +153,8 @@ module.exports = ErrorLogger = (function () {
       return;
     }
     require('electron').crashReporter.start({
-      productName: 'Mailspring',
-      companyName: 'Mailspring',
+      productName: 'M-Mail',
+      companyName: 'M-Mail',
       // Crash dumps stay on this machine; there is no server of ours to receive them.
       uploadToServer: false,
       extra: {

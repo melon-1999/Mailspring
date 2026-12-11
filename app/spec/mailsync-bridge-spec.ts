@@ -16,7 +16,7 @@ describe('MailsyncBridge account clients', function () {
       emailAddress: 'ben@contoso.com',
       provider: 'office365',
       syncState: Account.SYNC_STATE_OK,
-      settings,
+      settings: { imap_password: 'secret', ...settings },
     } as any);
 
   beforeEach(function () {
@@ -53,6 +53,25 @@ describe('MailsyncBridge account clients', function () {
     expect(second).not.toBe(first);
     expect((second.account as any).settings.graph_send).toBe(true);
     expect((MailsyncProcess.prototype.kill as jasmine.Spy).calls.length).toBe(1);
+  });
+
+  it('asks for a reconnect instead of syncing an account whose secrets are gone', async function () {
+    accounts = [
+      new Account({
+        id: 'acct-2',
+        emailAddress: 'ben@contoso.com',
+        syncState: Account.SYNC_STATE_OK,
+        settings: { imap_host: 'outlook.office365.com' },
+      } as any),
+    ];
+    spyOn(Actions, 'updateAccount');
+    await bridge._launchClient(accounts[0], {});
+
+    expect(MailsyncProcess.prototype.sync).not.toHaveBeenCalled();
+    expect(bridge._clients['acct-2']).toBeUndefined();
+    expect(Actions.updateAccount).toHaveBeenCalledWith('acct-2', {
+      syncState: Account.SYNC_STATE_AUTH_FAILED,
+    });
   });
 
   it('does not launch a client for an account it is not running', async function () {

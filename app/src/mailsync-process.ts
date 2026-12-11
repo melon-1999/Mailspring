@@ -4,6 +4,7 @@
 Warning! This file is imported from the main process as well as the renderer process
 */
 import { spawn, exec, ChildProcess } from 'child_process';
+import { MAILSPRING_ID_ENABLED } from './mailspring-id';
 import { Readable } from 'stream';
 import path from 'path';
 import os from 'os';
@@ -215,7 +216,7 @@ export class MailsyncProcess extends EventEmitter {
       GMAIL_CLIENT_SECRET: GMAIL_CLIENT_SECRET,
       IDENTITY_SERVER: 'unknown',
     });
-    if (process.type === 'renderer') {
+    if (MAILSPRING_ID_ENABLED && process.type === 'renderer') {
       const rootURLForServer = require('./flux/mailspring-api-request').rootURLForServer;
       env.IDENTITY_SERVER = rootURLForServer('identity');
     }

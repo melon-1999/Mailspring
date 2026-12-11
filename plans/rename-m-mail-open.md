@@ -49,12 +49,15 @@ Done:
   the Dock and menu-bar name.
 - `Message-ID` of new mail ends in the sender's own domain.
 
-`productName` in `app/package.json` stays `Mailspring` for now; see "To look at again:
-productName" below.
+Unsigned build (`npm run build`, no `SIGN_BUILD`): makes `app/dist/M-Mail.zip` with
+`M-Mail.app`, bundle id `com.melondevsolutions.mmail`, ad-hoc signed by `build.js` so the
+bundle's seal is valid. Checked with `plutil` and `codesign --verify --deep --strict`.
 
 Open:
-- No packaged build has been made. Not verified: bundle name and id in a real build, and
-  that macOS asks once for access to "Mailspring Safe Storage" and then reads the passwords.
+- The packaged app has not been started. Its first start copies `Mailspring` to `M-Mail`
+  in Application Support and asks to sign in again.
+- An ad-hoc signature differs in every build, so after each update macOS asks for the login
+  password before M-Mail may read "M-Mail Safe Storage". A Developer ID signature ends that.
 - The old data folder is never deleted. Remove `Mailspring-dev` by hand once M-Mail has
   run fine for a while.
 - `X-Mailer` / `User-Agent` of sent mail: set by the sync engine, not checked.
@@ -63,39 +66,25 @@ Open:
 - `app/build/resources/mac/entitlements.plist` carries upstream's team id and bundle id;
   it only matters once builds are signed.
 
-## To look at again: productName
+## productName and Mailspring ID (done)
 
-State: `"productName": "Mailspring"` in `app/package.json` was left unchanged on purpose.
+- `productName` in `app/package.json` is `M-Mail`. Electron names the keychain entry after
+  it, so saved passwords now sit behind "M-Mail Safe Storage"; a blob written as Mailspring
+  is unreadable.
+- An unreadable blob no longer stops the app: a dialog offers "Quit" (default, keeps the
+  blob) or "Sign In Again" (drops it). Accounts without a saved secret are not synced and
+  show "Reconnect" (`app/src/key-manager.ts`, `hasSavedSecret` in `mailsync-bridge.ts`).
+- Mailspring ID is switched off by `MAILSPRING_ID_ENABLED` in `app/src/mailspring-id.ts`:
+  a stored identity is ignored, the plugins that need one never load, and the sync engine
+  gets no identity server. The code stays for an own server later.
+- Seen in the dev app: the dialog, the app going on after "Sign In Again", both accounts
+  asking for a reconnect. Not done: the sign-in itself (the owner's password).
+- The dev folder's config from before this step is kept as
+  `M-Mail-dev/config.before-productname.json`; the old "Mailspring Safe Storage" keychain
+  entry is untouched. Delete both once the accounts are signed in again.
 
-Why: Electron takes the app's runtime name from it, and names the macOS keychain entry
-after that name: service "Mailspring Safe Storage", account "Mailspring Key" (checked on
-this Mac, the entry exists and is the one the dev app uses). The key in that entry encrypts
-the `credentials` blob in `config.json`, which holds every account's password and OAuth
-token. With another name Electron looks for "M-Mail Safe Storage", finds nothing, cannot
-decrypt the blob, and the app stops with "could not read your saved passwords and cannot
-continue" (`app/src/key-manager.ts`).
-
-What still shows the old name because of this:
-- Keychain Access lists "Mailspring Safe Storage".
-- A packaged M-Mail asks once: "M-Mail wants to use ... Mailspring Safe Storage".
-- M-Mail and an upstream Mailspring on the same Mac share that entry. Harmless, but each
-  can decrypt the other's saved passwords.
-- Anything Electron derives from the runtime name on Windows and Linux (dialog titles,
-  tray id). Not looked at; only macOS is in use.
-
-Options when we come back to it:
-1. Leave it. Nothing to do, no user ever re-enters a password.
-2. Rename and re-enter. Set `productName` to `M-Mail`; every account must be signed in
-   again once (Gmail accounts through Google's sign-in). The mail cache stays. Before that,
-   key-manager's hard stop needs a "sign in again" path instead of "cannot continue".
-3. Rename and carry the key over. Copy the secret of "Mailspring Safe Storage" into a new
-   entry "M-Mail Safe Storage" / "M-Mail Key"; the existing blob then decrypts unchanged.
-   Needs a one-time step that reads a keychain secret (macOS asks for the login password),
-   either a command the user runs or a migration inside the app. Not tried.
-
-Also tied to the same name, to decide together: `app.setName('Mailspring')` on Linux
-(`main.js`), the crash reporter's `productName` (`error-logger.js`), and the Windows names
-listed under step 3.
+Open:
+- Linux `app.setName('Mailspring')` and the Windows names are unchanged (macOS only).
 
 ## Choices made along the way, to confirm
 
@@ -137,16 +126,12 @@ Done:
   `www.getmailspring.com`.
 
 Open:
-- Code for the ID server is still there and only unreachable: `mailspring-api-request.ts`
-  refuses every request without an identity, and nothing can create one anymore. A config
-  copied from an upstream install that already holds an identity would keep the ID
-  features alive and call `id.getmailspring.com`. Closing that means making
-  `IdentityStore` ignore a stored identity.
-- The sync engine is still handed `IDENTITY_SERVER`; what it calls by itself is not checked.
-- Plugins that only load with an identity are still in the tree: `link-tracking`,
-  `open-tracking`, `thread-sharing`, `activity`. Also `feature-used-up-modal.tsx`,
+- The sync engine no longer gets `IDENTITY_SERVER`; what it would call by itself with one
+  is not checked.
+- The ID plugins and their code stay in the tree, switched off: `link-tracking`,
+  `open-tracking`, `thread-sharing`, `activity`, `feature-used-up-modal.tsx`,
   `please-subscribe-notif.tsx`, the ID webview code and the Views authoring and sharing
-  clients. Decide: delete, or keep for an own server.
+  clients.
 - Signatures saved earlier keep what they contain: an old company logo URL or the old
   social icons still load from getmailspring.com for whoever opens the mail. Saving the
   signature again from the editor replaces them.
@@ -167,12 +152,20 @@ Open:
   `X-Mailer`.
 - Apple Developer ID, signing and notarisation.
 
-## Questions waiting for an answer
+## Decisions (2026-12-10)
 
-- Is there an Apple Developer ID?
-- Platforms: macOS only, or also Windows and Linux?
-- Link and open tracking: remove, or keep until an own server exists?
-- Icon for M-Mail.
-- "M-Mail" has not been checked for existing products or trademarks.
-- productName: option 1, 2 or 3 above?
-- Is the bundle id `com.melondevsolutions.mmail` right?
+- Platforms: macOS only. Windows and Linux names, icons and packaging stay as they are.
+- Apple Developer ID: exists. Signing and notarisation are possible; with them, silent
+  in-place updates (analysis section 3, option B).
+- Plugins that need a Mailspring ID (`link-tracking`, `open-tracking`, `thread-sharing`,
+  `activity`, the subscription notices): switch off, keep the code. `IdentityStore` must
+  ignore a stored identity so a copied upstream config cannot bring them back.
+- productName: option 2. Set it to `M-Mail` and sign in to every account once. Before
+  that, key-manager's hard stop needs a "sign in again" path.
+- Icon: later. Mailspring artwork stays for now.
+- Name check for "M-Mail" (products, trademarks): not wanted.
+- Repository keeps the name `melon-1999/Mailspring`.
+- Bundle id `com.melondevsolutions.mmail` is confirmed.
+- No signing for now, although a Developer ID exists: builds are unsigned, updates stay
+  manual (notice in the app, download, replace the app). macOS asks for "Open Anyway" in
+  System Settings > Privacy & Security after each new download.

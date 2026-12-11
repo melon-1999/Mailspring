@@ -20,6 +20,9 @@ describe('KeyManager', function () {
     spyOn(secureStorage, 'encrypt').andCallFake((plaintext: string) =>
       Promise.resolve(Buffer.from(plaintext))
     );
+    // Unreadable blobs ask the user what to do; the default here is the cautious answer.
+    this.signInAgain = false;
+    spyOn(KeyManager, '_userChoseToSignInAgain').andCallFake(() => this.signInAgain);
     // The sync API only matters for pre-1.24 blobs; specs that exercise it override this.
     spyOn(secureStorage, 'decryptLegacy').andCallFake(() => {
       throw new Error('sync backend unavailable');
@@ -89,6 +92,16 @@ describe('KeyManager', function () {
       }
       expect(secureStorage.encrypt).not.toHaveBeenCalled();
       expect(this.config[CREDENTIALS_KEY]).toBe(untouched);
+    });
+
+    it('starts with no saved passwords when the user chooses to sign in again', async function () {
+      this.config[CREDENTIALS_KEY] = storedBlob();
+      this.signInAgain = true;
+      spyOn(secureStorage, 'decrypt').andCallFake(() => Promise.reject(new Error('no key')));
+      spyOn(KeyManager, '_reportFatalError');
+
+      expect(await KeyManager._getKeyHash()).toEqual({});
+      expect(KeyManager._reportFatalError).not.toHaveBeenCalled();
     });
 
     // 1.23 encrypted with the synchronous API, which on KWallet uses a different wallet entry
@@ -223,6 +236,35 @@ describe('KeyManager', function () {
       const write = spyOn(KeyManager, '_writeKeyHash').andReturn(Promise.resolve());
       await KeyManager.deletePasswordsWithPrefix('view-credential:v1:');
       expect(write.calls[0].args[0]).toEqual({ 'view-credential:v2:a': '2' });
+    });
+  });
+
+  describe('_userChoseToSignInAgain', function () {
+    beforeEach(function () {
+      (KeyManager._userChoseToSignInAgain as jasmine.Spy).andCallThrough();
+      this.dialog = spyOn(require('@electron/remote').dialog, 'showMessageBoxSync');
+      this.config[CREDENTIALS_KEY] = storedBlob();
+    });
+
+    it('keeps the stored blob when the user quits', function () {
+      const untouched = this.config[CREDENTIALS_KEY];
+      this.dialog.andReturn(0);
+      expect(KeyManager._userChoseToSignInAgain()).toBe(false);
+      expect(this.config[CREDENTIALS_KEY]).toBe(untouched);
+    });
+
+    it('drops the stored blob when the user signs in again, and asks only once', function () {
+      this.dialog.andReturn(1);
+      expect(KeyManager._userChoseToSignInAgain()).toBe(true);
+      expect(this.config[CREDENTIALS_KEY]).toBe(null);
+      expect(KeyManager._userChoseToSignInAgain()).toBe(true);
+      expect(this.dialog.calls.length).toBe(1);
+    });
+
+    it('does not ask after a fatal error was shown', function () {
+      (KeyManager as any)._fatalErrorReported = true;
+      expect(KeyManager._userChoseToSignInAgain()).toBe(false);
+      expect(this.dialog).not.toHaveBeenCalled();
     });
   });
 

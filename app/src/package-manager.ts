@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { storedIdentity } from './mailspring-id';
 import { shell } from 'electron';
 import { localized } from './intl';
 import { REPO_URL } from './update-source';
@@ -29,7 +30,7 @@ export default class PackageManager {
   }) {
     this.resourcePath = resourcePath;
     this.configDirPath = configDirPath;
-    this.identityPresent = !!AppEnv.config.get('identity');
+    this.identityPresent = !!storedIdentity(AppEnv.config);
 
     if (specMode) {
       this.packageDirectories.push(path.join(resourcePath, 'spec', 'fixtures', 'packages'));
@@ -53,7 +54,7 @@ export default class PackageManager {
     // Note: Ideally we'd use the IdentityStore here but we can't load it this early in app
     // launch without introducing a circular import.
     AppEnv.config.onDidChange('identity', () => {
-      if (!this.identityPresent && !!AppEnv.config.get('identity')) {
+      if (!this.identityPresent && !!storedIdentity(AppEnv.config)) {
         this.identityPresent = true;
         // Config IPC can arrive re-entrantly mid-boot; skip until AppEnv is
         // ready. startWindow()/populateHotWindow() will activate packages

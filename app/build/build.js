@@ -26,9 +26,9 @@ const buildDir = path.join(appDir, 'build');
 const outputDir = path.join(appDir, 'dist');
 const tmpdir = path.resolve(os.tmpdir(), 'nylas-build');
 const packageJSON = require(path.join(appDir, 'package.json'));
-// Name of the bundle, and with it the Dock and menu-bar name. `productName` in package.json
-// stays as it is: Electron names the keychain entry that protects saved passwords after it.
-const MAC_APP_NAME = 'M-Mail';
+// Name of the bundle, and with it the Dock and menu-bar name. Electron also names the
+// keychain entry that protects saved passwords after `productName`, so the two must agree.
+const MAC_APP_NAME = packageJSON.productName;
 const { compilerOptions } = require(path.join(appDir, 'tsconfig.json'));
 
 /**
@@ -447,9 +447,22 @@ async function runPackager() {
   try {
     const appPaths = await packager(opts);
     console.log(`---> Done Successfully. Built into: ${appPaths}`);
+    if (platform === 'darwin' && !process.env.SIGN_BUILD) {
+      await adHocSignMacApp();
+    }
   } finally {
     clearInterval(ongoing);
   }
+}
+
+// The packager changes the bundle after Electron's own signature was made, which leaves a
+// seal that no longer matches. Apple Silicon refuses to start such a bundle once it carries
+// the download quarantine flag ("is damaged"). An ad-hoc signature has no identity, so
+// Gatekeeper still asks for "Open Anyway", but the bundle is consistent again.
+async function adHocSignMacApp() {
+  const appPath = path.join(outputDir, `${MAC_APP_NAME}-darwin-${arch}`, `${MAC_APP_NAME}.app`);
+  await spawn({ cmd: 'codesign', args: ['--force', '--deep', '--sign', '-', appPath] });
+  console.log(`---> Ad-hoc signed ${appPath}`);
 }
 
 async function createMacZip() {

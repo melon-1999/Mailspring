@@ -6,6 +6,7 @@ import querystring from 'querystring';
 import * as Utils from '../models/utils';
 import * as Actions from '../actions';
 import KeyManager from '../../key-manager';
+import { storedIdentity } from '../../mailspring-id';
 import { localized } from '../../intl';
 import { makeRequest, rootURLForServer } from '../mailspring-api-request';
 import { Disposable } from 'event-kit';
@@ -137,7 +138,7 @@ class _IdentityStore extends MailspringStore {
    * cache and set the token from the keychain.
    */
   _onIdentityChanged = async () => {
-    const value = AppEnv.config.get('identity');
+    const value = storedIdentity(AppEnv.config);
     this._identity = value
       ? { ...value, token: await KeyManager.getPassword(PASSWORD_NAME) }
       : null;
