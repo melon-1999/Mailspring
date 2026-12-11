@@ -1,14 +1,14 @@
-# Contributing to M-Mail
+# Contributing
 
-M-Mail is a modified version of [Mailspring](https://github.com/Foundry376/Mailspring).
+This repository is a modified version of [Mailspring](https://github.com/Foundry376/Mailspring).
 A change that would help every Mailspring user is best proposed there; this repository
-takes what is specific to M-Mail.
+takes what is specific to this version.
 
 ## Issues and pull requests
 
 Report bugs and suggest features in this repository's
 [issues](https://github.com/melon-1999/Mailspring/issues). Say which version you run
-(M-Mail > About M-Mail) and how to reproduce the problem.
+(Mailspring > About Mailspring) and how to reproduce the problem.
 
 Pull requests are welcome. Run `npm run lint`, `npm run typecheck` and `npm test` first.
 
@@ -17,7 +17,7 @@ Pull requests are welcome. Run `npm run lint`, `npm run typecheck` and `npm test
 ## Prerequisites
 
 git and Node.js v20 LTS, plus on macOS Python and Xcode's Command Line Tools
-(`xcode-select --install`). M-Mail is built and tested on macOS only; the Windows and
+(`xcode-select --install`). This version is built and tested on macOS only; the Windows and
 Linux parts of the code are Mailspring's and are not maintained here.
 
 ```
@@ -43,7 +43,7 @@ binary.
 ### App data
 
 `npm start` runs with the `--dev` flag and keeps its data in
-`~/Library/Application Support/M-Mail-dev`, apart from an installed M-Mail.
+`~/Library/Application Support/Mailspring-dev`, apart from an installed copy.
 
 ### Developer tools
 

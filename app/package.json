@@ -1,9 +1,9 @@
 {
   "name": "mailspring",
-  "productName": "M-Mail",
-  "appBundleId": "com.melondevsolutions.mmail",
+  "productName": "Mailspring",
+  "appBundleId": "com.mailspring.mailspring",
   "desktopName": "Mailspring.desktop",
-  "version": "2.0.1",
+  "version": "2.0.1-m.1",
   "repository": {
     "type": "git",
     "url": "git://github.com/foundry376/mailspring.git"

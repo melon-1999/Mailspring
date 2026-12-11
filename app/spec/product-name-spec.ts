@@ -1,14 +1,17 @@
-import { withProductName } from '../src/product-name';
+import { PRODUCT_NAME, withProductName as withName } from '../src/product-name';
 import { localized } from '../src/intl';
+
+// The app's own name is upstream's for now, so the replacement is exercised with another.
+const withProductName = (text: string) => withName(text, 'Postbox');
 
 describe('product name in texts', () => {
   it('replaces the upstream name', () => {
     expect(withProductName('Mailspring could not save. Restart Mailspring.')).toEqual(
-      'M-Mail could not save. Restart M-Mail.'
+      'Postbox could not save. Restart Postbox.'
     );
-    expect(withProductName("Mailspring's cache")).toEqual("M-Mail's cache");
+    expect(withProductName("Mailspring's cache")).toEqual("Postbox's cache");
     expect(withProductName('Mailspring-Einstellungen öffnen')).toEqual(
-      'M-Mail-Einstellungen öffnen'
+      'Postbox-Einstellungen öffnen'
     );
   });
 
@@ -24,11 +27,11 @@ describe('product name in texts', () => {
   });
 
   it('leaves the name alone inside a longer word', () => {
-    expect(withProductName('Mailspring Product')).toEqual('M-Mail Product');
+    expect(withProductName('Mailspring Product')).toEqual('Postbox Product');
   });
 
-  it('is applied by localized(), but not to the values filled in', () => {
-    expect(localized('About Mailspring')).toEqual('About M-Mail');
+  it("is applied by localized() with the app's name, but not to the values filled in", () => {
+    expect(localized('About Mailspring')).toEqual(`About ${PRODUCT_NAME}`);
     expect(localized('Open %@', 'Mailspring.log')).toEqual('Open Mailspring.log');
   });
 });

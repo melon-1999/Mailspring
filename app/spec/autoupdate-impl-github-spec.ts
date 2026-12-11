@@ -43,10 +43,10 @@ describe('GitHub release updates', () => {
       const release = {
         tag_name: 'v2.0.1-m.1',
         html_url: 'https://github.com/r',
-        assets: [asset('M-Mail-x64.dmg'), asset('M-Mail-arm64.dmg'), asset('M-Mail.exe')],
+        assets: [asset('Mailspring-x64.dmg'), asset('Mailspring-arm64.dmg'), asset('Mailspring.exe')],
       };
       expect(updateFromRelease(release, mac)).toEqual({
-        url: asset('M-Mail-arm64.dmg').browser_download_url,
+        url: asset('Mailspring-arm64.dmg').browser_download_url,
         version: '2.0.1-m.1',
       });
     });
@@ -55,9 +55,9 @@ describe('GitHub release updates', () => {
       const release = {
         tag_name: '2.0.2',
         html_url: 'https://github.com/r',
-        assets: [asset('M-Mail.dmg'), asset('M-Mail.exe')],
+        assets: [asset('Mailspring.dmg'), asset('Mailspring.exe')],
       };
-      expect(updateFromRelease(release, mac).url).toEqual(asset('M-Mail.dmg').browser_download_url);
+      expect(updateFromRelease(release, mac).url).toEqual(asset('Mailspring.dmg').browser_download_url);
     });
 
     it('sends the user to the release page when no installer clearly fits', () => {

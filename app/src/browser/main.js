@@ -37,27 +37,22 @@ const { app, session, protocol } = require('electron');
 const path = require('path');
 const { developerToolsAvailable } = require('../developer-tools');
 const { claimSingleInstance } = require('./single-instance');
-const { folderNamesFor, adoptPreviousDataFolder } = require('./data-folder');
 
 if (typeof process.setFdLimit === 'function') {
   process.setFdLimit(1024);
 }
 
 const setupConfigDir = args => {
-  const folderNames = folderNamesFor(args);
-  const usesDefaultFolder = !args.configDirPath && !(process.platform === 'linux' && process.env.SNAP);
-  if (usesDefaultFolder) {
-    try {
-      adoptPreviousDataFolder(app.getPath('appData'), folderNames);
-    } catch (err) {
-      // Starting empty is better than not starting; the old folder is untouched.
-      console.error('Could not copy the previous data folder:', err);
-    }
+  let dirname = 'Mailspring';
+  if (args.devMode) {
+    dirname = 'Mailspring-dev';
+  }
+  if (args.specMode) {
+    dirname = 'Mailspring-spec';
   }
 
   // Check if a custom config dir was provided via --config-dir-path
-  let configDirPath =
-    args.configDirPath || path.join(app.getPath('appData'), folderNames.current);
+  let configDirPath = args.configDirPath || path.join(app.getPath('appData'), dirname);
 
   if (process.platform === 'linux' && process.env.SNAP) {
     // for linux snap, use the sandbox directory that is persisted between snap revisions
@@ -97,7 +92,7 @@ const declareOptions = argv => {
   const optimist = require('optimist');
   const options = optimist(argv);
   options.usage(
-    `M-Mail\n\nUsage: mailspring [options] [recipient] [attachment]\n\nRun M-Mail\n\n\`mailspring mailto:johndoe@example.com\` to compose an e-mail to johndoe@example.com.\n\`mailspring ./attachment.txt\` to compose an e-mail with a text file attached.\n\`mailspring --dev\` to start the client in dev mode.\n\`mailspring --test\` to run unit tests.`
+    `Mailspring\n\nUsage: mailspring [options] [recipient] [attachment]\n\nRun Mailspring\n\n\`mailspring mailto:johndoe@example.com\` to compose an e-mail to johndoe@example.com.\n\`mailspring ./attachment.txt\` to compose an e-mail with a text file attached.\n\`mailspring --dev\` to start the client in dev mode.\n\`mailspring --test\` to run unit tests.`
   );
   options
     .alias('d', 'dev')

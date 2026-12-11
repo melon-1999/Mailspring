@@ -1,8 +1,6 @@
 # Localization / Internationalization
 
-> The language files are Mailspring's, and their texts say "Mailspring". M-Mail swaps the
-> name when a text is shown (`app/src/product-name.ts`), so keep "Mailspring" in keys and
-> translations. New texts written for M-Mail exist in English and German only.
+> New texts written for this fork exist in English and German only.
 
 Mailspring 1.5 and above support localization - the app's menus, messages, buttons, and more are loaded from language files based on the user's locale. This makes the app accessible to millions of people around the world and helps it blend in on your desktop!
 
@@ -36,7 +34,7 @@ If a string contains multiple placeholders, you can optionally reference the var
 It can be useful to run Mailspring with a specific locale. To do this, pass the `lang` flag at launch. For example:
 
 ```
-/Applications/M-Mail.app/Contents/MacOS/M-Mail --lang=de
+/Applications/Mailspring.app/Contents/MacOS/Mailspring --lang=de
 ```
 
 Or, when developing th app and running it from your working copy:

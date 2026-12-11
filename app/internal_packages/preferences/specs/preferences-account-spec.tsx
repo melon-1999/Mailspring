@@ -344,7 +344,7 @@ describe('PreferencesAccountPage', function preferencesAccountPage() {
       fireEvent.click(view.getByText('Remove Account...'));
     };
     const question = () => askUser.mostRecentCall.args[1];
-    const GOOGLE = 'in M-Mail on another computer';
+    const GOOGLE = 'in Mailspring on another computer';
     const ONLY = 'your only account';
 
     it('changes nothing if you cancel', () => {
